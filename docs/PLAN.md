@@ -363,3 +363,11 @@ turns the strongest hero's damage into healing, and she speaks her own lines.
 | Succubus      | `succubus.boss.json`: Blown Kiss (charm) in even rounds until enraged; Hard to Get (flies) in even rounds below 50%; Swoop Down; Heartbroken at 25%. | Our design      |
 | Her voice     | VOICE-LINES.md has a Voice column; she speaks with the premade voice Lily, the narrator stays George. New line key `charmedHit`.                     | Our assets      |
 | Art and sound | Code-drawn placeholder until the pictures in ART-PROMPTS §8 exist; 9 ElevenLabs sounds (SOUND-PROMPTS) and 7 lines of her own.                       | Our assets      |
+
+## 17. Attack sounds and taunts (our assets)
+
+| Topic         | Decision                                                                                                                                                                                | Source / status |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Attack sounds | Every boss attack card has its own sound (`bosses.<id>.attacks` in the manifest, by card name), played as it hits each hero; the general boss-attack sound is the fallback.             | Our assets      |
+| Taunts        | Each boss taunts once per Attack phase in its own voice: line key `taunt`, three variants `taunt 1` to `taunt 3`, picked at random, never twice in a row. Lowest priority of all lines. | Our assets      |
+| Boss voices   | Premade ElevenLabs voices: Adam (Training Golem), Brian (Cthulhu), Harry (Ash Wyvern), Bill (Old Starnose), Lily (Succubus). The narrator stays George.                                 | Our assets      |

@@ -7,6 +7,7 @@
  */
 import type { AttackSoundSet, SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
+import { pickVoiceFile } from "./voice";
 
 /** Loudness per cue, 0–1. Background and clicks sit under the action. */
 const VOLUME: Partial<Record<SoundCue, number>> = {
@@ -36,6 +37,7 @@ export class SoundPlayer {
   #voice: VoiceSet = {};
   #attacks: AttackSoundSet = {};
   #speaking: AudioBufferSourceNode | null = null;
+  #lastSpoken: string | null = null;
   #enabled: boolean;
   #wantAmbience = false;
   #loop: Loop | null = null;
@@ -81,12 +83,16 @@ export class SoundPlayer {
     for (const url of Object.values(voice)) void this.#buffer(url);
   }
 
-  /** Speak the first of these lines that has a file; a new line cuts off the one before. */
+  /**
+   * Speak the first of these lines that has a file (a random variant for "taunt"); a new line cuts
+   * off the one before.
+   */
   speak(lines: readonly string[]): void {
     const context = this.#context;
     if (!context || !this.#enabled || context.state !== "running") return;
-    const url = lines.map((line) => this.#voice[line]).find((found) => found !== undefined);
+    const url = pickVoiceFile(this.#voice, lines, Math.random, this.#lastSpoken);
     if (!url) return;
+    this.#lastSpoken = url;
     const start = context.currentTime + VOICE_DELAY;
     void this.#buffer(url).then((buffer) => {
       if (!buffer || !this.#master) return;

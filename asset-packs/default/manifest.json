@@ -47,7 +47,10 @@
         "ambience": "sounds/forge-ambience.mp3"
       },
       "voice": {
-        "Cracked Core": "voice/golem-cracked-core.mp3"
+        "Cracked Core": "voice/golem-cracked-core.mp3",
+        "taunt 1": "voice/golem-taunt-1.mp3",
+        "taunt 2": "voice/golem-taunt-2.mp3",
+        "taunt 3": "voice/golem-taunt-3.mp3"
       },
       "attacks": {
         "Stone Fist": "sounds/boss-attack.mp3",
@@ -78,7 +81,10 @@
         "heroGrabbed": "sounds/tentacle-grab.mp3"
       },
       "voice": {
-        "Into the Deep": "voice/cthulhu-into-the-deep.mp3"
+        "Into the Deep": "voice/cthulhu-into-the-deep.mp3",
+        "taunt 1": "voice/cthulhu-taunt-1.mp3",
+        "taunt 2": "voice/cthulhu-taunt-2.mp3",
+        "taunt 3": "voice/cthulhu-taunt-3.mp3"
       },
       "attacks": {
         "Tentacle Lash": "sounds/tentacle-lash.mp3",
@@ -108,7 +114,10 @@
       },
       "voice": {
         "Inferno": "voice/wyvern-inferno.mp3",
-        "Broken Wings": "voice/wyvern-broken-wings.mp3"
+        "Broken Wings": "voice/wyvern-broken-wings.mp3",
+        "taunt 1": "voice/wyvern-taunt-1.mp3",
+        "taunt 2": "voice/wyvern-taunt-2.mp3",
+        "taunt 3": "voice/wyvern-taunt-3.mp3"
       },
       "attacks": {
         "Talon Rake": "sounds/wyvern-talon-rake.mp3",
@@ -143,7 +152,10 @@
         "Erupt": "voice/starnose-erupt.mp3",
         "Choking Dust": "voice/starnose-choking-dust.mp3",
         "Cornered": "voice/starnose-cornered.mp3",
-        "defeated": "voice/starnose-defeated.mp3"
+        "defeated": "voice/starnose-defeated.mp3",
+        "taunt 1": "voice/starnose-taunt-1.mp3",
+        "taunt 2": "voice/starnose-taunt-2.mp3",
+        "taunt 3": "voice/starnose-taunt-3.mp3"
       },
       "attacks": {
         "Raking Claws": "sounds/claw-rake.mp3",
@@ -180,7 +192,10 @@
         "Swoop Down": "voice/succubus-swoop-down.mp3",
         "enraged": "voice/succubus-enraged.mp3",
         "defeated": "voice/succubus-defeated.mp3",
-        "heroesFallen": "voice/succubus-heroes-fallen.mp3"
+        "heroesFallen": "voice/succubus-heroes-fallen.mp3",
+        "taunt 1": "voice/succubus-taunt-1.mp3",
+        "taunt 2": "voice/succubus-taunt-2.mp3",
+        "taunt 3": "voice/succubus-taunt-3.mp3"
       },
       "attacks": {
         "Tail Flick": "sounds/succubus-tail-flick.mp3",
