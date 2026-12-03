@@ -137,6 +137,13 @@ campaign and leads to a reward screen: the boss beaten, the reward step's title 
 standing Loot rules, and "Back to the campaign". Progress is saved the moment the fight is won, not
 when the button is pressed.
 
+**New hero cards.** Level 2 and level 3 heroes are separate physical cards with their own QR
+codes (owner, 2026-12-03). The rewards of stages 3 and 4 carry `newHeroCards: true` in the
+campaign file. Such a reward says so on the reward screen ("Swap your Hero card for the level 2
+card and scan it"), and the filled-in group then keeps each player's name and Class card but
+leaves the Hero card slot empty, so every player scans the new card before the next fight. A new
+card the app does not know is taught the usual way.
+
 **After a defeat or giving up.** "Try again" returns to the campaign screen with the same boss
 next. Nothing is lost and nothing is unlocked.
 
