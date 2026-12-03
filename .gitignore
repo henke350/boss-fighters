@@ -15,4 +15,4 @@ __pycache__/
 *.tsbuildinfo
 
 # Card photos show the publisher's artwork: local reference only
-cards/
+/cards/

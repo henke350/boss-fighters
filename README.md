@@ -4,13 +4,14 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M0, project skeleton**)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M2 done, boss files**; next: M3, playable on screen)
 
 ## Layout
 
 | Folder               | What lives there                                                                                                      |
 | -------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `packages/engine`    | Game rules as pure TypeScript: no screen, no clock, no `Math.random`. `dispatch(state, command) → { state, events }`. |
+| `packages/content`   | Boss and card files (JSON), their schemas, and the loader that validates them into engine definitions.                |
 | `packages/app`       | What you see and hear: Vite + PixiJS screens, animation, sound, card scanning.                                        |
 | `tools/analysis`     | Python scripts used for the Stage 1 analysis of the original app.                                                     |
 | `docs`               | Analysis and plan.                                                                                                    |
@@ -32,13 +33,14 @@ Then open http://localhost:5173.
 
 ## Everyday commands
 
-| Command          | What it does                                                              |
-| ---------------- | ------------------------------------------------------------------------- |
-| `npm run dev`    | Start the app with live reload.                                           |
-| `npm test`       | Run the engine unit tests once (`npm run test:watch` keeps them running). |
-| `npm run check`  | Type-check, lint, format check and tests: run before every commit.        |
-| `npm run build`  | Production build into `packages/app/dist`.                                |
-| `npm run format` | Auto-format all files with Prettier.                                      |
+| Command          | What it does                                                                  |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `npm run dev`    | Start the app with live reload.                                               |
+| `npm test`       | Run all unit tests once (`npm run test:watch` keeps them running).            |
+| `npm run schema` | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`. |
+| `npm run check`  | Type-check, lint, format check and tests: run before every commit.            |
+| `npm run build`  | Production build into `packages/app/dist`.                                    |
+| `npm run format` | Auto-format all files with Prettier.                                          |
 
 ## Ground rules
 

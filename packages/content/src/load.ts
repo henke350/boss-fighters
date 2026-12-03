@@ -1,0 +1,38 @@
+/**
+ * Turn parsed JSON into engine definitions, with readable error messages.
+ * Works in the browser and in Node: callers read the file, this only validates.
+ */
+import type { BossDefinition, CardCatalog } from "@bfc/engine";
+import { z } from "zod";
+import { bossFileSchema, cardFileSchema } from "./schemas";
+
+export class ContentError extends Error {
+  constructor(source: string, details: string) {
+    super(`${source} is not valid:\n${details}`);
+    this.name = "ContentError";
+  }
+}
+
+/** Validate a boss file. `source` names the file in error messages. */
+export function loadBoss(json: unknown, source = "boss file"): BossDefinition {
+  const result = bossFileSchema.safeParse(json);
+  if (!result.success) {
+    throw new ContentError(source, z.prettifyError(result.error));
+  }
+  const { $schema, ...boss } = result.data; // $schema is only for editors
+  return boss;
+}
+
+/** Validate a card file and index its cards by QR id. */
+export function loadCards(json: unknown, source = "card file"): CardCatalog {
+  const result = cardFileSchema.safeParse(json);
+  if (!result.success) {
+    throw new ContentError(source, z.prettifyError(result.error));
+  }
+  return Object.fromEntries(result.data.cards.map((card) => [card.id, card]));
+}
+
+/** Combine card sets. Later sets win on duplicate ids (e.g. a personal set over a test set). */
+export function mergeCards(...catalogs: CardCatalog[]): CardCatalog {
+  return Object.assign({}, ...catalogs) as CardCatalog;
+}

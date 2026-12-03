@@ -14,6 +14,10 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    rules: {
+      // `const { unwanted, ...rest } = obj` is the usual way to drop a field.
+      "@typescript-eslint/no-unused-vars": ["error", { ignoreRestSiblings: true }],
+    },
   },
   {
     // The engine is pure, deterministic logic: no browser APIs, no hidden randomness or clock.
