@@ -1,0 +1,64 @@
+/** Setup: forming the hero group and starting the fight (rulebook p. 3–5). */
+import { findHero, reject, type Ctx } from "./context";
+import { beginRound, fullAttackDeck } from "./round";
+import { shuffle } from "./rng";
+import { MAX_HEROES, MIN_HEROES } from "./state";
+
+function requireSetup(ctx: Ctx): void {
+  if (ctx.s.status !== "setup") reject("wrongTime");
+}
+
+/** Register a player by their Hero and Class card (p. 5). Health and hand limit are sums (p. 4, 6). */
+export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId: number): void {
+  requireSetup(ctx);
+  if (ctx.s.heroes.length >= MAX_HEROES) reject("tooManyHeroes");
+
+  const heroCard = ctx.cards[heroCardId] ?? reject("unknownCard");
+  const classCard = ctx.cards[classCardId] ?? reject("unknownCard");
+  if (heroCard.kind !== "hero") reject("notAHeroCard");
+  if (classCard.kind !== "class") reject("notAClassCard");
+  // Each Hero deck and each Class deck exists once (p. 3).
+  if (ctx.s.heroes.some((h) => h.heroCardId === heroCardId || h.classCardId === classCardId)) {
+    reject("cardAlreadyInGroup");
+  }
+
+  const id = `hero-${ctx.s.nextHeroNumber}`;
+  ctx.s.nextHeroNumber += 1;
+  const startingHealth = heroCard.health + classCard.health;
+  const handLimit = heroCard.handSize + classCard.handSize;
+  ctx.s.heroes.push({
+    id,
+    name,
+    heroCardId,
+    classCardId,
+    startingHealth,
+    handLimit,
+    actionsLeft: 0,
+    immediateActions: 0,
+  });
+  ctx.emit({ type: "heroAdded", heroId: id, startingHealth, handLimit });
+}
+
+export function removeHero(ctx: Ctx, heroId: string): void {
+  requireSetup(ctx);
+  findHero(ctx, heroId);
+  ctx.s.heroes = ctx.s.heroes.filter((h) => h.id !== heroId);
+  ctx.emit({ type: "heroRemoved", heroId });
+}
+
+export function startFight(ctx: Ctx): void {
+  requireSetup(ctx);
+  if (ctx.s.heroes.length < MIN_HEROES) reject("notEnoughHeroes");
+
+  const life = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
+  const [shuffled, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss));
+  ctx.s.rng = rng;
+
+  ctx.s.status = "fighting";
+  ctx.s.boss.life = life;
+  ctx.s.boss.startingLife = life;
+  ctx.s.boss.attackDeck = shuffled;
+  ctx.s.boss.attackDiscard = [];
+  ctx.emit({ type: "fightStarted", bossLife: life });
+  beginRound(ctx, 1);
+}

@@ -2,14 +2,12 @@
  * App entry point. M0: an empty Pixi stage that proves rendering and the engine import work.
  */
 import { Application, Container, Text } from "pixi.js";
-import { createGame, ROUND_PHASES } from "@bfc/engine";
+import { ACTIONS_PER_ROUND, ROUND_PHASES } from "@bfc/engine";
 
 async function start(): Promise<void> {
   const app = new Application();
   await app.init({ background: "#14101c", resizeTo: window, antialias: true });
   document.body.appendChild(app.canvas);
-
-  const game = createGame({ seed: "m0" });
 
   const title = new Text({
     text: "Boss Fight Companion",
@@ -21,7 +19,7 @@ async function start(): Promise<void> {
     },
   });
   const status = new Text({
-    text: `Engine ready: round ${game.round}, ${game.phase} phase (${ROUND_PHASES.length} phases per round)`,
+    text: `Engine ready: ${ROUND_PHASES.length} phases per round, ${ACTIONS_PER_ROUND} actions per hero`,
     style: { fill: "#a99bc0", fontFamily: "system-ui, sans-serif", fontSize: 18 },
   });
 

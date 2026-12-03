@@ -1,82 +1,106 @@
 /**
- * Engine contract: the game is a pure function.
+ * Engine entry point. The game is a pure function:
  *
  *   dispatch(state, command) -> { state, events }
  *
- * The UI sends commands (a card was scanned, the players pressed confirm, ...) and plays the
- * returned events as animations and sounds. The engine never touches the screen.
- *
- * M0 only covers the round/phase cycle. Heroes, the boss, cards and abilities arrive in M1.
+ * The UI sends commands (a card was scanned, the check mark was pressed, ...) and plays the
+ * returned events as animations and sounds. A refused command returns the unchanged state and a
+ * single `rejected` event. The engine never touches the screen, the clock or Math.random.
  */
-import { seedRng, type RngState } from "./rng";
+import { produce } from "immer";
+import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
+import { endFight, reject, Rejection, type Ctx } from "./context";
+import type { BossDefinition, CardCatalog } from "./definitions";
+import type { Command, GameEvent } from "./messages";
+import { seedRng } from "./rng";
+import { confirm } from "./round";
+import { addHero, removeHero, startFight } from "./setup";
+import type { GameState } from "./state";
 
-/** The 7 phases of a round, in order (rulebook p. 6). */
-export const ROUND_PHASES = [
-  "planning", // 1: boss plans one attack per hero
-  "shield", //   2: boss receives shields (skipped in round 1, rulebook p. 6)
-  "action", //   3: heroes take 3 actions each
-  "attack", //   4: boss attacks resolve
-  "status", //   5: status effects such as Poison
-  "discard", //  6: discard played cards and hand cards over the limit
-  "draw", //     7: draw up to the hand limit
-] as const;
-
-export type RoundPhase = (typeof ROUND_PHASES)[number];
-
-export interface GameState {
-  readonly round: number;
-  readonly phase: RoundPhase;
-  readonly rng: RngState;
+export interface NewGameOptions {
+  readonly boss: BossDefinition;
+  readonly cards: CardCatalog;
+  readonly seed: number | string;
 }
-
-export type Command = { readonly type: "confirm" };
-
-export type GameEvent =
-  | { readonly type: "roundStarted"; readonly round: number }
-  | { readonly type: "phaseStarted"; readonly round: number; readonly phase: RoundPhase };
 
 export interface DispatchResult {
   readonly state: GameState;
   readonly events: readonly GameEvent[];
 }
 
-export interface NewGameOptions {
-  readonly seed: number | string;
-}
-
-/** A new game starts at round 1, phase 1. */
+/** A new game in the setup stage: add heroes, then send `startFight`. */
 export function createGame(options: NewGameOptions): GameState {
-  return { round: 1, phase: "planning", rng: seedRng(options.seed) };
-}
-
-/** Phases the app skips in a given round. */
-function isSkipped(phase: RoundPhase, round: number): boolean {
-  return phase === "shield" && round === 1;
+  const { boss, cards, seed } = options;
+  if (boss.attacks.length === 0) {
+    throw new Error(`Boss "${boss.id}" needs at least one attack`);
+  }
+  return {
+    status: "setup",
+    round: 0,
+    phase: "planning",
+    prompt: { kind: "setup" },
+    rng: seedRng(seed),
+    bossDefinition: boss,
+    cards,
+    heroes: [],
+    nextHeroNumber: 1,
+    boss: {
+      name: boss.name,
+      life: boss.life.base,
+      startingLife: boss.life.base,
+      shields: null,
+      poison: 0,
+      attackDeck: [],
+      attackDiscard: [],
+    },
+    plannedAttacks: {},
+    attackTypesPlayed: [],
+    pendingCard: null,
+  };
 }
 
 /** Apply one command. Never mutates `state`. */
 export function dispatch(state: GameState, command: Command): DispatchResult {
-  switch (command.type) {
-    case "confirm":
-      return advancePhase(state);
+  const events: GameEvent[] = [];
+  try {
+    const next = produce(state, (draft) => {
+      const ctx: Ctx = {
+        s: draft,
+        boss: state.bossDefinition,
+        cards: state.cards,
+        emit: (event) => events.push(event),
+      };
+      handle(ctx, command);
+    });
+    return { state: next, events };
+  } catch (error) {
+    if (error instanceof Rejection) {
+      return { state, events: [{ type: "rejected", reason: error.reason, command: command.type }] };
+    }
+    throw error;
   }
 }
 
-function advancePhase(state: GameState): DispatchResult {
-  const events: GameEvent[] = [];
-  let { round } = state;
-  let index = ROUND_PHASES.indexOf(state.phase);
-
-  do {
-    index++;
-    if (index === ROUND_PHASES.length) {
-      index = 0;
-      round++;
-      events.push({ type: "roundStarted", round });
-    }
-  } while (isSkipped(ROUND_PHASES[index] as RoundPhase, round));
-
-  const phase = ROUND_PHASES[index] as RoundPhase;
-  events.push({ type: "phaseStarted", round, phase });
-  return { state: { ...state, round, phase }, events };
+function handle(ctx: Ctx, command: Command): void {
+  switch (command.type) {
+    case "addHero":
+      return addHero(ctx, command.name, command.heroCardId, command.classCardId);
+    case "removeHero":
+      return removeHero(ctx, command.heroId);
+    case "startFight":
+      return startFight(ctx);
+    case "chooseStartingHero":
+      return chooseStartingHero(ctx, command.heroId);
+    case "playCard":
+      return playCard(ctx, command.cardId);
+    case "pass":
+      return pass(ctx);
+    case "chooseHero":
+      return chooseHero(ctx, command.heroId);
+    case "confirm":
+      return confirm(ctx);
+    case "giveUp":
+      if (ctx.s.status !== "fighting") reject("wrongTime");
+      return endFight(ctx, "lost");
+  }
 }

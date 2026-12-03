@@ -155,3 +155,24 @@ I'll stop for your review after M1 and after M3.
 1. **Scope** (§0): own bosses and art, using your physical cards. OK?
 2. **Packaging:** Tauri portable exe (recommended) or Electron?
 3. **App name** for the new app (placeholder: "Boss Fight Companion").
+
+---
+
+## 7. M1 notes: engine decisions to review
+
+Engine code: `packages/engine/src` (`game.ts` is the entry point). Tests: `*.test.ts` next to
+each module, with page references to the rulebook.
+
+| Topic              | Decision                                                                                                                              | Source / status            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| Hero health        | Not tracked by the app. The engine reports damage (`heroHit`) and instructions (heal, draw, lose health); players use their counters. | Rulebook p. 10             |
+| Losing             | Only by the `giveUp` command (the skull).                                                                                             | Rulebook p. 10             |
+| Hero status tokens | Reported with `heroHit`, tracked on the table. Boss Poison is tracked by the engine.                                                  | Rulebook p. 8, 11          |
+| Turn order         | The starting hero is chosen each round, then turns go clockwise in seating order, 1 action per turn.                                  | Rulebook p. 6              |
+| Lightning          | The extra action is taken immediately by the same hero, then play moves on.                                                           | Rulebook p. 7              |
+| Passing            | A `pass` command uses up an action without a card. Not in the rulebook; a convenience.                                                | Our choice                 |
+| Protection target  | The engine pauses (`chooseHero` prompt) and continues the card's remaining effects after the choice.                                  | Rulebook p. 7              |
+| Shield overflow    | Damage beyond a breaking shield carries on to the boss, unless the boss sets `discardOverkill`.                                       | Assumption, ANALYSIS.md §9 |
+| Shields per round  | Renewed at full value each round from `fromRound`.                                                                                    | Rulebook p. 8 (inferred)   |
+| Boss attacks       | Shuffled deck, one per hero per round, reshuffled when empty. Deck + discard always equals the full deck.                             | Assumption, ANALYSIS.md §9 |
+| Not yet built      | Items, enrage, difficulty, Panic/Paralysis/Fire/Curse rules, boss triggers.                                                           | M5                         |
