@@ -22,6 +22,7 @@
   --fire: #ef7a3c;
   --curse: #b07fc9;
   --rage: #e2553a;
+  --charm: #f29bc4;
 
   --display: "IM Fell English SC", Georgia, serif;
   --text: "Alegreya Sans", "Segoe UI", sans-serif;
@@ -1776,6 +1777,15 @@ button.seat-choose:hover {
   border: 1px solid var(--rage);
   border-radius: var(--radius-small);
   color: var(--rage);
+  font-size: var(--step--1);
+}
+
+.seat-charmed {
+  justify-self: start;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--charm);
+  border-radius: var(--radius-small);
+  color: var(--charm);
   font-size: var(--step--1);
 }
 

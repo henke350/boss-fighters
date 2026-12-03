@@ -82,4 +82,15 @@ describe("sound cues", () => {
       "chargeUnleash",
     ]);
   });
+
+  it("a blown kiss and a charmed hit each have a sound, the hit in the rhythm of the hits", () => {
+    const events: GameEvent[] = [
+      { type: "heroCharmed", heroId: "hero-2" },
+      { type: "charmedHit", heroId: "hero-2", amount: 4, healed: 4, life: 43 },
+    ];
+    expect(cuesFor(events)).toEqual([
+      { cue: "kiss", at: 0 },
+      { cue: "charmedHit", at: 0 },
+    ]);
+  });
 });

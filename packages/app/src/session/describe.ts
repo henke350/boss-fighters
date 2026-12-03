@@ -369,6 +369,21 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text: `${boss} hunts ${hero(event.heroId)}, who hurt it most last round: their attack is ${event.amount} stronger.`,
         tone: "boss",
       };
+    case "heroCharmed":
+      return {
+        text: `${boss} blows ${hero(event.heroId)} a kiss. Charmed: the first hit they land this round heals ${boss} instead.`,
+        tone: "boss",
+      };
+    case "charmedHit":
+      return event.healed > 0
+        ? {
+            text: `Charmed! ${hero(event.heroId)}'s hit heals ${boss} ${event.healed} instead, now ${event.life} life.`,
+            tone: "bad",
+          }
+        : {
+            text: `Charmed! ${hero(event.heroId)}'s hit is wasted on ${boss}.`,
+            tone: "bad",
+          };
     case "arenaEvent":
       return { text: `Arena: ${event.name}. ${arenaHelp(event.name)}`, tone: "info" };
     case "combo":

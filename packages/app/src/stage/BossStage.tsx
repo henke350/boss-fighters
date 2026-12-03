@@ -29,6 +29,7 @@ const PLACEHOLDER: Readonly<Record<string, Placeholder>> = {
   cthulhu: "deep-one",
   "ash-wyvern": "wyvern",
   "old-starnose": "mole",
+  succubus: "succubus",
 };
 
 const SHIELD_NAME = { melee: "Melee", ranged: "Ranged", magic: "Magic" } as const;

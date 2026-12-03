@@ -31,6 +31,8 @@ export const SOUND_CUES = [
   "arenaEvent",
   "bossAbility",
   "bossHealed",
+  "kiss",
+  "charmedHit",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -162,6 +164,13 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         break;
       case "bossHealed":
         add("bossHealed");
+        break;
+      case "heroCharmed":
+        add("kiss");
+        break;
+      case "charmedHit":
+        add("charmedHit", at);
+        at += HIT_GAP;
         break;
       case "won":
         add("bossDefeated", at);

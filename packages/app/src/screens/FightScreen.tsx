@@ -331,6 +331,11 @@ function Seat(props: SeatProps) {
           Hunted: its attack on you is stronger
         </span>
       )}
+      {hero.charmed && (
+        <span class="seat-charmed" title="The boss blew you a kiss: it loves your first hit">
+          Charmed 💋 your first hit this round heals the boss
+        </span>
+      )}
       {hero.grabbed && (
         <span class="seat-grabbed">
           Grabbed: 1 action fewer {game.phase === "action" ? "this round" : "next round"}

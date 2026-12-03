@@ -50,6 +50,13 @@ const NOSE_DARK = 0xb85d6c;
 const CLAW = 0xe2d6bd;
 const TICK = 0x6b2e28;
 const TICK_LIGHT = 0x9a4a3c;
+const KISS = 0xf29bc4;
+const VELVET = 0x4a1f3d;
+const VELVET_DARK = 0x2e1226;
+const VELVET_LIGHT = 0x7a3563;
+const SKIN = 0xc98a8f;
+const HAIR = 0x1d1420;
+const HORN = 0x2a2226;
 /** How high a flying boss hovers, in scene units, and how far below its middle its feet are. */
 const FLIGHT_HEIGHT = 36;
 const FEET = 140;
@@ -69,7 +76,7 @@ const FIGURE_HEIGHT = 300;
 const HURT_FRAMES = 40;
 
 /** Which code-drawn figure stands in for a boss without pictures. */
-export type Placeholder = "golem" | "deep-one" | "wyvern" | "mole";
+export type Placeholder = "golem" | "deep-one" | "wyvern" | "mole" | "succubus";
 
 export interface SceneOptions {
   readonly art: BossArt | null;
@@ -164,6 +171,9 @@ export class BossScene {
     } else if (this.#options.placeholder === "mole") {
       this.#figure.addChild(drawMole(), this.#eyes);
       drawMoleEyes(this.#eyes);
+    } else if (this.#options.placeholder === "succubus") {
+      this.#figure.addChild(drawSuccubus(), this.#eyes);
+      drawSuccubusEyes(this.#eyes);
     } else if (this.#options.placeholder === "deep-one") {
       this.#figure.addChild(drawDeepOne(), this.#eyes);
       drawDeepOneEyes(this.#eyes);
@@ -272,6 +282,9 @@ export class BossScene {
         delay += 160;
       } else if (event.type === "bossEnraged") {
         this.#rage(delay);
+      } else if (event.type === "charmedHit") {
+        this.#floater(`+${event.healed} ♥`, KISS, delay, 0.9);
+        delay += 200;
       } else if (event.type === "bossHealed") {
         this.#floater(`+${event.amount}`, ELDRITCH, delay, 0.9);
         delay += 200;
@@ -626,7 +639,92 @@ const BURST_COLOR: Record<Placeholder, number> = {
   "deep-one": ABYSS_LIGHT,
   wyvern: ASH_LIGHT,
   mole: SOIL_LIGHT,
+  succubus: KISS,
 };
+
+/**
+ * The Succubus: bat wings, curled horns, long dark hair and a floor-length velvet gown, with a
+ * heart-tipped tail (original placeholder art).
+ */
+function drawSuccubus(): Graphics {
+  const g = new Graphics();
+  // Bat wings behind her: bony fingers with membranes between them
+  for (const side of [-1, 1]) {
+    const s = side;
+    g.poly([
+      s * 20,
+      -60,
+      s * 190,
+      -150,
+      s * 175,
+      -95,
+      s * 205,
+      -60,
+      s * 160,
+      -40,
+      s * 175,
+      5,
+      s * 110,
+      -10,
+      s * 60,
+      20,
+    ]).fill(VELVET_DARK);
+    for (const [x, y] of [
+      [190, -150],
+      [205, -60],
+      [175, 5],
+    ] as const) {
+      g.moveTo(s * 20, -60)
+        .lineTo(s * x, y)
+        .stroke({ width: 4, color: VELVET_LIGHT });
+    }
+  }
+  // Tail curling out to one side, heart-tipped
+  g.moveTo(30, 90)
+    .bezierCurveTo(110, 140, 170, 90, 150, 40)
+    .stroke({ width: 7, color: VELVET_DARK, cap: "round" });
+  g.circle(144, 30, 9).fill(KISS);
+  g.circle(158, 30, 9).fill(KISS);
+  g.poly([135, 34, 167, 34, 151, 54]).fill(KISS);
+  // Floor-length gown, flaring at the hem
+  g.poly([-34, -30, 34, -30, 70, 130, -70, 130]).fill(VELVET);
+  g.poly([-10, -30, 10, -30, 26, 130, -6, 130]).fill({ color: VELVET_LIGHT, alpha: 0.4 });
+  g.ellipse(0, 130, 72, 12).fill(VELVET_DARK);
+  // Shoulders, arms on her hips, neck
+  g.roundRect(-40, -56, 80, 34, 14).fill(VELVET);
+  for (const side of [-1, 1]) {
+    g.moveTo(side * 38, -44)
+      .lineTo(side * 62, -8)
+      .lineTo(side * 30, 10)
+      .stroke({ width: 11, color: SKIN, cap: "round", join: "round" });
+  }
+  g.roundRect(-9, -76, 18, 24, 6).fill(SKIN);
+  // Long hair behind the head, then the face
+  g.ellipse(0, -96, 40, 34).fill(HAIR);
+  g.roundRect(-38, -100, 22, 74, 10).fill(HAIR);
+  g.roundRect(16, -100, 22, 74, 10).fill(HAIR);
+  g.ellipse(0, -96, 25, 30).fill(SKIN);
+  g.ellipse(0, -122, 30, 14).fill(HAIR);
+  // Curled horns
+  for (const side of [-1, 1]) {
+    g.moveTo(side * 16, -120)
+      .bezierCurveTo(side * 30, -150, side * 56, -146, side * 50, -124)
+      .stroke({ width: 8, color: HORN, cap: "round" });
+  }
+  // A small smile
+  g.moveTo(-8, -80)
+    .quadraticCurveTo(0, -74, 8, -80)
+    .stroke({ width: 3, color: KISS, cap: "round" });
+  return g;
+}
+
+/** Glowing pink eyes, a little narrowed. */
+function drawSuccubusEyes(g: Graphics): void {
+  g.ellipse(-10, -98, 5, 3).fill(KISS);
+  g.ellipse(10, -98, 5, 3).fill(KISS);
+  g.circle(-10, -98, 10).fill({ color: KISS, alpha: 0.2 });
+  g.circle(10, -98, 10).fill({ color: KISS, alpha: 0.2 });
+}
 
 /**
  * Old Starnose: a colossal star-nosed mole, hunched over huge digging claws, with the fleshy
