@@ -1,7 +1,25 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { addExternalPacks, bossArt, bossSounds } from "./packs";
+import { addExternalPacks, bossArt, bossAttackSounds, bossSounds } from "./packs";
 
 afterEach(() => addExternalPacks([]));
+
+describe("attack card sounds", () => {
+  it("come from the boss's own attacks map, and a later pack replaces only the cards it names", () => {
+    const builtIn = bossAttackSounds("succubus");
+    expect(builtIn["Velvet Slap"]).toBeDefined();
+    addExternalPacks([
+      {
+        label: "asset-packs/mine/",
+        order: "mine",
+        manifest: { bosses: { succubus: { attacks: { "Velvet Slap": "slap.mp3" } } } },
+        url: (file) => `asset://mine/${file}`,
+      },
+    ]);
+    const mine = bossAttackSounds("succubus");
+    expect(mine["Velvet Slap"]).toBe("asset://mine/slap.mp3");
+    expect(mine.Heartbreaker).toBe(builtIn.Heartbreaker);
+  });
+});
 
 describe("asset packs next to the exe", () => {
   it("replace only what they provide", () => {

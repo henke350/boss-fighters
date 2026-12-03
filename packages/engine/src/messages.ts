@@ -9,7 +9,7 @@ import type {
   HeroTarget,
   StatusKind,
 } from "./definitions";
-import type { RoundPhase } from "./state";
+import type { FightRules, RoundPhase } from "./state";
 
 export type Command =
   /** Setup: register a player by their Hero card and Class card (rulebook p. 5). */
@@ -21,7 +21,12 @@ export type Command =
     }
   | { readonly type: "removeHero"; readonly heroId: string }
   /** Start the fight at a difficulty level (p. 10). Default: 0, Beginners. */
-  | { readonly type: "startFight"; readonly difficulty?: DifficultyLevel }
+  | {
+      readonly type: "startFight";
+      readonly difficulty?: DifficultyLevel;
+      /** Extra table rules (our rules); anything left out is off. */
+      readonly rules?: Partial<FightRules>;
+    }
   /** Action phase: pick who starts this round (p. 6). */
   | { readonly type: "chooseStartingHero"; readonly heroId: string }
   /** Action phase: the current hero scanned a card. */
@@ -35,6 +40,11 @@ export type Command =
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
   | { readonly type: "confirm" }
+  /**
+   * Change a hero's health by hand, with the `trackHealth` rule: for effects the app can't see
+   * (Fire choices, hero and class abilities) and for corrections.
+   */
+  | { readonly type: "adjustHealth"; readonly heroId: string; readonly change: number }
   /** The skull: a hero reached 0 health, the fight is lost (p. 10). */
   | { readonly type: "giveUp" }
   /**
@@ -66,7 +76,9 @@ export type RejectReason =
   | "itemUsedUp"
   | "badDifficulty"
   | "playTopCardFirst"
-  /** A melee card while the boss is flying. */
+  /** startFight with an unknown challenge. */
+  | "badRules"
+  /** A card with damage that can't reach the boss where it is (flying, under water). */
   | "outOfReach";
 
 export type GameEvent =
@@ -97,7 +109,11 @@ export type GameEvent =
   | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
   | { readonly type: "cardPlayed"; readonly heroId: string; readonly cardId: number }
   | { readonly type: "passed"; readonly heroId: string }
-  | { readonly type: "awaitingHeroChoice"; readonly heroId: string; readonly reason: "protection" }
+  | {
+      readonly type: "awaitingHeroChoice";
+      readonly heroId: string;
+      readonly reason: "protection" | "heal";
+    }
   | {
       readonly type: "shieldDamaged";
       readonly damageType: DamageType;
@@ -132,6 +148,8 @@ export type GameEvent =
   | {
       readonly type: "heroHit";
       readonly heroId: string;
+      /** The boss attack card that hit, e.g. "Tail Flick". */
+      readonly attack: string;
       readonly damage: number;
       readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
     }
@@ -156,6 +174,62 @@ export type GameEvent =
   | { readonly type: "bossEnraged"; readonly round: number }
   | { readonly type: "bossTookOff" }
   | { readonly type: "bossLanded"; readonly forGood: boolean }
+  | { readonly type: "bossDived" }
+  | { readonly type: "bossSurfaced"; readonly forGood: boolean }
+  /** Already on the ground, it now can't fly (air) or dive (water) again this fight. */
+  | { readonly type: "bossPinned"; readonly position: "air" | "water" | "underground" }
+  | { readonly type: "bossBurrowed" }
+  | { readonly type: "bossEmerged"; readonly forGood: boolean }
+  | { readonly type: "weakSpotChosen"; readonly damageType: DamageType; readonly bonus: number }
+  | {
+      readonly type: "chargeStarted";
+      readonly name: string;
+      readonly rounds: number;
+      readonly damage: number;
+      readonly needed: number;
+    }
+  | { readonly type: "chargeProgress"; readonly dealt: number; readonly needed: number }
+  | { readonly type: "chargeBroken"; readonly name: string }
+  | { readonly type: "chargeUnleashed"; readonly name: string; readonly damage: number }
+  | { readonly type: "preyHunted"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "heroCharmed"; readonly heroId: string }
+  /** A charmed hero's hit healed the boss by `healed` (of `amount`) instead of hurting it. */
+  | {
+      readonly type: "charmedHit";
+      readonly heroId: string;
+      readonly amount: number;
+      readonly healed: number;
+      readonly life: number;
+    }
+  | { readonly type: "arenaEvent"; readonly name: string }
+  | {
+      readonly type: "combo";
+      readonly heroId: string;
+      readonly damageType: DamageType;
+      readonly bonus: number;
+    }
+  | {
+      readonly type: "guardsRose";
+      readonly name: string;
+      readonly count: number;
+      readonly life: number;
+    }
+  | {
+      readonly type: "guardDamaged";
+      readonly index: number;
+      readonly amount: number;
+      readonly life: number;
+      readonly damageType: DamageType;
+    }
+  | { readonly type: "guardCut"; readonly index: number }
+  /** Guards still standing when the boss surfaced. */
+  | { readonly type: "guardsSank"; readonly count: number }
+  /** Attack phase: a standing guard grabbed this hero (one action fewer next round). */
+  | { readonly type: "heroGrabbed"; readonly heroId: string }
+  /** Round start: this hero is still held and has one action fewer. */
+  | { readonly type: "heroHeld"; readonly heroId: string }
+  /** Attack phase: the hold is over; the tentacle token goes back. */
+  | { readonly type: "heroReleased"; readonly heroId: string }
   | { readonly type: "abilityTriggered"; readonly index: number; readonly name: string }
   | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
   | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }
@@ -174,5 +248,15 @@ export type GameEvent =
       readonly value: number;
     }
   | { readonly type: "heroDamaged"; readonly heroId: string; readonly amount: number }
+  /** With the `trackHealth` rule: a hero's health changed, by the game or by the players' hand. */
+  | {
+      readonly type: "healthChanged";
+      readonly heroId: string;
+      readonly change: number;
+      readonly health: number;
+      readonly by: "game" | "players";
+    }
+  /** With the `trackHealth` rule: a hero reached 0 health. The players end the fight (p. 10). */
+  | { readonly type: "heroDown"; readonly heroId: string }
   | { readonly type: "won"; readonly round: number }
   | { readonly type: "lost"; readonly round: number };

@@ -64,7 +64,7 @@ describe("scripted fight: Ash Wyvern", () => {
     ).state;
 
     // Round 1: in the air. Melee is refused; magic works.
-    expect(state.boss.flying).toBe(true);
+    expect(state.boss.position).toBe("air");
     expect(rejection(state, play(CARD.ironClub))).toBe("outOfReach");
     state = run(state, play(CARD.fireBolt)).state;
 
@@ -83,16 +83,35 @@ describe("scripted fight: Ash Wyvern", () => {
       start,
     ).state;
     expect(state.round).toBe(2);
-    expect(state.boss.flying).toBe(false);
+    expect(state.boss.position).toBe("ground");
     expect(run(state, play(CARD.ironClub)).state.boss.shields?.melee).toBe(2);
 
     // Round 3: flying again, until a Long Bow breaks the ranged shield (3) and tears its wing.
     state = run(state, ...restOfRound, start).state;
     expect(state.round).toBe(3);
-    expect(state.boss.flying).toBe(true);
+    expect(state.boss.position).toBe("air");
     const shot = run(state, play(CARD.longBow));
     expect(shot.events).toContainEqual({ type: "abilityTriggered", index: 2, name: "Wing Torn" });
-    expect(shot.state.boss.flying).toBe(false);
+    expect(shot.state.boss.position).toBe("ground");
     expect(rejection(shot.state, play(CARD.ironClub))).toBeUndefined();
+  });
+
+  it("can't fly again once its wings are broken", () => {
+    const weak = { ...wyvern, life: { base: 8 } };
+    let state = run(
+      createGame({ boss: weak, cards: PRACTICE_CARDS, seed: "crag" }),
+      { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
+      { type: "addHero", name: "Ben", heroCardId: CARD.gnome, classCardId: CARD.sorcerer },
+      { type: "startFight" },
+      start,
+    ).state;
+    // Round 1, no shields yet: 8 → 4 → 1, below 25%: Broken Wings.
+    const hit = run(state, play(CARD.fireBolt), play(CARD.longBow));
+    expect(hit.events).toContainEqual({ type: "bossLanded", forGood: true });
+    state = run(hit.state, pass, pass, pass, pass, confirm, confirm, confirm, confirm, start).state;
+    const round3 = run(state, ...restOfRound, start);
+    expect(round3.state.round).toBe(3);
+    expect(round3.state.boss.position).toBe("ground");
+    expect(round3.events).not.toContainEqual(expect.objectContaining({ name: "Takes Wing" }));
   });
 });
