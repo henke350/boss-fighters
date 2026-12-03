@@ -1,0 +1,56 @@
+{
+  "$schema": "../schema/campaign.schema.json",
+  "id": "the-five",
+  "name": "The Five",
+  "stages": [
+    {
+      "bossId": "training-golem",
+      "strength": 1,
+      "reward": {
+        "title": "Full kit",
+        "steps": [
+          "Add your remaining Action cards to your deck.",
+          "Lay out the Healing Potion (one per hero for each fight, heals 8) and the Backpack (draw 3 cards, as often as you like)."
+        ]
+      }
+    },
+    {
+      "bossId": "succubus",
+      "strength": 1.1,
+      "reward": {
+        "title": "First loot",
+        "steps": [
+          "Each player picks one Loot card with one star and adds it to their deck.",
+          "Lay out the Lucky Charm (play the top card of your draw pile)."
+        ]
+      }
+    },
+    {
+      "bossId": "ash-wyvern",
+      "strength": 1.2,
+      "reward": {
+        "title": "Veterans",
+        "newHeroCards": true,
+        "steps": [
+          "Each player picks one Loot card with two stars.",
+          "Your heroes reach level 2: each hero now has an ability of their own.",
+          "Lay out the Medical Bag (remove 2 of your own Status tokens) and the Waterskin (heals 3). Grandpa's Glass Eye goes to the Troll, if a Troll is playing."
+        ]
+      }
+    },
+    {
+      "bossId": "old-starnose",
+      "strength": 1.3,
+      "reward": {
+        "title": "Champions",
+        "newHeroCards": true,
+        "steps": [
+          "Each player picks one Loot card with three stars.",
+          "Your heroes reach level 3: they have more health.",
+          "Your classes now have abilities of their own. Read them to each other."
+        ]
+      }
+    },
+    { "bossId": "cthulhu", "strength": 1.4 }
+  ]
+}

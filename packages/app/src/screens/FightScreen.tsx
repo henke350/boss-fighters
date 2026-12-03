@@ -41,6 +41,8 @@ interface Props {
   readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
   readonly onAdjustHealth: (heroId: string, change: number) => void;
   readonly onNewFight: () => void;
+  /** Text on the end-of-fight button; undefined for "New fight". */
+  readonly endLabel?: string | undefined;
   readonly camera: ComponentChildren;
   readonly soundToggle: ComponentChildren;
 }
@@ -186,6 +188,7 @@ export function FightScreen(props: Props) {
           recap={recapOf(game)}
           onClose={() => setFinale(false)}
           onNewFight={props.onNewFight}
+          endLabel={props.endLabel}
         />
       )}
 
@@ -235,7 +238,7 @@ function FallenWarning({ game, onEnd }: { game: GameState; onEnd: () => void }) 
   );
 }
 
-function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props) {
+function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight, endLabel }: Props) {
   const prompt = game.prompt;
   const heroName = (id: string) => game.heroes.find((h) => h.id === id)?.name ?? id;
 
@@ -251,7 +254,7 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
             : `The fight ended in round ${game.round}.`}
         </p>
         <button type="button" class="primary big" onClick={onNewFight}>
-          New fight
+          {endLabel ?? "New fight"}
         </button>
       </>
     );
@@ -490,10 +493,11 @@ interface FinaleProps {
   readonly recap: Recap;
   readonly onClose: () => void;
   readonly onNewFight: () => void;
+  readonly endLabel: string | undefined;
 }
 
 /** The end of the fight, across the whole screen. Closing it shows the fight and its log again. */
-function Finale({ won, bossName, recap, onClose, onNewFight }: FinaleProps) {
+function Finale({ won, bossName, recap, onClose, onNewFight, endLabel }: FinaleProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -543,7 +547,7 @@ function Finale({ won, bossName, recap, onClose, onNewFight }: FinaleProps) {
       </table>
       <div class="finale-actions">
         <button type="button" class="primary big" onClick={onNewFight}>
-          New fight
+          {endLabel ?? "New fight"}
         </button>
         <button type="button" class="quiet" onClick={onClose}>
           Look back at the fight

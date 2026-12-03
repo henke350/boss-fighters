@@ -8,10 +8,12 @@ import cthulhu from "../bosses/cthulhu.boss.json";
 import oldStarnose from "../bosses/old-starnose.boss.json";
 import succubus from "../bosses/succubus.boss.json";
 import trainingGolem from "../bosses/training-golem.boss.json";
+import theFive from "../campaigns/the-five.campaign.json";
 import practiceCards from "../cards/practice.cards.json";
-import { loadBoss, loadCards } from "./load";
+import { loadBoss, loadCampaign, loadCards } from "./load";
+import type { CampaignDefinition } from "./schemas";
 
-export { ContentError, loadBoss, loadCard, loadCards, mergeCards } from "./load";
+export { ContentError, loadBoss, loadCampaign, loadCard, loadCards, mergeCards } from "./load";
 export * from "./schemas";
 
 export const BUILT_IN_BOSSES: readonly BossDefinition[] = [
@@ -20,6 +22,15 @@ export const BUILT_IN_BOSSES: readonly BossDefinition[] = [
   loadBoss(ashWyvern, "bosses/ash-wyvern.boss.json"),
   loadBoss(oldStarnose, "bosses/old-starnose.boss.json"),
   loadBoss(succubus, "bosses/succubus.boss.json"),
+];
+
+/** Campaigns (our rule): the built-in bosses in a fixed order, each with a reward step. */
+export const BUILT_IN_CAMPAIGNS: readonly CampaignDefinition[] = [
+  loadCampaign(
+    theFive,
+    "campaigns/the-five.campaign.json",
+    BUILT_IN_BOSSES.map((boss) => boss.id),
+  ),
 ];
 
 export const PRACTICE_CARDS: CardCatalog = loadCards(practiceCards, "cards/practice.cards.json");

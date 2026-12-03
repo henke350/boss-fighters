@@ -2164,3 +2164,135 @@ button.seat-choose:hover {
     transition: none;
   }
 }
+
+/* Single fight or campaign: the same control as the difficulty, with two choices. */
+.mode-choice .difficulty-levels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hero-note {
+  margin: 0;
+  color: var(--ember);
+  font-weight: 700;
+}
+
+/* Campaign (our rule): the ladder of bosses on the setup screen. */
+.campaign {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.campaign-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.campaign-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.campaign-won {
+  margin: 0;
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.ladder {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+  counter-reset: stage;
+}
+
+.ladder-stage {
+  counter-increment: stage;
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-small);
+  color: var(--bone-dim);
+}
+
+.ladder-stage::before {
+  content: counter(stage);
+  font-family: var(--display);
+}
+
+.ladder-boss {
+  font-family: var(--display);
+  font-size: var(--step-1);
+}
+
+.ladder-next {
+  border-color: var(--ember);
+  background: var(--slate-raised);
+  color: var(--bone);
+}
+
+.ladder-next .ladder-status {
+  color: var(--ember);
+  font-weight: 700;
+}
+
+.ladder-beaten .ladder-boss {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.campaign-decks h3 {
+  margin: 0 0 0.35rem;
+  font-size: var(--step-0);
+}
+
+.campaign-decks ul,
+.reward-steps {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+/* After a campaign win: what to take from the box. */
+.reward {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--gap);
+}
+
+.reward-card {
+  display: grid;
+  gap: 0.9rem;
+  justify-items: start;
+  max-width: 44rem;
+  padding: 2rem;
+  border: 1px solid var(--ember);
+  border-radius: var(--radius);
+  background: var(--slate-raised);
+}
+
+.reward-card h1 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--step-3);
+  color: var(--ember);
+}
+
+.reward-card p {
+  margin: 0;
+}
+
+.reward-beaten {
+  color: var(--bone-dim);
+}

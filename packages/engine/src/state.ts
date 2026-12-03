@@ -208,6 +208,8 @@ export interface GameState {
   readonly rng: RngState;
   /** Chosen before the fight (p. 10). Scales boss attacks and shields. */
   readonly difficulty: DifficultyLevel;
+  /** Multiplies the boss's life and difficulty factor (our rule, for campaigns). Normally 1. */
+  readonly bossStrength: number;
   readonly bossDefinition: BossDefinition;
   readonly cards: CardCatalog;
   /** Heroes in clockwise seating order (turn order, p. 6). */

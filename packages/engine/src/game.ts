@@ -42,6 +42,7 @@ export function createGame(options: NewGameOptions): GameState {
     prompt: { kind: "setup" },
     rng: seedRng(seed),
     difficulty: 0,
+    bossStrength: 1,
     bossDefinition: boss,
     cards,
     heroes: [],
@@ -102,7 +103,7 @@ function handle(ctx: Ctx, command: Command): void {
     case "removeHero":
       return removeHero(ctx, command.heroId);
     case "startFight":
-      return startFight(ctx, command.difficulty, command.rules);
+      return startFight(ctx, command.difficulty, command.rules, command.bossStrength);
     case "chooseStartingHero":
       return chooseStartingHero(ctx, command.heroId);
     case "playCard":

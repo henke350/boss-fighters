@@ -83,6 +83,7 @@ const REJECTED: Record<RejectReason, string> = {
   notEnoughHeroes: "Add at least 2 heroes to start.",
   itemUsedUp: "This hero has already used that item as often as allowed this fight.",
   badDifficulty: "Pick a difficulty level.",
+  badStrength: "This campaign stage has a boss strength the game can't use.",
   playTopCardFirst: "First play the top card of your draw pile (or pass it).",
   outOfReach: "Out of reach. Keep the card.",
   badRules: "Those extra rules aren't valid.",

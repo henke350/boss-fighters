@@ -68,10 +68,12 @@ export function startFight(
   ctx: Ctx,
   difficulty: DifficultyLevel = 0,
   rules: Partial<FightRules> = {},
+  bossStrength = 1,
 ): void {
   requireSetup(ctx);
   if (ctx.s.heroes.length < MIN_HEROES) reject("notEnoughHeroes");
   if (![0, 1, 2, 3].includes(difficulty)) reject("badDifficulty");
+  if (!Number.isFinite(bossStrength) || bossStrength <= 0) reject("badStrength");
   const chosen: FightRules = {
     teamCombos: rules.teamCombos === true,
     arenaEvents: rules.arenaEvents === true,
@@ -81,14 +83,16 @@ export function startFight(
   if (!CHALLENGES.includes(chosen.challenge)) reject("badRules");
   ctx.s.rules = chosen;
 
-  const full = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
-  // Glass Boss (our challenge): half life, rounded up.
+  const written = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
+  // Boss strength (our rule) first; then Glass Boss (our challenge): half life, rounded up.
+  const full = Math.round(written * bossStrength);
   const life = chosen.challenge === "glassBoss" ? Math.ceil(full / 2) : full;
   const [shuffled, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss));
   ctx.s.rng = rng;
 
   ctx.s.status = "fighting";
   ctx.s.difficulty = difficulty;
+  ctx.s.bossStrength = bossStrength;
   ctx.s.boss.life = life;
   ctx.s.boss.startingLife = life;
   ctx.s.boss.attackDeck = shuffled;

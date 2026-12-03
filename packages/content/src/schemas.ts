@@ -383,5 +383,44 @@ export const bossFileSchema = z
   })
   .strict();
 
+/** What the players may add to their decks after winning a campaign stage (their own cards). */
+export const campaignRewardSchema = z
+  .object({
+    title: z.string().min(1).describe('Short name of the reward step, e.g. "First loot".'),
+    steps: z
+      .array(z.string().min(1))
+      .min(1)
+      .describe("What to take from the box, one sentence each, in our own words."),
+    newHeroCards: z
+      .boolean()
+      .optional()
+      .describe("The heroes level up: every player scans a new Hero card before the next fight."),
+  })
+  .strict();
+
+export const campaignStageSchema = z
+  .object({
+    bossId: z.string().min(1).describe("Id of a built-in boss."),
+    strength: z
+      .number()
+      .positive()
+      .describe("Multiplies the boss's life and difficulty factor. 1 = as written."),
+    reward: campaignRewardSchema.optional().describe("Leave out on the last stage."),
+  })
+  .strict();
+
+/** A campaign (our rule): bosses fought in order, each win unlocking a reward step. */
+export const campaignFileSchema = z
+  .object({
+    $schema: z.string().optional(),
+    id: z.string().min(1),
+    name: z.string().min(1),
+    stages: z.array(campaignStageSchema).min(1),
+  })
+  .strict();
+
+export type CampaignReward = z.infer<typeof campaignRewardSchema>;
+export type CampaignStage = z.infer<typeof campaignStageSchema>;
+export type CampaignDefinition = Omit<z.infer<typeof campaignFileSchema>, "$schema">;
 export type BossFile = z.infer<typeof bossFileSchema>;
 export type CardFile = z.infer<typeof cardFileSchema>;

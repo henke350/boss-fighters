@@ -1,0 +1,67 @@
+{
+  "title": "Campaign",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stages": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "bossId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Id of a built-in boss."
+          },
+          "strength": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Multiplies the boss's life and difficulty factor. 1 = as written."
+          },
+          "reward": {
+            "description": "Leave out on the last stage.",
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Short name of the reward step, e.g. \"First loot\"."
+              },
+              "steps": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "What to take from the box, one sentence each, in our own words."
+              },
+              "newHeroCards": {
+                "description": "The heroes level up: every player scans a new Hero card before the next fight.",
+                "type": "boolean"
+              }
+            },
+            "required": ["title", "steps"],
+            "additionalProperties": false
+          }
+        },
+        "required": ["bossId", "strength"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["id", "name", "stages"],
+  "additionalProperties": false
+}

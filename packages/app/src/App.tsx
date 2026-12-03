@@ -2,7 +2,7 @@
  * The app: one Session (engine + log) at a time, a card library, and the scan/pick/teach flow.
  * Every card, scanned or picked by hand, goes through `handleCard`.
  */
-import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
+import { BUILT_IN_BOSSES, BUILT_IN_CAMPAIGNS, PRACTICE_CARDS } from "@bfc/content";
 import {
   type BossDefinition,
   type CardDefinition,
@@ -23,11 +23,22 @@ import {
   type KeyValueStore,
 } from "./cards/library";
 import { bossAttackSounds, bossSounds, bossVoice } from "./assets/packs";
+import {
+  freshSave,
+  isWon,
+  readSave,
+  recordWin,
+  writeSave,
+  type CampaignSave,
+  type SavedHero,
+} from "./campaign/progress";
 import { localCardFiles, localCardNames } from "./cards/local";
 import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
+import { CampaignPanel } from "./screens/CampaignPanel";
 import { FightScreen } from "./screens/FightScreen";
-import { EMPTY_DRAFT, SetupScreen, type HeroDraft } from "./screens/SetupScreen";
+import { RewardScreen } from "./screens/RewardScreen";
+import { EMPTY_DRAFT, SetupScreen, type HeroDraft, type PlayMode } from "./screens/SetupScreen";
 import { reachNote } from "./session/describe";
 import { routeScan, Session } from "./session/session";
 import { cuesFor } from "./sound/cues";
@@ -67,6 +78,48 @@ function newSession(
   return session;
 }
 
+/**
+ * A new session for `boss` with a remembered campaign group. Heroes whose cards the app knows are
+ * seated; a hero who has a new Hero card to scan (after a level-up) waits in `pending`. A hero
+ * whose cards are no longer known is left out.
+ */
+function seatGroup(
+  boss: BossDefinition,
+  cards: GameState["cards"],
+  group: readonly SavedHero[],
+  nameOf: (heroCardId: number, classCardId: number) => string,
+): { session: Session; pending: readonly SavedHero[] } {
+  const session = new Session(boss, cards, randomSeed());
+  const pending: SavedHero[] = [];
+  for (const hero of group) {
+    if (!cards[hero.classCardId]) continue;
+    if (hero.heroCardId === null) {
+      pending.push(hero);
+    } else if (cards[hero.heroCardId]) {
+      session.send({
+        type: "addHero",
+        name: hero.name || nameOf(hero.heroCardId, hero.classCardId),
+        heroCardId: hero.heroCardId,
+        classCardId: hero.classCardId,
+      });
+    }
+  }
+  return { session, pending };
+}
+
+/** The one built-in campaign (our rule). */
+const CAMPAIGN = BUILT_IN_CAMPAIGNS[0]!;
+
+function bossOf(id: string): BossDefinition {
+  return BUILT_IN_BOSSES.find((boss) => boss.id === id) ?? BUILT_IN_BOSSES[0]!;
+}
+
+/** The stage a campaign fights next; after the last win it stays on the last one. */
+function stageOf(save: CampaignSave) {
+  const index = Math.min(save.next, CAMPAIGN.stages.length - 1);
+  return { index, stage: CAMPAIGN.stages[index]! };
+}
+
 interface PickerRequest {
   readonly title: string;
   readonly kinds: readonly CardKind[];
@@ -77,6 +130,12 @@ const FLASH_MS = 2500;
 const DIFFICULTY_KEY = "bfc.difficulty";
 const RULES_KEY = "bfc.rules";
 const SOUND_KEY = "bfc.sound";
+const MODE_KEY = "bfc.mode";
+
+/** Single fight or campaign, as the group played last time. */
+function savedMode(): PlayMode {
+  return store?.getItem(MODE_KEY) === "campaign" ? "campaign" : "single";
+}
 
 /** Sound is on unless the players turned it off last time. */
 function savedSoundOn(): boolean {
@@ -140,9 +199,35 @@ export function App({ exeCards }: AppProps) {
       // Storage full or blocked: the choice still applies to this fight.
     }
   };
-  const [bossId, setBossId] = useState(BUILT_IN_BOSSES[0]?.id ?? "");
-  const boss = BUILT_IN_BOSSES.find((b) => b.id === bossId) ?? BUILT_IN_BOSSES[0]!;
-  const [session, setSession] = useState(() => newSession(boss, library.cards));
+  const [mode, setMode] = useState<PlayMode>(savedMode);
+  const [save, setSave] = useState<CampaignSave>(
+    () => readSave(store, BUILT_IN_CAMPAIGNS) ?? freshSave(CAMPAIGN),
+  );
+  const updateSave = (next: CampaignSave) => {
+    setSave(next);
+    writeSave(store, next);
+  };
+  const { stage } = stageOf(save);
+  const [bossId, setBossId] = useState(
+    mode === "campaign" ? stage.bossId : (BUILT_IN_BOSSES[0]?.id ?? ""),
+  );
+  const boss = bossOf(bossId);
+  /** The name the app gives a hero whose player typed none: its two cards. */
+  const cardName = (heroCardId: number, classCardId: number) =>
+    `${cardLabel(library, heroCardId)} ${cardLabel(library, classCardId)}`;
+  const [seated] = useState(() =>
+    mode === "campaign"
+      ? seatGroup(boss, library.cards, save.group, cardName)
+      : { session: newSession(boss, library.cards), pending: [] },
+  );
+  const [session, setSession] = useState(seated.session);
+  /** Campaign heroes who levelled up and have a new Hero card to scan. */
+  const [pending, setPending] = useState<readonly SavedHero[]>(seated.pending);
+  /** The campaign stage being fought; null in a single fight. Only such a fight can advance it. */
+  const [fightStage, setFightStage] = useState<number | null>(null);
+  /** The stage just won, until its reward has been shown. */
+  const [rewardFor, setRewardFor] = useState<number | null>(null);
+  const [showReward, setShowReward] = useState(false);
   const [, setVersion] = useState(0);
   const [draft, setDraft] = useState<HeroDraft>(EMPTY_DRAFT);
   const [picker, setPicker] = useState<PickerRequest | null>(null);
@@ -158,6 +243,69 @@ export function App({ exeCards }: AppProps) {
   }, [flash]);
 
   const game = session.game;
+
+  /** The seated heroes as a campaign remembers them: a name only if a player chose one. */
+  const rememberedGroup = () =>
+    game.heroes.map(({ name, heroCardId, classCardId }) => ({
+      name: name === cardName(heroCardId, classCardId) ? "" : name,
+      heroCardId,
+      classCardId,
+    }));
+
+  /** Show the campaign's next boss on the setup screen, with its group seated. */
+  const openCampaign = (from: CampaignSave) => {
+    const next = bossOf(stageOf(from).stage.bossId);
+    // A campaign without a group yet starts with whoever is seated now.
+    const group = from.group.length > 0 || game.status !== "setup" ? from.group : rememberedGroup();
+    const now = seatGroup(next, library.cards, group, cardName);
+    setBossId(next.id);
+    setSession(now.session);
+    setPending(now.pending);
+    setDraft(EMPTY_DRAFT);
+  };
+  const chooseMode = (next: PlayMode) => {
+    if (next === mode) return;
+    setMode(next);
+    try {
+      store?.setItem(MODE_KEY, next);
+    } catch {
+      // Storage blocked: the choice still applies until the app closes.
+    }
+    if (next === "campaign") {
+      openCampaign(save);
+    } else {
+      setPending([]);
+      setDraft(EMPTY_DRAFT);
+      setSession(newSession(boss, library.cards, game));
+    }
+  };
+
+  // A campaign fight is won: unlock the reward at once, so closing the app cannot lose it.
+  useEffect(() => {
+    if (fightStage === null || game.status !== "won") return;
+    updateSave(recordWin(save, CAMPAIGN, rememberedGroup(), game.difficulty));
+    setRewardFor(fightStage);
+    setFightStage(null);
+    // Only the end of the fight matters here; `save` is read as it is at that moment.
+  }, [game.status, fightStage]);
+
+  // The campaign remembers the group as it sits on the setup screen, so new Hero cards scanned
+  // after a level-up (and players who joined or left) survive a reload or a change of mode.
+  useEffect(() => {
+    if (mode !== "campaign" || game.status !== "setup") return;
+    const group: SavedHero[] = [...rememberedGroup(), ...pending];
+    if (JSON.stringify(group) !== JSON.stringify(save.group)) updateSave({ ...save, group });
+    // Runs when the seated heroes or the waiting ones change; `save` is read as it is then.
+  }, [mode, game.status, game.heroes, pending]);
+
+  // After a level-up: offer the next waiting hero's name and Class card, ready for the new Hero card.
+  useEffect(() => {
+    const first = pending[0];
+    if (!first || game.status !== "setup") return;
+    if (draft.name === "" && draft.heroCardId === null && draft.classCardId === null) {
+      setDraft({ name: first.name, heroCardId: null, classCardId: first.classCardId });
+    }
+  }, [pending, draft, game.status]);
 
   // Sound: one player for the whole app; each boss brings its own sounds and background.
   const [player] = useState(() => new SoundPlayer(savedSoundOn()));
@@ -195,9 +343,7 @@ export function App({ exeCards }: AppProps) {
   /** Add the hero once both cards are known. */
   const updateDraft = (next: HeroDraft) => {
     if (next.heroCardId !== null && next.classCardId !== null) {
-      const name =
-        next.name.trim() ||
-        `${cardLabel(library, next.heroCardId)} ${cardLabel(library, next.classCardId)}`;
+      const name = next.name.trim() || cardName(next.heroCardId, next.classCardId);
       const events = session.send({
         type: "addHero",
         name,
@@ -205,6 +351,7 @@ export function App({ exeCards }: AppProps) {
         classCardId: next.classCardId,
       });
       if (events[0]?.type === "heroAdded") {
+        setPending((waiting) => waiting.filter((hero) => hero.classCardId !== next.classCardId));
         setDraft(EMPTY_DRAFT);
         return;
       }
@@ -257,10 +404,52 @@ export function App({ exeCards }: AppProps) {
     <CameraPanel enabled={cameraOn} onToggle={setCameraOn} onCard={onScan} lastCard={flash} />
   );
 
+  const inCampaign = mode === "campaign";
+  const campaignWon = isWon(save, CAMPAIGN);
+  const wonStage = rewardFor === null ? undefined : CAMPAIGN.stages[rewardFor];
+
   return (
     <>
-      {game.status === "setup" ? (
+      {showReward && wonStage ? (
+        <RewardScreen
+          bossName={bossOf(wonStage.bossId).name}
+          reward={wonStage.reward}
+          nextBossName={campaignWon ? undefined : bossOf(stage.bossId).name}
+          onBack={() => {
+            setShowReward(false);
+            setRewardFor(null);
+            openCampaign(save);
+          }}
+        />
+      ) : game.status === "setup" ? (
         <SetupScreen
+          mode={mode}
+          onMode={chooseMode}
+          campaign={
+            inCampaign ? (
+              <CampaignPanel
+                campaign={CAMPAIGN}
+                save={save}
+                bosses={BUILT_IN_BOSSES}
+                onStartOver={() => {
+                  const fresh = freshSave(CAMPAIGN, save);
+                  updateSave(fresh);
+                  openCampaign(fresh);
+                }}
+              />
+            ) : undefined
+          }
+          startLabel={inCampaign && !campaignWon ? `Fight ${boss.name}` : undefined}
+          heroNote={
+            pending.length > 0
+              ? `Each player scans the Hero card they play now: ${pending.length} to go.`
+              : undefined
+          }
+          onSkipWaiting={() => {
+            setPending([]);
+            setDraft(EMPTY_DRAFT);
+          }}
+          canStart={!(inCampaign && campaignWon)}
           bosses={BUILT_IN_BOSSES}
           bossId={bossId}
           onBoss={(id) => {
@@ -279,12 +468,26 @@ export function App({ exeCards }: AppProps) {
               kinds: [kind],
             })
           }
-          difficulty={difficulty}
-          onDifficulty={chooseDifficulty}
-          rules={rules}
-          onRules={chooseRules}
+          difficulty={inCampaign ? save.difficulty : difficulty}
+          onDifficulty={
+            inCampaign ? (level) => updateSave({ ...save, difficulty: level }) : chooseDifficulty
+          }
+          rules={inCampaign ? save.rules : rules}
+          onRules={inCampaign ? (next) => updateSave({ ...save, rules: next }) : chooseRules}
           onRemoveHero={(heroId) => session.send({ type: "removeHero", heroId })}
-          onStart={() => session.send({ type: "startFight", difficulty, rules })}
+          onStart={() => {
+            if (!inCampaign) {
+              session.send({ type: "startFight", difficulty, rules });
+              return;
+            }
+            session.send({
+              type: "startFight",
+              difficulty: save.difficulty,
+              rules: save.rules,
+              bossStrength: stage.strength,
+            });
+            if (session.game.status === "fighting") setFightStage(save.next);
+          }}
           onSaveTaughtCards={saveTaughtCardsFile}
           saveNotice={saveNotice}
           lastLine={session.log.at(-1)}
@@ -316,7 +519,24 @@ export function App({ exeCards }: AppProps) {
           onAdjustHealth={(heroId, change) =>
             session.send({ type: "adjustHealth", heroId, change })
           }
-          onNewFight={() => setSession(newSession(boss, library.cards, game))}
+          onNewFight={() => {
+            if (rewardFor !== null) {
+              setShowReward(true);
+              return;
+            }
+            // A campaign fight that was lost: the same boss is next, nothing is unlocked.
+            setFightStage(null);
+            setSession(newSession(boss, library.cards, game));
+          }}
+          endLabel={
+            rewardFor !== null
+              ? wonStage?.reward
+                ? "See your reward"
+                : "Finish the campaign"
+              : inCampaign && game.status === "lost"
+                ? "Try again"
+                : undefined
+          }
           camera={camera}
           soundToggle={soundToggle}
         />
