@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // No DOM: the engine must run anywhere (tests in Node, app in the browser).
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

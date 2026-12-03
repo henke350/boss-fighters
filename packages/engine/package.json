@@ -1,0 +1,10 @@
+{
+  "name": "@bfc/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pure game logic: no DOM, no rendering, deterministic.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  }
+}

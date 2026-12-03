@@ -1,0 +1,9 @@
+{
+  // Editor/tooling entry point for root-level files. Packages are checked by `npm run typecheck`.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"]
+  },
+  "include": ["vitest.config.ts", "eslint.config.js"]
+}

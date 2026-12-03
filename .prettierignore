@@ -1,0 +1,7 @@
+work/
+apk/
+manual/
+cards/
+node_modules/
+**/dist/
+package-lock.json
