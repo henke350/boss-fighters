@@ -52,6 +52,12 @@ export interface HeroState {
    * Attack phase, cleared at the next Attack phase.
    */
   readonly grabbed: boolean;
+  /** Hunted by the boss this round (our rule): its attack on this hero is stronger. */
+  readonly hunted: boolean;
+  /** Damage this hero dealt this round, for hunting (boss, shields and guards). */
+  readonly damageThisRound: number;
+  /** For the fight recap. */
+  readonly stats: HeroStats;
   /** Status tokens on the hero card (p. 8, 12–15). */
   readonly statuses: Readonly<Record<StatusKind, number>>;
   /** Cards this hero may play without spending an Action (Lucky Charm, p. 13). */
@@ -96,9 +102,35 @@ export interface BossState {
   readonly grounded: boolean;
   /** Guards of a diving boss, in order; cut ones stay with life 0 until the boss surfaces. */
   readonly guards: readonly GuardState[];
+  /** The damage type that deals extra damage, until the next weak spot (our rule). */
+  readonly weakSpot: { readonly type: DamageType; readonly bonus: number } | null;
+  readonly charge: ChargeState | null;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
+}
+
+export interface HeroStats {
+  /** Damage dealt to the boss, its shields and its guards. */
+  readonly damage: number;
+  /** Cards played and items used. */
+  readonly cards: number;
+  readonly shieldsBroken: number;
+  /** The single card that dealt the most damage. */
+  readonly bestHit: { readonly cardId: number; readonly damage: number } | null;
+}
+
+export const NO_STATS: HeroStats = { damage: 0, cards: 0, shieldsBroken: 0, bestHit: null };
+
+/** A big attack the boss is charging (our rule). */
+export interface ChargeState {
+  readonly name: string;
+  /** Attack phases left until it goes off, this round's included. */
+  readonly roundsLeft: number;
+  readonly damage: number;
+  /** Damage the heroes must deal to the boss to break it. */
+  readonly needed: number;
+  readonly dealt: number;
 }
 
 export interface GuardState {
@@ -143,6 +175,12 @@ export interface GameState {
   /** Damage types of Attacks (not Supports) played this round, for the Support rule (p. 6). */
   readonly attackTypesPlayed: readonly DamageType[];
   readonly pendingCard: PendingCard | null;
+  /** The card being resolved and the damage it has dealt so far, for the best-hit stat. */
+  readonly currentCard: {
+    readonly heroId: string;
+    readonly cardId: number;
+    readonly damage: number;
+  } | null;
   /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
   readonly reactionBlocks: number;
   /** Indices of boss abilities that may not fire again (once-only abilities that fired). */

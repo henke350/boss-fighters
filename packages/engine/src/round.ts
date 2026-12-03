@@ -42,6 +42,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   enterPhase(ctx, "action");
   for (const hero of ctx.s.heroes) {
     hero.actionsLeft = ACTIONS_PER_ROUND;
+    hero.hunted = false;
     // Grabbed by a guard last round (our rule): one action fewer.
     if (hero.grabbed) {
       hero.actionsLeft -= 1;
@@ -60,6 +61,8 @@ export function beginRound(ctx: Ctx, round: number): void {
   ctx.s.prompt = { kind: "chooseStartingHero" };
 
   checkAbilities(ctx, { on: "roundStart", round });
+  // Round abilities (hunting) have read last round's damage; start counting this round's.
+  for (const hero of ctx.s.heroes) hero.damageThisRound = 0;
 }
 
 /** Phase 1: each hero gets one attack from the boss's shuffled attack deck (p. 6). */
@@ -121,8 +124,22 @@ export function startAttackPhase(ctx: Ctx): void {
       ctx.emit({ type: "heroUnharmed", heroId: hero.id });
     }
   }
+  unleashCharge(ctx);
   grabHeroes(ctx);
   ctx.s.prompt = { kind: "confirm", phase: "attack" };
+}
+
+/** A charged attack counts down each Attack phase and hits every hero when it runs out. */
+function unleashCharge(ctx: Ctx): void {
+  const charge = ctx.s.boss.charge;
+  if (!charge) return;
+  charge.roundsLeft -= 1;
+  if (charge.roundsLeft > 0) return;
+  ctx.emit({ type: "chargeUnleashed", name: charge.name, damage: charge.damage });
+  for (const hero of ctx.s.heroes) {
+    ctx.emit({ type: "heroDamaged", heroId: hero.id, amount: charge.damage });
+  }
+  ctx.s.boss.charge = null;
 }
 
 /**

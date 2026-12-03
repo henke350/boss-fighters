@@ -159,7 +159,21 @@ export type GameEvent =
   | { readonly type: "bossDived" }
   | { readonly type: "bossSurfaced"; readonly forGood: boolean }
   /** Already on the ground, it now can't fly (air) or dive (water) again this fight. */
-  | { readonly type: "bossPinned"; readonly position: "air" | "water" }
+  | { readonly type: "bossPinned"; readonly position: "air" | "water" | "underground" }
+  | { readonly type: "bossBurrowed" }
+  | { readonly type: "bossEmerged"; readonly forGood: boolean }
+  | { readonly type: "weakSpotChosen"; readonly damageType: DamageType; readonly bonus: number }
+  | {
+      readonly type: "chargeStarted";
+      readonly name: string;
+      readonly rounds: number;
+      readonly damage: number;
+      readonly needed: number;
+    }
+  | { readonly type: "chargeProgress"; readonly dealt: number; readonly needed: number }
+  | { readonly type: "chargeBroken"; readonly name: string }
+  | { readonly type: "chargeUnleashed"; readonly name: string; readonly damage: number }
+  | { readonly type: "preyHunted"; readonly heroId: string; readonly amount: number }
   | {
       readonly type: "guardsRose";
       readonly name: string;

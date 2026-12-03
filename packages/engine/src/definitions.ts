@@ -9,9 +9,10 @@ export type DamageType = (typeof DAMAGE_TYPES)[number];
 
 /**
  * Where the boss is (our rule, not in the original game). Bosses start on the ground. In the air
- * melee can't reach it; under water only magic can (melee and ranged hit its guards instead).
+ * melee can't reach it; under water only magic can; underground ranged can't. Damage that can't
+ * reach it hits its guards instead, if it has any.
  */
-export const BOSS_POSITIONS = ["ground", "air", "water"] as const;
+export const BOSS_POSITIONS = ["ground", "air", "water", "underground"] as const;
 export type BossPosition = (typeof BOSS_POSITIONS)[number];
 
 /**
@@ -144,7 +145,7 @@ export interface BossEnrageDefinition {
  * when no hero is acting). Abilities aimed at e.g. "the hero with the most health" (p. 9) need
  * health the app doesn't track; describe those with a message instead.
  */
-export type AbilityTarget = "active" | "all" | "random";
+export type AbilityTarget = "active" | "all" | "random" | "hunted";
 
 /** When a boss ability goes off (rulebook p. 9: the kinds of boss abilities). */
 export type AbilityTrigger =
@@ -207,7 +208,33 @@ export type AbilityAction =
    */
   | { readonly do: "dive"; readonly guards?: GuardsDefinition }
   /** The boss surfaces; its guards sink. With `forGood`, it can't leave the ground again. */
-  | { readonly do: "surface"; readonly forGood?: boolean };
+  | { readonly do: "surface"; readonly forGood?: boolean }
+  /** The boss burrows: ranged can't reach it until it emerges; its guards take the ranged hits. */
+  | { readonly do: "burrow"; readonly guards?: GuardsDefinition }
+  /** The boss breaks out of the ground; its guards go with it. `forGood`: it can't burrow again. */
+  | { readonly do: "emerge"; readonly forGood?: boolean }
+  /**
+   * A new weak spot: one damage type, chosen at random and never the one it had, deals `bonus`
+   * more per Attack or Support until the next weak spot.
+   */
+  | { readonly do: "weakSpot"; readonly bonus: number }
+  /**
+   * The boss charges a big attack: after `rounds` Attack phases (this round's counts) every hero
+   * takes `damage`, unless the heroes deal `breakAt` damage to the boss first (shields count,
+   * guards don't). Ignored while a charge is under way. Both numbers scale with difficulty.
+   */
+  | {
+      readonly do: "charge";
+      readonly name: string;
+      readonly rounds: number;
+      readonly damage: number;
+      readonly breakAt: number;
+    }
+  /**
+   * The hero who dealt the most damage last round is hunted this round: the boss's attack on them
+   * gets `amount` stronger. Ties: one at random. Nobody dealt damage: nobody is hunted.
+   */
+  | { readonly do: "huntPrey"; readonly amount: number };
 
 /** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
 export interface GuardsDefinition {

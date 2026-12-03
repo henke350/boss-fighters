@@ -2,7 +2,7 @@
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { findHero, reject, resolveValue, type Ctx } from "./context";
-import { damageBoss, OUT_OF_REACH } from "./damage";
+import { damageBoss, OUT_OF_REACH, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroState } from "./state";
@@ -42,6 +42,8 @@ export function playCard(ctx: Ctx, cardId: number): void {
   }
 
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
+  hero.stats.cards += 1;
+  ctx.s.currentCard = { heroId: hero.id, cardId, damage: 0 };
   // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
   if (card.kind === "action" && hero.statuses.panic > 0) {
     changeStatus(ctx, hero.id, "panic", -1);
@@ -180,11 +182,11 @@ function applyEffect(
 ) {
   switch (effect.kind) {
     case "attack": {
-      const amount = resolveValue(ctx, effect.amount);
+      const amount = resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType);
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
       }
-      damageBoss(ctx, effect.damageType, amount);
+      record(ctx, heroId, damageBoss(ctx, effect.damageType, amount));
       return;
     }
     case "support": {
@@ -193,7 +195,8 @@ function applyEffect(
         ctx.emit({ type: "supportFailed", heroId, damageType: effect.damageType });
         return;
       }
-      damageBoss(ctx, effect.damageType, resolveValue(ctx, effect.amount));
+      const amount = resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType);
+      record(ctx, heroId, damageBoss(ctx, effect.damageType, amount));
       return;
     }
     case "haste": {
@@ -263,5 +266,27 @@ function cureStatus(ctx: Ctx, heroId: string, amount: number): void {
     changeStatus(ctx, heroId, present[0], -amount);
   } else {
     ctx.emit({ type: "instruction", heroId, kind: "cureStatus", amount, target: "self" });
+  }
+}
+
+/** Extra damage on one Attack or Support effect of this type: the boss's weak spot (our rule). */
+function bonusFor(ctx: Ctx, damageType: DamageType): number {
+  const weak = ctx.s.boss.weakSpot;
+  return weak && weak.type === damageType ? weak.bonus : 0;
+}
+
+/** Keep the hero's numbers for hunting and the fight recap. */
+function record(ctx: Ctx, heroId: string, hit: HitResult): void {
+  const hero = ctx.s.heroes.find((h) => h.id === heroId);
+  if (!hero) return;
+  hero.damageThisRound += hit.dealt;
+  hero.stats.damage += hit.dealt;
+  if (hit.broken) hero.stats.shieldsBroken += 1;
+  const current = ctx.s.currentCard;
+  if (!current || current.heroId !== heroId || hit.dealt === 0) return;
+  current.damage += hit.dealt;
+  const best = hero.stats.bestHit;
+  if (!best || current.damage > best.damage) {
+    hero.stats.bestHit = { cardId: current.cardId, damage: current.damage };
   }
 }

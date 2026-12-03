@@ -8,20 +8,26 @@ export const OUT_OF_REACH: Readonly<Record<BossPosition, readonly DamageType[]>>
   ground: [],
   air: ["melee"],
   water: ["melee", "ranged"],
+  underground: ["ranged"],
 };
+
+/** What a hit did: damage dealt (shields, life or guards) and whether it broke a shield. */
+export interface HitResult {
+  readonly dealt: number;
+  readonly broken: boolean;
+}
 
 /**
  * Deal damage of one type. It first goes into the boss shield of the same type; only once that
  * shield is broken does damage of that type reach the boss (p. 8). Damage beyond what breaks the
  * shield carries on to the boss unless the boss's shields discard overkill.
  */
-export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): void {
+export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): HitResult {
   if (amount <= 0 || ctx.s.status !== "fighting") {
-    return;
+    return { dealt: 0, broken: false };
   }
   if (OUT_OF_REACH[ctx.s.boss.position].includes(damageType)) {
-    damageGuards(ctx, damageType, amount);
-    return;
+    return { dealt: damageGuards(ctx, damageType, amount), broken: false };
   }
   let rest = amount;
   let broken = false;
@@ -48,18 +54,33 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
     }
   }
 
+  const dealt = amount - rest + Math.min(rest, ctx.s.boss.life);
   if (rest > 0) {
     reduceBossLife(ctx, rest, damageType);
   }
+  if (ctx.s.status === "fighting") chargeDamage(ctx, dealt);
   // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
   if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
+  return { dealt, broken };
+}
+
+/** Damage to the boss wears down a charge it is building (our rule). */
+function chargeDamage(ctx: Ctx, dealt: number): void {
+  const charge = ctx.s.boss.charge;
+  if (!charge || dealt <= 0) return;
+  charge.dealt = Math.min(charge.needed, charge.dealt + dealt);
+  ctx.emit({ type: "chargeProgress", dealt: charge.dealt, needed: charge.needed });
+  if (charge.dealt >= charge.needed) {
+    ctx.emit({ type: "chargeBroken", name: charge.name });
+    ctx.s.boss.charge = null;
+  }
 }
 
 /**
  * Damage that can't reach the boss goes into its guards in order, the rest into the next one.
  * Whatever is left after the last guard is lost.
  */
-function damageGuards(ctx: Ctx, damageType: DamageType, amount: number): void {
+function damageGuards(ctx: Ctx, damageType: DamageType, amount: number): number {
   let rest = amount;
   ctx.s.boss.guards.forEach((guard, index) => {
     if (rest <= 0 || guard.life <= 0) return;
@@ -69,6 +90,7 @@ function damageGuards(ctx: Ctx, damageType: DamageType, amount: number): void {
     ctx.emit({ type: "guardDamaged", index, amount: taken, life: guard.life, damageType });
     if (guard.life === 0) ctx.emit({ type: "guardCut", index });
   });
+  return amount - rest;
 }
 
 /** Take life off the boss directly (shields don't apply, e.g. Poison). Wins at 0 (p. 6). */

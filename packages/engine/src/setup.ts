@@ -3,7 +3,7 @@ import { findHero, reject, type Ctx } from "./context";
 import { beginRound, fullAttackDeck } from "./round";
 import { shuffle } from "./rng";
 import type { DifficultyLevel } from "./definitions";
-import { MAX_HEROES, MIN_HEROES, NO_STATUSES } from "./state";
+import { MAX_HEROES, MIN_HEROES, NO_STATS, NO_STATUSES } from "./state";
 
 function requireSetup(ctx: Ctx): void {
   if (ctx.s.status !== "setup") reject("wrongTime");
@@ -40,6 +40,9 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     freePlays: 0,
     itemsUsed: {},
     grabbed: false,
+    hunted: false,
+    damageThisRound: 0,
+    stats: { ...NO_STATS },
   });
   ctx.emit({ type: "heroAdded", heroId: id, startingHealth, handLimit });
 }
