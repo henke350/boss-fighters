@@ -83,13 +83,22 @@ describe("campaign progress", () => {
   });
 
   it("starting over keeps the group and the settings", () => {
-    const old = { ...after(3), difficulty: 2 as const };
+    const old = { ...after(2), difficulty: 2 as const };
     expect(freshSave(campaign, old)).toMatchObject({
       next: 0,
       wins: [],
-      group: old.group,
+      group: GROUP,
       difficulty: 2,
     });
+  });
+
+  it("starting over after a level-up asks for the first Hero cards again", () => {
+    // After four wins the group holds level 3 Hero cards (scanned again after each level-up).
+    const levelled = { ...after(4), group: GROUP };
+    expect(freshSave(campaign, levelled).group).toEqual([
+      { name: "Ada", heroCardId: null, classCardId: 21 },
+      { name: "Bo", heroCardId: null, classCardId: 22 },
+    ]);
   });
 });
 

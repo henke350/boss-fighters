@@ -32,6 +32,13 @@ npm run dev
 
 Then open http://localhost:5173.
 
+## Single fight or campaign
+
+The first screen asks how you want to play. A **single fight** is one boss of your choice. The
+**campaign** takes the group through all five bosses in order: after each win the app tells you
+which better cards to add from your own box (Items, Loot cards, hero levels), and the next boss is
+tougher. The app remembers where the campaign is.
+
 ## Your own cards
 
 The app knows the invented practice deck out of the box. For your physical cards:

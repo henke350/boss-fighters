@@ -16,6 +16,7 @@ import type { KeyValueStore } from "../cards/library";
 export const CAMPAIGN_KEY = "bfc.campaign.v1";
 
 export interface SavedHero {
+  /** The player's own name for the hero; "" when the app named it after its cards. */
   readonly name: string;
   /** null: the hero levelled up and the player has yet to scan the new Hero card. */
   readonly heroCardId: number | null;
@@ -37,13 +38,19 @@ export interface CampaignSave {
 
 export type StageStatus = "beaten" | "next" | "locked";
 
-/** A campaign at its first stage. `keep` carries the group and settings over from an old one. */
+/**
+ * A campaign at its first stage. `keep` carries the group and settings over from an old one; if
+ * its heroes had levelled up, the players scan their first Hero cards again.
+ */
 export function freshSave(campaign: CampaignDefinition, keep?: CampaignSave): CampaignSave {
+  const levelled = campaign.stages
+    .slice(0, keep?.next ?? 0)
+    .some((stage) => stage.reward?.newHeroCards === true);
   return {
     campaignId: campaign.id,
     next: 0,
     wins: [],
-    group: keep?.group ?? [],
+    group: (keep?.group ?? []).map((hero) => (levelled ? { ...hero, heroCardId: null } : hero)),
     difficulty: keep?.difficulty ?? 0,
     rules: keep?.rules ?? DEFAULT_RULES,
   };

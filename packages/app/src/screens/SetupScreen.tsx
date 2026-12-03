@@ -22,7 +22,28 @@ export interface HeroDraft {
 
 export const EMPTY_DRAFT: HeroDraft = { name: "", heroCardId: null, classCardId: null };
 
+/** One fight on its own, or the campaign (our rule): the bosses in order, with rewards. */
+export type PlayMode = "single" | "campaign";
+
+const MODE_TEXT: Record<PlayMode, { readonly name: string; readonly help: string }> = {
+  single: { name: "Single fight", help: "Pick any boss and fight it once." },
+  campaign: {
+    name: "Campaign",
+    help: "Fight the bosses in order. Each win lets you add better cards from your box, and the next boss is tougher. The app remembers where you are.",
+  },
+};
+
 interface Props {
+  readonly mode: PlayMode;
+  readonly onMode: (mode: PlayMode) => void;
+  /** In a campaign: the ladder, shown in place of the boss list. */
+  readonly campaign?: ComponentChildren;
+  /** Text on the start button; undefined for "Start the fight". */
+  readonly startLabel?: string | undefined;
+  /** A line above the new-hero slots, e.g. that new Hero cards are waiting to be scanned. */
+  readonly heroNote?: string | undefined;
+  /** False when there is nothing to start (the campaign is won). */
+  readonly canStart?: boolean;
   readonly bosses: readonly BossDefinition[];
   readonly bossId: string;
   readonly onBoss: (id: string) => void;
@@ -116,26 +137,46 @@ export function SetupScreen(props: Props) {
           {props.soundToggle}
         </header>
 
-        <fieldset class="boss-choice">
-          <legend>Choose a boss</legend>
-          {props.bosses.map((boss) => (
-            <label key={boss.id} class="boss-option">
-              <input
-                type="radio"
-                name="boss"
-                checked={boss.id === props.bossId}
-                onChange={() => props.onBoss(boss.id)}
-              />
-              <span class="boss-option-name">{boss.name}</span>
-              <span class="boss-option-detail">
-                {lifeText(boss)}, {boss.attacks.reduce((n, a) => n + (a.copies ?? 1), 0)} attack
-                cards
-                {boss.shields ? `, shields from round ${boss.shields.fromRound}` : ""}
-                {boss.enrage ? `, enraged from round ${boss.enrage.round}` : ""}
-              </span>
-            </label>
-          ))}
+        <fieldset class="difficulty mode-choice">
+          <legend>How do you want to play?</legend>
+          <div class="difficulty-levels">
+            {(["single", "campaign"] as const).map((mode) => (
+              <label key={mode} class="difficulty-level">
+                <input
+                  type="radio"
+                  name="mode"
+                  checked={mode === props.mode}
+                  onChange={() => props.onMode(mode)}
+                />
+                <span>{MODE_TEXT[mode].name}</span>
+              </label>
+            ))}
+          </div>
+          <p class="hint">{MODE_TEXT[props.mode].help}</p>
         </fieldset>
+
+        {props.campaign ?? (
+          <fieldset class="boss-choice">
+            <legend>Choose a boss</legend>
+            {props.bosses.map((boss) => (
+              <label key={boss.id} class="boss-option">
+                <input
+                  type="radio"
+                  name="boss"
+                  checked={boss.id === props.bossId}
+                  onChange={() => props.onBoss(boss.id)}
+                />
+                <span class="boss-option-name">{boss.name}</span>
+                <span class="boss-option-detail">
+                  {lifeText(boss)}, {boss.attacks.reduce((n, a) => n + (a.copies ?? 1), 0)} attack
+                  cards
+                  {boss.shields ? `, shields from round ${boss.shields.fromRound}` : ""}
+                  {boss.enrage ? `, enraged from round ${boss.enrage.round}` : ""}
+                </span>
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         <fieldset class="difficulty">
           <legend>Difficulty</legend>
@@ -242,6 +283,11 @@ export function SetupScreen(props: Props) {
             </ol>
           )}
 
+          {props.heroNote && (
+            <p class="hero-note" role="status">
+              {props.heroNote}
+            </p>
+          )}
           {game.heroes.length < 4 && (
             <div class="new-hero">
               <label class="new-hero-name">
@@ -267,10 +313,10 @@ export function SetupScreen(props: Props) {
           <button
             type="button"
             class="primary big"
-            disabled={game.heroes.length < 2}
+            disabled={game.heroes.length < 2 || props.canStart === false}
             onClick={props.onStart}
           >
-            Start the fight
+            {props.startLabel ?? "Start the fight"}
           </button>
           {game.heroes.length < 2 && <span class="hint">Add at least 2 heroes.</span>}
         </div>
