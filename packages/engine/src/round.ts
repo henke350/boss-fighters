@@ -42,6 +42,11 @@ export function beginRound(ctx: Ctx, round: number): void {
   enterPhase(ctx, "action");
   for (const hero of ctx.s.heroes) {
     hero.actionsLeft = ACTIONS_PER_ROUND;
+    // Grabbed by a guard last round (our rule): one action fewer.
+    if (hero.grabbed) {
+      hero.actionsLeft -= 1;
+      ctx.emit({ type: "heroHeld", heroId: hero.id });
+    }
     hero.immediateActions = 0;
     hero.freePlays = 0;
     // Curses drawn face-down are turned over at the start of the next Action phase (p. 13).
@@ -116,7 +121,33 @@ export function startAttackPhase(ctx: Ctx): void {
       ctx.emit({ type: "heroUnharmed", heroId: hero.id });
     }
   }
+  grabHeroes(ctx);
   ctx.s.prompt = { kind: "confirm", phase: "attack" };
+}
+
+/**
+ * Our rule for diving bosses: last round's holds end, then every guard still standing grabs a
+ * different hero, chosen at random.
+ */
+function grabHeroes(ctx: Ctx): void {
+  for (const hero of ctx.s.heroes) {
+    if (!hero.grabbed) continue;
+    hero.grabbed = false;
+    ctx.emit({ type: "heroReleased", heroId: hero.id });
+  }
+  const standing = ctx.s.boss.guards.filter((guard) => guard.life > 0).length;
+  if (standing === 0) return;
+  const [order, rng] = shuffle(
+    ctx.s.rng,
+    ctx.s.heroes.map((hero) => hero.id),
+  );
+  ctx.s.rng = rng;
+  for (const heroId of order.slice(0, standing)) {
+    const hero = ctx.s.heroes.find((h) => h.id === heroId);
+    if (!hero) continue;
+    hero.grabbed = true;
+    ctx.emit({ type: "heroGrabbed", heroId });
+  }
 }
 
 /** The check mark: finish the current phase and run the next one. */

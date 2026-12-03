@@ -11,6 +11,8 @@ import type { Ctx } from "./context";
 import {
   DAMAGE_TYPES,
   type AbilityAction,
+  type AbilityCondition,
+  type BossPosition,
   type AbilityTarget,
   type AbilityTrigger,
   type ActionCardDefinition,
@@ -38,6 +40,7 @@ export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
     if (ctx.s.status !== "fighting") return;
     if (ctx.s.abilitiesUsed.includes(index)) return;
     if (!matches(ctx, ability.when, moment)) return;
+    if (ability.if && !holds(ctx, ability.if)) return;
 
     // Anti-Boss-3000 cancels the next reaction ability (p. 11).
     if (ability.when.on === "cardPlayed" && ctx.s.reactionBlocks > 0) {
@@ -54,6 +57,13 @@ export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
       runAction(ctx, action);
     }
   });
+}
+
+function holds(ctx: Ctx, condition: AbilityCondition): boolean {
+  const boss = ctx.s.boss;
+  if (condition.position !== undefined && boss.position !== condition.position) return false;
+  if (condition.grounded !== undefined && boss.grounded !== condition.grounded) return false;
+  return true;
 }
 
 function matches(ctx: Ctx, when: AbilityTrigger, moment: AbilityMoment): boolean {
@@ -132,20 +142,33 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     case "enrage":
       enrage(ctx);
       return;
-    case "takeOff": {
-      const boss = ctx.s.boss;
-      if (boss.flying || boss.grounded) return;
-      boss.flying = true;
+    case "takeOff":
+      if (!leaveGround(ctx, "air")) return;
       ctx.emit({ type: "bossTookOff" });
       return;
-    }
-    case "land": {
-      const boss = ctx.s.boss;
-      const forGood = action.forGood === true;
-      if (!boss.flying && (boss.grounded || !forGood)) return;
-      boss.flying = false;
-      if (forGood) boss.grounded = true;
-      ctx.emit({ type: "bossLanded", forGood });
+    case "dive":
+      if (!leaveGround(ctx, "water")) return;
+      ctx.emit({ type: "bossDived" });
+      if (action.guards) {
+        const { name, perHero } = action.guards;
+        const life = scaleByDifficulty(ctx, action.guards.life);
+        const count = perHero * ctx.s.heroes.length;
+        boss.guards = Array.from({ length: count }, () => ({ name, life, startingLife: life }));
+        ctx.emit({ type: "guardsRose", name, count, life });
+      }
+      return;
+    case "land":
+      if (!returnToGround(ctx, "air", action.forGood === true)) return;
+      ctx.emit({ type: "bossLanded", forGood: action.forGood === true });
+      return;
+    case "surface": {
+      const standing = boss.guards.filter((guard) => guard.life > 0).length;
+      if (!returnToGround(ctx, "water", action.forGood === true)) return;
+      ctx.emit({ type: "bossSurfaced", forGood: action.forGood === true });
+      if (boss.guards.length > 0) {
+        boss.guards = [];
+        ctx.emit({ type: "guardsSank", count: standing });
+      }
       return;
     }
     default: {
@@ -153,6 +176,28 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       throw new Error(`Unhandled boss ability action: ${JSON.stringify(unhandled)}`);
     }
   }
+}
+
+/** Take off or dive, if the boss is on the ground and still free to leave it. */
+function leaveGround(ctx: Ctx, to: Exclude<BossPosition, "ground">): boolean {
+  const boss = ctx.s.boss;
+  if (boss.position !== "ground" || boss.grounded) return false;
+  boss.position = to;
+  return true;
+}
+
+/**
+ * Land or surface from `from`. With `forGood`, the boss also stays down for the rest of the
+ * fight, which counts as a change even if it was already on the ground.
+ */
+function returnToGround(ctx: Ctx, from: Exclude<BossPosition, "ground">, forGood: boolean) {
+  const boss = ctx.s.boss;
+  const moving = boss.position === from;
+  const pinning = forGood && !boss.grounded && boss.position === "ground";
+  if (!moving && !pinning) return false;
+  boss.position = "ground";
+  if (forGood) boss.grounded = true;
+  return true;
 }
 
 /** The hero whose action is being resolved right now, if any. */

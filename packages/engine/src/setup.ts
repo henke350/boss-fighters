@@ -39,6 +39,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     statuses: { ...NO_STATUSES },
     freePlays: 0,
     itemsUsed: {},
+    grabbed: false,
   });
   ctx.emit({ type: "heroAdded", heroId: id, startingHealth, handLimit });
 }

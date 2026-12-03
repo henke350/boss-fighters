@@ -8,6 +8,13 @@ export const DAMAGE_TYPES = ["melee", "ranged", "magic"] as const;
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
 /**
+ * Where the boss is (our rule, not in the original game). Bosses start on the ground. In the air
+ * melee can't reach it; under water only magic can (melee and ranged hit its guards instead).
+ */
+export const BOSS_POSITIONS = ["ground", "air", "water"] as const;
+export type BossPosition = (typeof BOSS_POSITIONS)[number];
+
+/**
  * Status tokens a hero can receive, mostly from boss attacks (rulebook p. 8, 12–15). The app
  * counts them per hero and reminds the players when they matter.
  */
@@ -192,12 +199,37 @@ export type AbilityAction =
   | { readonly do: "enrage" }
   /** The boss takes to the air: melee cards can't reach it until it lands (our rule). */
   | { readonly do: "takeOff" }
-  /** The boss lands. With `forGood`, it can't take off again for the rest of the fight. */
-  | { readonly do: "land"; readonly forGood?: boolean };
+  /** The boss lands. With `forGood`, it can't leave the ground again for the rest of the fight. */
+  | { readonly do: "land"; readonly forGood?: boolean }
+  /**
+   * The boss dives under water: only magic reaches it until it surfaces (our rule). Its guards
+   * (e.g. tentacles) rise and take the melee and ranged damage meanwhile.
+   */
+  | { readonly do: "dive"; readonly guards?: GuardsDefinition }
+  /** The boss surfaces; its guards sink. With `forGood`, it can't leave the ground again. */
+  | { readonly do: "surface"; readonly forGood?: boolean };
+
+/** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
+export interface GuardsDefinition {
+  readonly name: string;
+  /** How many per hero in the fight. */
+  readonly perHero: number;
+  /** Life of each, scaled by difficulty like the boss's attacks and shields. */
+  readonly life: number;
+}
+
+/** An ability only fires while the boss is in this position, and/or can (not) still move. */
+export interface AbilityCondition {
+  readonly position?: BossPosition;
+  /** true: only once it can't leave the ground again; false: only while it still can. */
+  readonly grounded?: boolean;
+}
 
 export interface BossAbilityDefinition {
   readonly name: string;
   readonly when: AbilityTrigger;
+  /** Fires only when this holds, e.g. "take off" only while the boss is on the ground. */
+  readonly if?: AbilityCondition;
   readonly then: readonly AbilityAction[];
   /** Fires at most once per fight. `lifeAtMost` abilities always fire only once. */
   readonly once?: boolean;

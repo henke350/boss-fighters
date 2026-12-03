@@ -1,7 +1,14 @@
 /** Damage to the boss: shields first, then life (rulebook p. 6, 8). */
 import { checkAbilities } from "./abilities";
 import { endFight, type Ctx } from "./context";
-import type { DamageType } from "./definitions";
+import type { BossPosition, DamageType } from "./definitions";
+
+/** Damage types that can't reach the boss in each position (our rule). */
+export const OUT_OF_REACH: Readonly<Record<BossPosition, readonly DamageType[]>> = {
+  ground: [],
+  air: ["melee"],
+  water: ["melee", "ranged"],
+};
 
 /**
  * Deal damage of one type. It first goes into the boss shield of the same type; only once that
@@ -10,6 +17,10 @@ import type { DamageType } from "./definitions";
  */
 export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): void {
   if (amount <= 0 || ctx.s.status !== "fighting") {
+    return;
+  }
+  if (OUT_OF_REACH[ctx.s.boss.position].includes(damageType)) {
+    damageGuards(ctx, amount);
     return;
   }
   let rest = amount;
@@ -42,6 +53,22 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
   }
   // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
   if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
+}
+
+/**
+ * Damage that can't reach the boss goes into its guards in order, the rest into the next one.
+ * Whatever is left after the last guard is lost.
+ */
+function damageGuards(ctx: Ctx, amount: number): void {
+  let rest = amount;
+  ctx.s.boss.guards.forEach((guard, index) => {
+    if (rest <= 0 || guard.life <= 0) return;
+    const taken = Math.min(guard.life, rest);
+    guard.life -= taken;
+    rest -= taken;
+    ctx.emit({ type: "guardDamaged", index, amount: taken, life: guard.life });
+    if (guard.life === 0) ctx.emit({ type: "guardCut", index });
+  });
 }
 
 /** Take life off the boss directly (shields don't apply, e.g. Poison). Wins at 0 (p. 6). */

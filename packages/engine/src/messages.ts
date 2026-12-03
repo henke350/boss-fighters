@@ -66,7 +66,7 @@ export type RejectReason =
   | "itemUsedUp"
   | "badDifficulty"
   | "playTopCardFirst"
-  /** A melee card while the boss is flying. */
+  /** A card with damage that can't reach the boss where it is (flying, under water). */
   | "outOfReach";
 
 export type GameEvent =
@@ -156,6 +156,29 @@ export type GameEvent =
   | { readonly type: "bossEnraged"; readonly round: number }
   | { readonly type: "bossTookOff" }
   | { readonly type: "bossLanded"; readonly forGood: boolean }
+  | { readonly type: "bossDived" }
+  | { readonly type: "bossSurfaced"; readonly forGood: boolean }
+  | {
+      readonly type: "guardsRose";
+      readonly name: string;
+      readonly count: number;
+      readonly life: number;
+    }
+  | {
+      readonly type: "guardDamaged";
+      readonly index: number;
+      readonly amount: number;
+      readonly life: number;
+    }
+  | { readonly type: "guardCut"; readonly index: number }
+  /** Guards still standing when the boss surfaced. */
+  | { readonly type: "guardsSank"; readonly count: number }
+  /** Attack phase: a standing guard grabbed this hero (one action fewer next round). */
+  | { readonly type: "heroGrabbed"; readonly heroId: string }
+  /** Round start: this hero is still held and has one action fewer. */
+  | { readonly type: "heroHeld"; readonly heroId: string }
+  /** Attack phase: the hold is over; the tentacle token goes back. */
+  | { readonly type: "heroReleased"; readonly heroId: string }
   | { readonly type: "abilityTriggered"; readonly index: number; readonly name: string }
   | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
   | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }

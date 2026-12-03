@@ -4,6 +4,7 @@
  */
 import type {
   BossAttackDefinition,
+  BossPosition,
   BossDefinition,
   CardCatalog,
   CardEffect,
@@ -46,6 +47,11 @@ export interface HeroState {
   readonly actionsLeft: number;
   /** Extra actions from Lightning that this hero must take right now (p. 7). */
   readonly immediateActions: number;
+  /**
+   * Grabbed by a guard of a diving boss (our rule): one action fewer next round. Set in the
+   * Attack phase, cleared at the next Attack phase.
+   */
+  readonly grabbed: boolean;
   /** Status tokens on the hero card (p. 8, 12–15). */
   readonly statuses: Readonly<Record<StatusKind, number>>;
   /** Cards this hero may play without spending an Action (Lucky Charm, p. 13). */
@@ -84,13 +90,21 @@ export interface BossState {
   readonly poison: number;
   /** Enraged bosses hit harder (p. 10, 13). */
   readonly enraged: boolean;
-  /** A flying boss can't be reached by melee cards (our rule, not in the original game). */
-  readonly flying: boolean;
-  /** Landed for good: it can't take off again this fight. */
+  /** Ground, air or water: which damage types reach it (our rule, not in the original game). */
+  readonly position: BossPosition;
+  /** Down for good: it can't take off or dive again this fight. */
   readonly grounded: boolean;
+  /** Guards of a diving boss, in order; cut ones stay with life 0 until the boss surfaces. */
+  readonly guards: readonly GuardState[];
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
+}
+
+export interface GuardState {
+  readonly name: string;
+  readonly life: number;
+  readonly startingLife: number;
 }
 
 /** A card whose resolution is paused because the players must choose a hero. */

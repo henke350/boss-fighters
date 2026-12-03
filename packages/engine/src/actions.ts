@@ -2,10 +2,10 @@
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { findHero, reject, resolveValue, type Ctx } from "./context";
-import { damageBoss } from "./damage";
-import { STATUS_KINDS, type CardDefinition, type CardEffect } from "./definitions";
+import { damageBoss, OUT_OF_REACH } from "./damage";
+import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
-import type { HeroState } from "./state";
+import type { GameState, HeroState } from "./state";
 
 export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   if (ctx.s.status !== "fighting" || ctx.s.prompt.kind !== "chooseStartingHero") {
@@ -22,8 +22,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
   const hero = currentHero(ctx);
   const card = ctx.cards[cardId] ?? reject("unknownCard");
   if (card.kind !== "action" && card.kind !== "item") reject("notAnActionCard");
-  // Our rule: melee can't reach a flying boss. Refused, so the card stays in the hand.
-  if (ctx.s.boss.flying && strikesInMelee(card)) reject("outOfReach");
+  // Our rule: damage that can't reach the boss (and has no guard to hit) is refused, so the
+  // card stays in the hand and no action is spent.
+  if (cardReach(ctx.s, card) === "blocked") reject("outOfReach");
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -52,13 +53,28 @@ export function playCard(ctx: Ctx, cardId: number): void {
   }
 }
 
-/** A card with a melee Attack or Support: it can't be played against a flying boss. */
-export function strikesInMelee(card: CardDefinition): boolean {
-  if (card.kind !== "action" && card.kind !== "item") return false;
-  return card.effects.some(
-    (effect) =>
-      (effect.kind === "attack" || effect.kind === "support") && effect.damageType === "melee",
-  );
+/**
+ * Where damage of a type lands right now: on the boss, on its guards (it can't reach the boss,
+ * but a guard still stands), or nowhere (refused).
+ */
+export type Reach = "boss" | "guard" | "blocked";
+
+export function reachOf(state: GameState, damageType: DamageType): Reach {
+  if (!OUT_OF_REACH[state.boss.position].includes(damageType)) return "boss";
+  return state.boss.guards.some((guard) => guard.life > 0) ? "guard" : "blocked";
+}
+
+/** The worst reach among a card's Attacks and Supports; "boss" for cards without damage. */
+export function cardReach(state: GameState, card: CardDefinition): Reach {
+  if (card.kind !== "action" && card.kind !== "item") return "boss";
+  let worst: Reach = "boss";
+  for (const effect of card.effects) {
+    if (effect.kind !== "attack" && effect.kind !== "support") continue;
+    const reach = reachOf(state, effect.damageType);
+    if (reach === "blocked") return "blocked";
+    if (reach === "guard") worst = "guard";
+  }
+  return worst;
 }
 
 export function pass(ctx: Ctx): void {
