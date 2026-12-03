@@ -132,7 +132,8 @@ export type GameEvent =
   | {
       readonly type: "bossDamaged";
       readonly amount: number;
-      readonly source: DamageType | "poison";
+      /** direct: life lost past the shields (bossLosesLife). */
+      readonly source: DamageType | "poison" | "direct";
       readonly life: number;
     }
   | { readonly type: "supportFailed"; readonly heroId: string; readonly damageType: DamageType }
@@ -178,6 +179,12 @@ export type GameEvent =
   /** Face-down curses are turned over at the start of the Action phase (p. 13). */
   | { readonly type: "cursesRevealed"; readonly heroId: string; readonly amount: number }
   | { readonly type: "freePlay"; readonly heroId: string }
+  /** A hero's next Attack will be stronger (boostNextAttack). */
+  | { readonly type: "attackBoostAdded"; readonly heroId: string; readonly amount: number }
+  /** The waiting extra damage went into this Attack. */
+  | { readonly type: "attackBoosted"; readonly heroId: string; readonly amount: number }
+  /** The hero played a hand card without an Attack: the waiting extra damage is gone. */
+  | { readonly type: "attackBoostLost"; readonly heroId: string }
   | { readonly type: "bossEnraged"; readonly round: number }
   | { readonly type: "bossTookOff" }
   | { readonly type: "bossLanded"; readonly forGood: boolean }

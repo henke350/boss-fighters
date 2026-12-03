@@ -9,7 +9,9 @@ const WHO: Record<string, string> = {
 };
 
 export function valueText(value: ValueDef): string {
-  return typeof value === "number" ? String(value) : `${value.random[0]}–${value.random[1]}`;
+  if (typeof value === "number") return String(value);
+  if ("round" in value) return value.round === 1 ? "= the round" : `= ${value.round} × the round`;
+  return `${value.random[0]}–${value.random[1]}`;
 }
 
 export function effectSummary(effect: CardEffect): string {
@@ -36,6 +38,10 @@ export function effectSummary(effect: CardEffect): string {
       return "Play the top card of your draw pile";
     case "blockReaction":
       return "Block the boss's next reaction";
+    case "boostNextAttack":
+      return `Your next Attack +${effect.amount}`;
+    case "bossLosesLife":
+      return `The boss loses ${effect.amount} life`;
     case "note":
       return "Rule text";
   }

@@ -246,6 +246,8 @@
                       "cureStatus",
                       "playTopCard",
                       "blockReaction",
+                      "boostNextAttack",
+                      "bossLosesLife",
                       "note"
                     ]
                   },

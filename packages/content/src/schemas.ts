@@ -28,11 +28,18 @@ export const valueSchema = z
           .describe("[min, max]: a random whole number in this range, both included."),
       })
       .strict(),
+    z
+      .object({
+        round: positive.describe(
+          "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2.",
+        ),
+      })
+      .strict(),
   ])
-  .refine((v) => typeof v === "number" || v.random[0] <= v.random[1], {
+  .refine((v) => typeof v === "number" || !("random" in v) || v.random[0] <= v.random[1], {
     message: "random range: min must not be greater than max",
   })
-  .describe("A fixed number, or { random: [min, max] }.");
+  .describe("A fixed number, { random: [min, max] } or { round: n } (n times the round number).");
 
 const heroTargetSchema = z
   .enum(["self", "chosen", "all"])
@@ -84,6 +91,16 @@ export const cardEffectSchema = z
       .object({ kind: z.literal("blockReaction") })
       .strict()
       .describe("The boss's next reaction ability doesn't happen."),
+    z
+      .object({ kind: z.literal("boostNextAttack"), amount: positive })
+      .strict()
+      .describe(
+        "If the next hand card this hero plays has an Attack, its first Attack is this much stronger.",
+      ),
+    z
+      .object({ kind: z.literal("bossLosesLife"), amount: positive })
+      .strict()
+      .describe("The boss loses this much life at once, whatever its shields."),
     z
       .object({ kind: z.literal("note"), text: z.string().min(1) })
       .strict()

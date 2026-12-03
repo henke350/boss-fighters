@@ -38,6 +38,9 @@ export function resolveValue(ctx: Ctx, value: ValueDef): number {
   if (typeof value === "number") {
     return value;
   }
+  if ("round" in value) {
+    return value.round * ctx.s.round;
+  }
   const [min, max] = value.random;
   const [result, next] = nextInt(ctx.s.rng, min, max);
   ctx.s.rng = next;

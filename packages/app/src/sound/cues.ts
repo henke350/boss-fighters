@@ -109,7 +109,8 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         if (event.source === "poison") {
           add("poison");
         } else {
-          add(HIT[event.source], at, true);
+          // Life lost past the shields (a curse) sounds like a magic hit.
+          add(HIT[event.source === "direct" ? "magic" : event.source], at, true);
           add("bossHurt", at + HURT_DELAY);
         }
         at += HIT_GAP;

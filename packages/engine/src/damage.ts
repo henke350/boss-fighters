@@ -94,7 +94,11 @@ function damageGuards(ctx: Ctx, damageType: DamageType, amount: number): number 
 }
 
 /** Take life off the boss directly (shields don't apply, e.g. Poison). Wins at 0 (p. 6). */
-export function reduceBossLife(ctx: Ctx, amount: number, source: DamageType | "poison"): void {
+export function reduceBossLife(
+  ctx: Ctx,
+  amount: number,
+  source: DamageType | "poison" | "direct",
+): void {
   const boss = ctx.s.boss;
   boss.life = Math.max(0, boss.life - amount);
   ctx.emit({ type: "bossDamaged", amount, source, life: boss.life });
@@ -102,7 +106,7 @@ export function reduceBossLife(ctx: Ctx, amount: number, source: DamageType | "p
     endFight(ctx, "won");
     return;
   }
-  // Attacks count toward a charge in damageBoss (shields included); poison counts here.
-  if (source === "poison") chargeDamage(ctx, amount);
+  // Attacks count toward a charge in damageBoss (shields included); the rest counts here.
+  if (source === "poison" || source === "direct") chargeDamage(ctx, amount);
   checkAbilities(ctx, { on: "lifeChanged" });
 }

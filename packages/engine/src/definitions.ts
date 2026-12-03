@@ -27,10 +27,14 @@ export const DIFFICULTY_LEVELS = ["Beginners", "Advanced", "Professionals", "Ins
 export type DifficultyLevel = 0 | 1 | 2 | 3;
 
 /**
- * A number, or a random whole number between min and max (both included, equal chances).
+ * A number, a random whole number between min and max (both included, equal chances), or a
+ * number that grows with the round: { round: 1 } is 1 in round 1, 2 in round 2, and so on.
  * Example of the random form: Meteor Shower deals 1–3 per damage type (rulebook p. 11).
+ * Example of the round form: Precision Shot, a Ranged Attack as strong as the round number
+ * (card front).
  */
-export type ValueDef = number | { readonly random: readonly [min: number, max: number] };
+export type ValueDef =
+  number | { readonly random: readonly [min: number, max: number] } | { readonly round: number };
 
 /** Who an instruction applies to: the hero who played the card, a hero of choice, or everyone. */
 export type HeroTarget = "self" | "chosen" | "all";
@@ -60,6 +64,13 @@ export type CardEffect =
   | { readonly kind: "playTopCard" }
   /** Anti-Boss-3000: the boss's next reaction ability does not happen (rulebook p. 11). */
   | { readonly kind: "blockReaction" }
+  /**
+   * Diadem of Invisibility: if the next hand card this hero plays has an Attack, its first Attack
+   * is this much stronger. Lost on any other hand card and at the end of the round (card front).
+   */
+  | { readonly kind: "boostNextAttack"; readonly amount: number }
+  /** Curse of the Raven: the boss loses life at once, whatever its shields (rulebook p. 11). */
+  | { readonly kind: "bossLosesLife"; readonly amount: number }
   /** Special rules text for the players to resolve themselves. */
   | { readonly kind: "note"; readonly text: string };
 

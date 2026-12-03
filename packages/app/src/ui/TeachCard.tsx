@@ -27,6 +27,8 @@ const EFFECT_LABEL: Record<EffectKind, string> = {
   cureStatus: "Remove own status tokens",
   playTopCard: "Play the top card of the draw pile",
   blockReaction: "Block the boss's next reaction",
+  boostNextAttack: "Your next Attack is stronger",
+  bossLosesLife: "The boss loses life (past its shields)",
   note: "Rule text",
 };
 
@@ -68,6 +70,8 @@ function toEffect(d: EffectDraft): CardEffect {
     case "loseHealth":
     case "poisonBoss":
     case "cureStatus":
+    case "boostNextAttack":
+    case "bossLosesLife":
       return { kind: d.kind, amount: d.amount };
     case "playTopCard":
     case "blockReaction":
