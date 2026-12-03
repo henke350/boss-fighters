@@ -122,6 +122,27 @@
       ]
     },
     {
+      "name": "Inferno",
+      "when": {
+        "on": "roundStart",
+        "from": 4,
+        "every": 4
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Ash Wyvern draws a deep breath and its throat glows. Hit it hard before the Inferno comes!"
+        },
+        {
+          "do": "charge",
+          "name": "Inferno",
+          "rounds": 2,
+          "damage": 6,
+          "breakAt": 10
+        }
+      ]
+    },
+    {
       "name": "Ember Shower",
       "when": {
         "on": "lifeAtMost",

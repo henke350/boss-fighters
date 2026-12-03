@@ -279,7 +279,7 @@
             "properties": {
               "position": {
                 "type": "string",
-                "enum": ["ground", "air", "water"]
+                "enum": ["ground", "air", "water", "underground"]
               },
               "grounded": {
                 "description": "true: down for good; false: can still move.",
@@ -367,8 +367,8 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": ["active", "all", "random"],
-                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                      "enum": ["active", "all", "random", "hunted"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
                   "required": ["do", "amount", "target"],
@@ -394,8 +394,8 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": ["active", "all", "random"],
-                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                      "enum": ["active", "all", "random", "hunted"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
                   "required": ["do", "status", "amount", "target"],
@@ -415,8 +415,8 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": ["active", "all", "random"],
-                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                      "enum": ["active", "all", "random", "hunted"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
                   "required": ["do", "amount", "target"],
@@ -511,6 +511,127 @@
                   "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss surfaces and its guards sink. forGood: it can't dive again."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "burrow"
+                    },
+                    "guards": {
+                      "description": "Left on the surface; they take the ranged damage.",
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "e.g. Tentacle"
+                        },
+                        "perHero": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "How many per hero."
+                        },
+                        "life": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "Life of each, scaled by difficulty."
+                        }
+                      },
+                      "required": ["name", "perHero", "life"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss burrows: ranged can't reach it until it emerges."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "emerge"
+                    },
+                    "forGood": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss breaks out of the ground. forGood: it can't burrow again."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "weakSpot"
+                    },
+                    "bonus": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["do", "bonus"],
+                  "additionalProperties": false,
+                  "description": "A new weak spot: a random damage type (never the last one) deals bonus more per Attack or Support."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "charge"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "e.g. Inferno"
+                    },
+                    "rounds": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Attack phases until it goes off; this round's counts."
+                    },
+                    "damage": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Damage to every hero when it goes off, scaled by difficulty."
+                    },
+                    "breakAt": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Damage the heroes must deal to stop it, scaled by difficulty."
+                    }
+                  },
+                  "required": ["do", "name", "rounds", "damage", "breakAt"],
+                  "additionalProperties": false,
+                  "description": "The boss charges a big attack the heroes can stop by hitting it hard enough."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "huntPrey"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["do", "amount"],
+                  "additionalProperties": false,
+                  "description": "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger."
                 }
               ],
               "description": "What the ability does."

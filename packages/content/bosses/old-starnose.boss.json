@@ -1,0 +1,167 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "old-starnose",
+  "name": "Old Starnose",
+  "life": {
+    "base": 34,
+    "perHero": 8
+  },
+  "attacks": [
+    {
+      "name": "Raking Claws",
+      "value": 5,
+      "copies": 3
+    },
+    {
+      "name": "Tunnel Collapse",
+      "value": 3,
+      "copies": 2,
+      "effects": [
+        {
+          "status": "paralysis",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Snout Lash",
+      "value": 4,
+      "copies": 2
+    },
+    {
+      "name": "Burrowing Charge",
+      "value": 6
+    },
+    {
+      "name": "Shrill Squeal",
+      "value": 2,
+      "effects": [
+        {
+          "status": "panic",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": {
+      "melee": 5,
+      "ranged": 4,
+      "magic": 4
+    }
+  },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.225
+  },
+  "enrage": {
+    "round": 7,
+    "attackBonus": 2
+  },
+  "abilities": [
+    {
+      "name": "Scent of Prey",
+      "when": {
+        "on": "roundStart",
+        "from": 2
+      },
+      "then": [
+        {
+          "do": "huntPrey",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "name": "Dig Down",
+      "when": {
+        "on": "roundStart",
+        "from": 2,
+        "every": 3
+      },
+      "if": {
+        "position": "ground",
+        "grounded": false
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Old Starnose tunnels into the earth. Arrows can't reach it: tunnel ticks swarm out of the holes."
+        },
+        {
+          "do": "burrow",
+          "guards": {
+            "name": "Tunnel Tick",
+            "perHero": 1,
+            "life": 3
+          }
+        }
+      ]
+    },
+    {
+      "name": "Erupt",
+      "when": {
+        "on": "roundStart",
+        "from": 3,
+        "every": 3
+      },
+      "if": {
+        "position": "underground"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The ground bursts open under its prey!"
+        },
+        {
+          "do": "emerge"
+        },
+        {
+          "do": "strengthenAttacks",
+          "amount": 2,
+          "target": "hunted"
+        }
+      ]
+    },
+    {
+      "name": "Choking Dust",
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 50
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Old Starnose thrashes and fills the air with dust. Each hero gets 1 Panic."
+        },
+        {
+          "do": "giveStatus",
+          "status": "panic",
+          "amount": 1,
+          "target": "all"
+        }
+      ]
+    },
+    {
+      "name": "Cornered",
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 25
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Cornered, Old Starnose bursts out of the ground for good and fights in a frenzy."
+        },
+        {
+          "do": "emerge",
+          "forGood": true
+        },
+        {
+          "do": "enrage"
+        }
+      ]
+    }
+  ]
+}

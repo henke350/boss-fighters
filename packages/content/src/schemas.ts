@@ -177,10 +177,18 @@ export const bossShieldSchema = z
   .strict();
 
 const abilityTargetSchema = z
-  .enum(["active", "all", "random"])
+  .enum(["active", "all", "random", "hunted"])
   .describe(
-    "active: the hero whose action set it off (random if nobody is acting); all; random: one hero.",
+    "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round.",
   );
+
+const guardsSchema = z
+  .object({
+    name: z.string().min(1).describe("e.g. Tentacle"),
+    perHero: positive.describe("How many per hero."),
+    life: positive.describe("Life of each, scaled by difficulty."),
+  })
+  .strict();
 
 const effectKinds = cardEffectSchema.options.map((option) => option.shape.kind.value);
 
@@ -256,13 +264,7 @@ export const abilityActionSchema = z
     z
       .object({
         do: z.literal("dive"),
-        guards: z
-          .object({
-            name: z.string().min(1).describe("e.g. Tentacle"),
-            perHero: positive.describe("How many per hero."),
-            life: positive.describe("Life of each, scaled by difficulty."),
-          })
-          .strict()
+        guards: guardsSchema
           .optional()
           .describe("Left above the water; they take the melee and ranged damage."),
       })
@@ -272,6 +274,41 @@ export const abilityActionSchema = z
       .object({ do: z.literal("surface"), forGood: z.boolean().optional() })
       .strict()
       .describe("The boss surfaces and its guards sink. forGood: it can't dive again."),
+    z
+      .object({
+        do: z.literal("burrow"),
+        guards: guardsSchema
+          .optional()
+          .describe("Left on the surface; they take the ranged damage."),
+      })
+      .strict()
+      .describe("The boss burrows: ranged can't reach it until it emerges."),
+    z
+      .object({ do: z.literal("emerge"), forGood: z.boolean().optional() })
+      .strict()
+      .describe("The boss breaks out of the ground. forGood: it can't burrow again."),
+    z
+      .object({ do: z.literal("weakSpot"), bonus: positive })
+      .strict()
+      .describe(
+        "A new weak spot: a random damage type (never the last one) deals bonus more per Attack or Support.",
+      ),
+    z
+      .object({
+        do: z.literal("charge"),
+        name: z.string().min(1).describe("e.g. Inferno"),
+        rounds: positive.describe("Attack phases until it goes off; this round's counts."),
+        damage: positive.describe("Damage to every hero when it goes off, scaled by difficulty."),
+        breakAt: positive.describe("Damage the heroes must deal to stop it, scaled by difficulty."),
+      })
+      .strict()
+      .describe("The boss charges a big attack the heroes can stop by hitting it hard enough."),
+    z
+      .object({ do: z.literal("huntPrey"), amount: positive })
+      .strict()
+      .describe(
+        "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger.",
+      ),
   ])
   .describe("What the ability does.");
 

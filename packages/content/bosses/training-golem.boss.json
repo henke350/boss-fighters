@@ -82,6 +82,23 @@
           "target": "random"
         }
       ]
+    },
+    {
+      "name": "Glowing Rune",
+      "when": {
+        "on": "roundStart",
+        "from": 2
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "A rune lights up on the golem's chest. Hit it with the glowing type for 2 extra damage."
+        },
+        {
+          "do": "weakSpot",
+          "bonus": 2
+        }
+      ]
     }
   ]
 }
