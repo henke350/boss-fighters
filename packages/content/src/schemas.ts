@@ -5,7 +5,7 @@
  * Every field has a description: it shows up as a tooltip in editors that use the generated JSON
  * Schema (packages/content/schema/*.schema.json).
  */
-import { DAMAGE_TYPES, STATUS_KINDS } from "@bfc/engine";
+import { BOSS_POSITIONS, DAMAGE_TYPES, STATUS_KINDS } from "@bfc/engine";
 import { z } from "zod";
 
 const wholeNumber = z.number().int();
@@ -252,7 +252,26 @@ export const abilityActionSchema = z
     z
       .object({ do: z.literal("land"), forGood: z.boolean().optional() })
       .strict()
-      .describe("The boss lands. forGood: it can't take off again this fight."),
+      .describe("The boss lands. forGood: it can't leave the ground again this fight."),
+    z
+      .object({
+        do: z.literal("dive"),
+        guards: z
+          .object({
+            name: z.string().min(1).describe("e.g. Tentacle"),
+            perHero: positive.describe("How many per hero."),
+            life: positive.describe("Life of each, scaled by difficulty."),
+          })
+          .strict()
+          .optional()
+          .describe("Left above the water; they take the melee and ranged damage."),
+      })
+      .strict()
+      .describe("The boss dives: only magic reaches it until it surfaces."),
+    z
+      .object({ do: z.literal("surface"), forGood: z.boolean().optional() })
+      .strict()
+      .describe("The boss surfaces and its guards sink. forGood: it can't dive again."),
   ])
   .describe("What the ability does.");
 
@@ -260,6 +279,14 @@ export const bossAbilitySchema = z
   .object({
     name: z.string().min(1),
     when: abilityTriggerSchema,
+    if: z
+      .object({
+        position: z.enum(BOSS_POSITIONS).optional(),
+        grounded: z.boolean().optional().describe("true: down for good; false: can still move."),
+      })
+      .strict()
+      .optional()
+      .describe("Fires only while this holds, e.g. take off only from the ground."),
     then: z.array(abilityActionSchema).min(1),
     once: z.boolean().optional().describe("Fires at most once per fight."),
   })

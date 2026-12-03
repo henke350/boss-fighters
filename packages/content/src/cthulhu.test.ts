@@ -1,24 +1,31 @@
 /**
- * Cthulhu, our second boss: a scripted fight that checks its abilities work as written in
- * bosses/cthulhu.boss.json, using the practice deck.
+ * Cthulhu dives (our rule): a scripted fight that checks bosses/cthulhu.boss.json with the
+ * practice deck. Under water only magic reaches him; melee and ranged hit his tentacles, and the
+ * tentacles still standing grab heroes.
  */
-import { createGame, dispatch, type Command, type GameEvent, type GameState } from "@bfc/engine";
+import {
+  createGame,
+  dispatch,
+  type BossDefinition,
+  type Command,
+  type GameEvent,
+  type GameState,
+} from "@bfc/engine";
 import { describe, expect, it } from "vitest";
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "./index";
 
-const cthulhu = BUILT_IN_BOSSES.find((b) => b.id === "cthulhu");
-if (!cthulhu) throw new Error("Cthulhu missing");
+const found = BUILT_IN_BOSSES.find((b) => b.id === "cthulhu");
+if (!found) throw new Error("Cthulhu missing");
+const cthulhu: BossDefinition = found;
 
 const CARD = {
   orc: 9001,
   gnome: 9002,
   guardian: 9011,
   sorcerer: 9012,
-  ironClub: 9101, //   melee attack 3
-  warCry: 9102, //     melee support 3
-  fireBolt: 9105, //   magic attack 4
-  arcaneEcho: 9106, // magic support 3
-  wardSigil: 9114, //  blocks the boss's next reaction
+  ironClub: 9101, // melee attack 3
+  longBow: 9103, //  ranged attack 3
+  fireBolt: 9105, // magic attack 4
 };
 
 function run(state: GameState, ...commands: Command[]) {
@@ -35,84 +42,66 @@ function run(state: GameState, ...commands: Command[]) {
 const play = (cardId: number): Command => ({ type: "playCard", cardId });
 const pass: Command = { type: "pass" };
 const confirm: Command = { type: "confirm" };
-const triggered = (events: GameEvent[]) =>
-  events.flatMap((e) => (e.type === "abilityTriggered" ? [e.name] : []));
+const start: Command = { type: "chooseStartingHero", heroId: "hero-1" };
+const endOfRound: Command[] = [confirm, confirm, confirm, confirm, start];
+/** Pass every action left, then finish the round and start the next one. */
+function nextRound(state: GameState) {
+  const events: GameEvent[] = [];
+  while (state.prompt.kind === "action") {
+    const step = run(state, pass);
+    events.push(...step.events);
+    state = step.state;
+  }
+  const rest = run(state, ...endOfRound);
+  return { state: rest.state, events: [...events, ...rest.events] };
+}
 
-describe("scripted fight: Cthulhu", () => {
-  it("whispers, curses casters, regrows tentacles, and a ward blocks it", () => {
-    const start = run(
-      createGame({ boss: cthulhu, cards: PRACTICE_CARDS, seed: "rlyeh" }),
-      { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
-      { type: "addHero", name: "Ben", heroCardId: CARD.gnome, classCardId: CARD.sorcerer },
-      { type: "startFight", difficulty: 1 },
-    );
-    let state = start.state;
-    expect(state.boss.life).toBe(52); // 36 + 8 per hero
-    expect(triggered(start.events)).toEqual(["The Sleeper Stirs"]);
+function fight(boss = cthulhu, difficulty: 0 | 1 = 1): GameState {
+  return run(
+    createGame({ boss, cards: PRACTICE_CARDS, seed: "rlyeh" }),
+    { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
+    { type: "addHero", name: "Ben", heroCardId: CARD.gnome, classCardId: CARD.sorcerer },
+    { type: "startFight", difficulty },
+    start,
+  ).state;
+}
 
-    // Round 1. Magic draws the boss's gaze: the caster gets a curse. The ward blocks the next one.
-    const round1 = run(
-      state,
-      { type: "chooseStartingHero", heroId: "hero-1" },
-      play(CARD.fireBolt), //   Ana: 4 -> 48, Eldritch Backlash curses Ana
-      play(CARD.wardSigil), //  Ben
-      play(CARD.arcaneEcho), // Ana: 3 -> 45, Eldritch Backlash is blocked
-      pass,
-      pass,
-      pass,
-    );
-    state = round1.state;
-    expect(state.boss.life).toBe(45);
-    expect(triggered(round1.events)).toEqual(["Eldritch Backlash"]);
-    expect(round1.events).toContainEqual({
-      type: "abilityBlocked",
-      index: 3,
-      name: "Eldritch Backlash",
-    });
-    expect(round1.events).toContainEqual({
-      type: "statusChanged",
-      heroId: "hero-1",
-      status: "curse",
-      change: 1,
-      total: 1,
-    });
+describe("scripted fight: Cthulhu dives", () => {
+  it("dives in round 3, tentacles take the blows and grab, and he surfaces with a surge", () => {
+    let state = nextRound(nextRound(fight()).state).state;
+    expect(state.round).toBe(3);
+    expect(state.boss.position).toBe("water");
+    expect(state.boss.guards.map((g) => g.life)).toEqual([4, 4]);
 
-    // Round 2: Ana's curse is turned over, shields go up, and a bad dream causes Panic.
-    const round2 = run(state, confirm, confirm, confirm, confirm);
-    state = round2.state;
-    expect(round2.events).toContainEqual(
-      expect.objectContaining({ type: "cursesRevealed", heroId: "hero-1" }),
-    );
-    expect(state.boss.shields).toEqual({ melee: 6, ranged: 3, magic: 4 });
-    expect(triggered(round2.events)).toEqual(["Dreams of R'lyeh"]);
-    expect(state.heroes.reduce((n, h) => n + h.statuses.panic, 0)).toBeGreaterThanOrEqual(1);
+    // Melee and ranged hit the tentacles, not Cthulhu or his shields.
+    const life = state.boss.life;
+    state = run(state, play(CARD.ironClub), play(CARD.longBow)).state;
+    expect(state.boss.guards.map((g) => g.life)).toEqual([0, 2]);
+    expect(state.boss.life).toBe(life);
+    expect(state.boss.shields?.melee).toBe(6);
 
-    // Breaking the melee shield makes the tentacles regrow: the boss heals 3.
-    const hits = run(
-      state,
-      { type: "chooseStartingHero", heroId: "hero-1" },
-      play(CARD.ironClub), // shield 6 -> 3
-      play(CARD.warCry), //   shield 3 -> 0, broken: heal 3 -> 48
-    );
-    expect(triggered(hits.events)).toEqual(["Tentacles Regrow"]);
-    expect(hits.state.boss.life).toBe(48);
+    // The one tentacle left grabs a hero at the Attack phase.
+    const round4 = nextRound(state);
+    expect(round4.events.filter((e) => e.type === "heroGrabbed")).toHaveLength(1);
+    expect(round4.state.boss.position).toBe("ground");
+    expect(round4.events).toContainEqual({ type: "guardsSank", count: 1 });
+    expect(round4.events.filter((e) => e.type === "attackStrengthened")).toHaveLength(2);
+    expect(round4.state.heroes.map((h) => h.actionsLeft).sort()).toEqual([2, 3]);
   });
 
-  it("rises enraged with harder shields at half life", () => {
-    let state = run(
-      createGame({ boss: cthulhu, cards: PRACTICE_CARDS, seed: "stars" }),
-      { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
-      { type: "addHero", name: "Ben", heroCardId: CARD.gnome, classCardId: CARD.sorcerer },
-      { type: "startFight", difficulty: 1 },
-      { type: "chooseStartingHero", heroId: "hero-1" },
-    ).state;
-    // Bring life to 29 by hand (52 is too much for one round of practice cards), then hit once.
-    state = { ...state, boss: { ...state.boss, life: 29 } };
-    const { state: after, events } = run(state, play(CARD.ironClub)); // 29 -> 26 (50% = 26)
-    expect(triggered(events)).toEqual(["The Stars Are Right"]);
-    expect(after.boss.enraged).toBe(true);
-    expect(after.boss.shields).toEqual({ melee: 2, ranged: 2, magic: 2 });
-    // Enraged: this round's attacks are already 2 stronger.
-    expect(events.filter((e) => e.type === "attackStrengthened")).toHaveLength(2);
+  it("rises for good when the stars are right, even from under water", () => {
+    // Life 2: one point through the magic shield (3 at Beginners) brings him to 50%.
+    let state = nextRound(nextRound(fight({ ...cthulhu, life: { base: 2 } }, 0)).state).state;
+    expect(state.boss.position).toBe("water");
+    const hit = run(state, play(CARD.fireBolt));
+    expect(hit.state.boss.life).toBe(1);
+    expect(hit.state.boss.position).toBe("ground");
+    expect(hit.state.boss.grounded).toBe(true);
+    expect(hit.state.boss.guards).toEqual([]);
+
+    state = hit.state;
+    for (let round = 4; round <= 6; round++) state = nextRound(state).state;
+    expect(state.round).toBe(6);
+    expect(state.boss.position).toBe("ground");
   });
 });

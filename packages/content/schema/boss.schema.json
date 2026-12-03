@@ -273,6 +273,21 @@
             ],
             "description": "When the ability goes off."
           },
+          "if": {
+            "description": "Fires only while this holds, e.g. take off only from the ground.",
+            "type": "object",
+            "properties": {
+              "position": {
+                "type": "string",
+                "enum": ["ground", "air", "water"]
+              },
+              "grounded": {
+                "description": "true: down for good; false: can still move.",
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false
+          },
           "then": {
             "minItems": 1,
             "type": "array",
@@ -443,7 +458,59 @@
                   },
                   "required": ["do"],
                   "additionalProperties": false,
-                  "description": "The boss lands. forGood: it can't take off again this fight."
+                  "description": "The boss lands. forGood: it can't leave the ground again this fight."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "dive"
+                    },
+                    "guards": {
+                      "description": "Left above the water; they take the melee and ranged damage.",
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "e.g. Tentacle"
+                        },
+                        "perHero": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "How many per hero."
+                        },
+                        "life": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "Life of each, scaled by difficulty."
+                        }
+                      },
+                      "required": ["name", "perHero", "life"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss dives: only magic reaches it until it surfaces."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "surface"
+                    },
+                    "forGood": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss surfaces and its guards sink. forGood: it can't dive again."
                 }
               ],
               "description": "What the ability does."
