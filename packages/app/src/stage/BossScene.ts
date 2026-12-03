@@ -72,6 +72,16 @@ const HIT_FLASH = 0xffc9b8;
 
 /** Height of the boss figure in scene units, before fitting it to the stage. */
 const FIGURE_HEIGHT = 300;
+/**
+ * How much of the figure's height the stage shows. A boss picture has at least a tenth of empty
+ * margin above and below (measured on every picture in the default pack), so it may be a fifth
+ * taller than the stage and stand a little higher: the painted boss then fills the stage from top
+ * to bottom. A drawn stand-in has no margin and is fitted whole.
+ */
+const PICTURE_FIT = { shown: 250, ground: 0.52 } as const;
+const DRAWN_FIT = { shown: FIGURE_HEIGHT, ground: 0.56 } as const;
+/** The largest the figure is drawn, as a multiple of scene units: a 1024 px picture stays sharp. */
+const MAX_SCALE = 3.2;
 /** How long the hurt pose shows after a hit, in ticker frames (about 60 per second). */
 const HURT_FRAMES = 40;
 
@@ -336,10 +346,10 @@ export class BossScene {
 
   /** Spray where a tentacle falls back into the water, or dirt where a tick is squashed. */
   #splash(spot: number, color = FOAM, count = 18): void {
-    const { width, height } = this.#app.screen;
+    const { width } = this.#app.screen;
     const scale = this.#scale();
     const x = width / 2 + spot * scale;
-    const y = height * 0.56 + WATER_LINE * scale;
+    const y = this.#ground() + WATER_LINE * scale;
     const spread = count > 20 ? 160 : 30;
     for (let i = 0; i < count; i++) {
       const drop = new Graphics().circle(0, 0, 2 + Math.random() * 3).fill(color);
@@ -356,9 +366,18 @@ export class BossScene {
     }
   }
 
+  #fit(): typeof PICTURE_FIT | typeof DRAWN_FIT {
+    return this.#textures.idle ? PICTURE_FIT : DRAWN_FIT;
+  }
+
   #scale(): number {
     const { width, height } = this.#app.screen;
-    return Math.min(1.1, height / 300, width / 340);
+    return Math.min(MAX_SCALE, height / this.#fit().shown, width / 340);
+  }
+
+  /** Where the middle of a standing boss is, in pixels from the top of the stage. */
+  #ground(): number {
+    return this.#app.screen.height * this.#fit().ground;
   }
 
   #floater(text: string, color: number, delay: number, size: number, spot?: number): void {
@@ -378,9 +397,9 @@ export class BossScene {
       if (spot === undefined) {
         label.position.set(x + (Math.random() - 0.5) * 120, y - 60 * this.#figure.scale.y);
       } else {
-        const { width, height } = this.#app.screen;
+        const { width } = this.#app.screen;
         const scale = this.#scale();
-        label.position.set(width / 2 + spot * scale, height * 0.56 - 60 * scale);
+        label.position.set(width / 2 + spot * scale, this.#ground() - 60 * scale);
       }
       this.#app.stage.addChild(label);
       this.#particles.push({ view: label, vx: 0, vy: -1.2, life: 70, maxLife: 70, gravity: 0 });
@@ -420,7 +439,7 @@ export class BossScene {
   }
 
   readonly #tick = (ticker: Ticker): void => {
-    const { width, height } = this.#app.screen;
+    const { width } = this.#app.screen;
     const scale = this.#scale();
     const t = ticker.lastTime / 1000;
     const breathe = this.#calm || this.#defeated > 0 ? 0 : Math.sin(t * 1.6) * 0.015;
@@ -435,7 +454,7 @@ export class BossScene {
     const lift = this.#lift;
     const bob = this.#calm ? 0 : Math.sin(t * 2.2) * 8 * lift;
     const flap = this.#calm ? 0 : Math.sin(t * 6) * 0.035 * lift;
-    const ground = height * 0.56;
+    const ground = this.#ground();
     // Under water or underground: sink below the line (a picture of it there stays in place).
     const ownPicture = this.#sunk === "water" ? this.#textures.submerged : this.#textures.burrowed;
     const sinkTarget = this.#sunk && this.#defeated === 0 && !ownPicture ? 1 : 0;

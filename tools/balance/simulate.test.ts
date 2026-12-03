@@ -22,7 +22,8 @@ describe("balance simulator", () => {
         expect(wins, `${boss.name}, ${heroes} heroes`).toBeGreaterThanOrEqual(7);
       }
     }
-  });
+    // Many whole fights: well over the default 5 s when the machine is busy.
+  }, 30_000);
 
   it("no boss falls before round 3, however big the group", () => {
     for (const boss of BUILT_IN_BOSSES) {
@@ -32,5 +33,5 @@ describe("balance simulator", () => {
       const shortest = Math.min(...results.map((result) => result.rounds));
       expect(shortest, boss.name).toBeGreaterThanOrEqual(3);
     }
-  });
+  }, 30_000);
 });
