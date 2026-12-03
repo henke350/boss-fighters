@@ -96,6 +96,7 @@ function savedRules(): FightRules {
     return {
       teamCombos: saved.teamCombos === true,
       arenaEvents: saved.arenaEvents === true,
+      trackHealth: saved.trackHealth === true,
       challenge: CHALLENGES.includes(saved.challenge as Challenge)
         ? (saved.challenge as Challenge)
         : DEFAULT_RULES.challenge,
@@ -311,6 +312,9 @@ export function App({ exeCards }: AppProps) {
           onGiveUp={() => session.send({ type: "giveUp" })}
           onAdjustStatus={(heroId, status, change) =>
             session.send({ type: "adjustStatus", heroId, status, change })
+          }
+          onAdjustHealth={(heroId, change) =>
+            session.send({ type: "adjustHealth", heroId, change })
           }
           onNewFight={() => setSession(newSession(boss, library.cards, game))}
           camera={camera}

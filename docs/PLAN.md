@@ -415,3 +415,16 @@ Wins after the pass, for 2 / 3 / 4 heroes (300 fights each):
 
 Every ability is now seen in most fights at every group size (Cthulhu's dive: 95% or more), except
 Tentacles Regrow (under 10%: the bots rarely break his melee shield).
+
+## 19. Health in the app (our rule, off by default)
+
+The original keeps health on physical counters (rulebook p. 10), and so does this app unless the
+group turns on "Health in the app" under Extra rules. Tests: `packages/engine/src/health.test.ts`.
+
+| Topic           | Decision                                                                                                                                                                        | Source / status          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| Rule            | `rules.trackHealth`. Each hero has `health`, from their starting health down to 0, never above the start.                                                                       | Our addition             |
+| Counted for you | Boss attacks (after Protection), damage from abilities, charges and arena events, Poison (1 per token), cards that cost health, heals on yourself or on everyone.               | Rulebook p. 7–8, 10      |
+| Heal of choice  | With the rule on, a heal for a hero of choice asks "Who gets the healing?", like a Protection. Without it, it stays an instruction for the table.                               | Our addition             |
+| By hand         | − and + on each seat (`adjustHealth`): Fire (the player chooses to lose 2 health or a card), hero and class abilities, corrections. Each change is written in the log.          | Our addition             |
+| A hero at 0     | The app shows a warning with "End the fight" but never ends the fight itself: the players may still have a correction to make. The rule that 0 health loses stays the players'. | Rulebook p. 10; our call |

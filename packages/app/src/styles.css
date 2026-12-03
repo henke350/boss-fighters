@@ -1780,6 +1780,90 @@ button.seat-choose:hover {
   font-size: var(--step--1);
 }
 
+.seat-health {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.seat-health-now {
+  font-family: var(--display);
+  font-size: var(--step-2);
+  line-height: 1;
+}
+
+.seat-health-of {
+  color: var(--bone-dim);
+  font-size: var(--step--1);
+}
+
+.seat-health-bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+  background: var(--slate-high);
+  overflow: hidden;
+}
+
+.seat-health-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--ranged);
+  transition: width 0.4s ease;
+}
+
+.seat-health-low .seat-health-now {
+  color: var(--hurt);
+}
+
+.seat-health-low .seat-health-bar > span {
+  background: var(--hurt);
+}
+
+.seat-health-down .seat-health-now {
+  color: var(--rage);
+}
+
+.seat-health-edit {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bone-dim);
+  font-size: var(--step--1);
+}
+
+.seat-health-edit button {
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0;
+  font-size: var(--step-1);
+  line-height: 1;
+}
+
+.fallen {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  padding: var(--gap);
+  border: 1px solid var(--rage);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+  background: var(--slate-raised);
+}
+
+.fallen h2 {
+  color: var(--rage);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seat-health-bar > span {
+    transition: none;
+  }
+}
+
 .seat-charmed {
   justify-self: start;
   padding: 0.05rem 0.5rem;

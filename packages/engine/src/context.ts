@@ -50,6 +50,33 @@ export function enterPhase(ctx: Ctx, phase: GameState["phase"]): void {
   ctx.emit({ type: "phaseStarted", round: ctx.s.round, phase });
 }
 
+/**
+ * With the `trackHealth` rule (our rule): change a hero's health, between 0 and their starting
+ * health. Without the rule nothing happens; the players count on the table.
+ */
+export function changeHealth(
+  ctx: Ctx,
+  heroId: string,
+  change: number,
+  by: "game" | "players" = "game",
+): void {
+  if (!ctx.s.rules.trackHealth) return;
+  const hero = ctx.s.heroes.find((h) => h.id === heroId);
+  if (!hero) return;
+  const health = Math.max(0, Math.min(hero.startingHealth, hero.health + change));
+  if (health === hero.health) return;
+  const actual = health - hero.health;
+  hero.health = health;
+  ctx.emit({ type: "healthChanged", heroId, change: actual, health, by });
+  if (health === 0) ctx.emit({ type: "heroDown", heroId });
+}
+
+/** A hero loses health to something other than a planned boss attack. */
+export function damageHero(ctx: Ctx, heroId: string, amount: number): void {
+  ctx.emit({ type: "heroDamaged", heroId, amount });
+  changeHealth(ctx, heroId, -amount);
+}
+
 export function endFight(ctx: Ctx, result: "won" | "lost"): void {
   ctx.s.status = result;
   ctx.s.prompt = { kind: "none" };
