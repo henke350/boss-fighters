@@ -1,6 +1,8 @@
 import {
   CHALLENGES,
   DIFFICULTY_LEVELS,
+  MAX_HEROES,
+  MIN_HEROES,
   type BossDefinition,
   type Challenge,
   type DifficultyLevel,
@@ -54,10 +56,12 @@ const CHALLENGE_TEXT: Record<Challenge, { readonly name: string; readonly help: 
   shortFuse: { name: "Short Fuse", help: "The boss is enraged from round 3." },
 };
 
+/** Boss life grows with the group, so show it for the smallest and the largest group. */
 function lifeText(boss: BossDefinition): string {
-  return boss.life.perHero
-    ? `${boss.life.base} life + ${boss.life.perHero} per hero`
-    : `${boss.life.base} life`;
+  const { base, perHero } = boss.life;
+  return perHero
+    ? `${base + MIN_HEROES * perHero} life with ${MIN_HEROES} heroes, ${base + MAX_HEROES * perHero} with ${MAX_HEROES}`
+    : `${base} life`;
 }
 
 function difficultyHint(boss: BossDefinition | undefined): string {

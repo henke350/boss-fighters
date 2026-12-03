@@ -3,13 +3,13 @@
   "id": "succubus",
   "name": "Succubus",
   "life": {
-    "base": 32,
-    "perHero": 7
+    "base": 2,
+    "perHero": 24
   },
   "attacks": [
     {
       "name": "Tail Flick",
-      "value": 4,
+      "value": 5,
       "copies": 2
     },
     {
@@ -19,7 +19,7 @@
     },
     {
       "name": "Velvet Slap",
-      "value": 3,
+      "value": 4,
       "copies": 2
     },
     {
@@ -44,23 +44,24 @@
     },
     {
       "name": "Heartbreaker",
-      "value": 6
+      "value": 7
     }
   ],
   "shields": {
     "fromRound": 2,
     "values": {
-      "melee": 4,
-      "ranged": 5,
-      "magic": 5
-    }
+      "melee": 3,
+      "ranged": 4,
+      "magic": 4
+    },
+    "perExtraHero": 1
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.225
+    "perLevel": 0.175
   },
   "enrage": {
-    "round": 7,
+    "round": 6,
     "attackBonus": 2
   },
   "abilities": [

@@ -55,10 +55,12 @@ export function beginRound(ctx: Ctx, round: number): void {
     enterPhase(ctx, "shield");
     // Iron Shields (our challenge): every shield 2 higher.
     const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
+    // Shields grow with the group (our rule): perExtraHero for each hero above two.
+    const grown = (shields.perExtraHero ?? 0) * Math.max(0, ctx.s.heroes.length - 2);
     const values = {
-      melee: scaleByDifficulty(ctx, shields.values.melee) + extra,
-      ranged: scaleByDifficulty(ctx, shields.values.ranged) + extra,
-      magic: scaleByDifficulty(ctx, shields.values.magic) + extra,
+      melee: scaleByDifficulty(ctx, shields.values.melee + grown) + extra,
+      ranged: scaleByDifficulty(ctx, shields.values.ranged + grown) + extra,
+      magic: scaleByDifficulty(ctx, shields.values.magic + grown) + extra,
     };
     ctx.s.boss.shields = values;
     ctx.emit({ type: "shieldsRaised", shields: { ...values } });

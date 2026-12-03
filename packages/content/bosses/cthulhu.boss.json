@@ -3,8 +3,8 @@
   "id": "cthulhu",
   "name": "Cthulhu",
   "life": {
-    "base": 36,
-    "perHero": 8
+    "base": 4,
+    "perHero": 19
   },
   "attacks": [
     {
@@ -14,7 +14,7 @@
     },
     {
       "name": "Crushing Coils",
-      "value": 6,
+      "value": 5,
       "copies": 2,
       "effects": [
         {
@@ -61,14 +61,15 @@
       "melee": 6,
       "ranged": 3,
       "magic": 4
-    }
+    },
+    "perExtraHero": 2
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.225
+    "perLevel": 0.15
   },
   "enrage": {
-    "round": 7,
+    "round": 6,
     "attackBonus": 2
   },
   "abilities": [
@@ -109,7 +110,7 @@
       "name": "Into the Deep",
       "when": {
         "on": "roundStart",
-        "from": 3,
+        "from": 2,
         "every": 3
       },
       "if": {
@@ -139,7 +140,7 @@
       "name": "Tidal Surge",
       "when": {
         "on": "roundStart",
-        "from": 4,
+        "from": 3,
         "every": 3
       },
       "if": {
@@ -200,7 +201,7 @@
       "name": "The Stars Are Right",
       "when": {
         "on": "lifeAtMost",
-        "percent": 50
+        "percent": 35
       },
       "then": [
         {
@@ -210,9 +211,6 @@
         {
           "do": "surface",
           "forGood": true
-        },
-        {
-          "do": "enrage"
         },
         {
           "do": "raiseShield",
@@ -236,6 +234,9 @@
           "do": "damageHeroes",
           "amount": 2,
           "target": "all"
+        },
+        {
+          "do": "enrage"
         }
       ]
     }
