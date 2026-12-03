@@ -277,20 +277,18 @@ people, no creatures.
 
 ## 8. Succubus (fifth boss, charms and flies), 1024 × 1024
 
-Our own design: an elegant, teasing demoness. Cheeky, never explicit: a high-collared,
-floor-length gown, a sly smile. She flies when hurt, so she has a fifth pose, **flying**. Until
-these pictures exist, the app draws a placeholder in code. The manifest already names them under
-`bosses.succubus`.
+Our own design: a teasing demoness with a sly smile. She flies when hurt, so she has a fifth pose,
+**flying**. Made with Codex; the owner changed the first brief (black hair, plum gown) to the look
+below, which the idle prompt now describes. The manifest names them under `bosses.succubus`.
 
 **`bosses/succubus/idle.png`**
 
 ```text
-An elegant demoness, tall and poised, standing on a low cracked marble step. Pale lavender-grey
-skin, long glossy black hair, two curled black horns, large bat-like wings folded half open behind
-her, membranes of deep plum, and a slender tail ending in a small heart-shaped tip. She wears a
-high-collared, long-sleeved, floor-length gown of dark plum velvet with rose-pink trim and thorny
-silver embroidery. One hand on her hip, the other raised to her lips as if about to blow a kiss.
-Narrowed glowing rose-pink eyes and a sly, teasing smile. Playful and dangerous, never revealing.
+A demoness, tall and poised, standing on a low cracked marble step. Long wavy golden hair, two
+curled dark horns, large red bat-like wings half open behind her, and a slender red tail ending in
+a heart-shaped tip. A red jewelled top and a long flowing red skirt slit at the front, long red
+gloves and knee-high red boots. One hand on her hip, the other raised to her lips as if about to
+blow a kiss. Glowing pink eyes and a sly, teasing smile. Playful and dangerous.
 ```
 
 **`bosses/succubus/hurt.png`** (edit of idle)
@@ -320,7 +318,7 @@ palette.
 
 ```text
 Same character, same design and colours, now hovering in the air above the step: wings spread
-wide in a strong beat, gown and hair flowing below her, one hand waving mockingly, the teasing
+wide in a strong beat, skirt and hair flowing below her, one hand waving mockingly, the teasing
 smile back. Same framing, the whole figure still visible.
 ```
 

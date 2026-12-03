@@ -8,8 +8,8 @@ design, art (Codex) and sound (ElevenLabs); nothing from the original game.
 A boss whose personality is the point: flirty and teasing. She is dangerous because she _enjoys_
 being hit: her trick turns the strongest hero's damage into healing, and when she is hurt she
 flutters out of melee reach. She speaks her own lines. Tone: cheeky and playful, not explicit
-(elegant gown in the art, teasing lines, nothing sexual), because her pictures are on screen and
-her lines play aloud at the table.
+(teasing lines, nothing sexual), because her lines play aloud at the table. Her look is the
+owner's: golden hair, red wings and a red outfit (ART-PROMPTS §8).
 
 ## The boss file
 
