@@ -27,6 +27,11 @@ export function CameraPanel({ enabled, onToggle, onCard, lastCard }: Props) {
         )}
       </div>
       <div class="camera-controls">
+        {scanner.state === "error" && (
+          <button type="button" class="primary" onClick={scanner.retry}>
+            Try again
+          </button>
+        )}
         <button type="button" class="quiet" onClick={() => onToggle(!enabled)}>
           {enabled ? "Turn camera off" : "Turn camera on"}
         </button>
