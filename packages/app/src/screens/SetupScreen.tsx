@@ -185,6 +185,20 @@ export function SetupScreen(props: Props) {
               From round 2, each round brings fog, a tailwind, falling rocks or another twist.
             </span>
           </label>
+          <label class="rule-option">
+            <input
+              type="checkbox"
+              checked={props.rules.trackHealth}
+              onChange={(e) =>
+                props.onRules({ ...props.rules, trackHealth: e.currentTarget.checked })
+              }
+            />
+            <span class="rule-name">Health in the app</span>
+            <span class="rule-help">
+              The app counts every hero's health, so you need no health counters. Correct it with −
+              and + on a seat when something happens the app can't see.
+            </span>
+          </label>
           <label class="rule-challenge">
             <span class="rule-name">Challenge</span>
             <select
