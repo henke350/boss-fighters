@@ -4,7 +4,7 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M5 done, full mechanics, boss art and a second boss (Cthulhu)**; next: M6, juice: animation, effects and sound)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M6 done, juice: shields crack and shatter, banners, hits, Victory/Defeat, packs next to the exe**; next: M7, boss editor)
 
 ## Layout
 

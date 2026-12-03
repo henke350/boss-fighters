@@ -1,0 +1,77 @@
+import type { GameEvent } from "@bfc/engine";
+import { describe, expect, it } from "vitest";
+import { crackLevel, fullShields, momentsOf } from "./moments";
+
+const shields = (melee: number, ranged: number, magic: number) => ({ melee, ranged, magic });
+
+describe("momentsOf", () => {
+  it("separates shields that broke from shields that only took damage", () => {
+    const events: GameEvent[] = [
+      { type: "shieldDamaged", damageType: "melee", amount: 2, remaining: 1 },
+      { type: "shieldDamaged", damageType: "magic", amount: 3, remaining: 0 },
+      { type: "shieldBroken", damageType: "magic" },
+      { type: "bossDamaged", amount: 4, source: "magic", life: 20 },
+    ];
+    const moments = momentsOf(events, "Golem");
+    expect(moments.shieldsHit).toEqual(["melee"]);
+    expect(moments.shieldsBroken).toEqual(["magic"]);
+    expect(moments.bossDamage).toBe(4);
+  });
+
+  it("adds up damage per hero from attacks and abilities, ignoring misses", () => {
+    const events: GameEvent[] = [
+      { type: "heroHit", heroId: "a", damage: 3, effects: [] },
+      { type: "heroHit", heroId: "b", damage: 0, effects: [{ status: "panic", amount: 1 }] },
+      { type: "heroDamaged", heroId: "a", amount: 2 },
+    ];
+    const { heroDamage } = momentsOf(events, "Golem");
+    expect([...heroDamage]).toEqual([["a", 5]]);
+  });
+
+  it("lists banners in the order things happen", () => {
+    const events: GameEvent[] = [
+      { type: "roundStarted", round: 5 },
+      { type: "bossEnraged", round: 5 },
+      { type: "abilityTriggered", index: 1, name: "Rumble" },
+    ];
+    expect(momentsOf(events, "Training Golem").banners).toEqual([
+      { text: "Round 5", tone: "round" },
+      { text: "Training Golem is enraged!", tone: "rage" },
+      { text: "Rumble", tone: "ability" },
+    ]);
+  });
+
+  it("notices the end of the fight", () => {
+    expect(momentsOf([{ type: "won", round: 4 }], "X").ended).toBe("won");
+    expect(momentsOf([{ type: "lost", round: 4 }], "X").ended).toBe("lost");
+    expect(momentsOf([], "X").ended).toBeNull();
+  });
+});
+
+describe("fullShields", () => {
+  it("remembers the raised values while the shields wear down", () => {
+    const raised = fullShields(null, shields(6, 3, 4), [
+      { type: "shieldsRaised", shields: shields(6, 3, 4) },
+    ]);
+    expect(raised).toEqual(shields(6, 3, 4));
+    expect(fullShields(raised, shields(2, 3, 0), [])).toEqual(shields(6, 3, 4));
+  });
+
+  it("starts again when an ability raises a shield, and forgets when shields go", () => {
+    const full = fullShields(shields(6, 3, 4), shields(2, 3, 5), [
+      { type: "shieldRaised", damageType: "magic", amount: 2, value: 5 },
+    ]);
+    expect(full).toEqual(shields(6, 3, 5));
+    expect(fullShields(full, null, [])).toBeNull();
+  });
+});
+
+describe("crackLevel", () => {
+  it("cracks more as more of the shield is gone", () => {
+    expect(crackLevel(6, 6)).toBe(0);
+    expect(crackLevel(5, 6)).toBe(1);
+    expect(crackLevel(3, 6)).toBe(2);
+    expect(crackLevel(1, 6)).toBe(3);
+    expect(crackLevel(0, 6)).toBe(0);
+  });
+});

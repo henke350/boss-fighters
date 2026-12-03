@@ -9,11 +9,12 @@ import {
   type StatusKind,
 } from "@bfc/engine";
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
 import { PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
+import { momentsOf } from "../stage/moments";
 import { Dialog } from "../ui/Dialog";
 
 interface Props {
@@ -40,6 +41,18 @@ export function FightScreen(props: Props) {
   const [tokensFor, setTokensFor] = useState<string | null>(null);
   const tokenHero = game.heroes.find((h) => h.id === tokensFor);
 
+  // What the latest command means for the screen. `beat` changes with every command so the same
+  // effect (a second hit on the same shield) plays again.
+  const beatRef = useRef(0);
+  const { moments, beat } = useMemo(
+    () => ({ moments: momentsOf(props.events, game.boss.name), beat: ++beatRef.current }),
+    [props.events, game.boss.name],
+  );
+  const [finale, setFinale] = useState(false);
+  useEffect(() => {
+    if (moments.ended) setFinale(true);
+  }, [moments.ended]);
+
   return (
     <main class="fight">
       <div class="fight-main">
@@ -59,7 +72,13 @@ export function FightScreen(props: Props) {
           {props.soundToggle}
         </nav>
 
-        <BossStage bossId={game.bossDefinition.id} boss={game.boss} events={props.events} />
+        <BossStage
+          bossId={game.bossDefinition.id}
+          boss={game.boss}
+          events={props.events}
+          moments={moments}
+          beat={beat}
+        />
 
         <ol class="seats" aria-label="Heroes in seating order">
           {game.heroes.map((hero) => (
@@ -70,6 +89,8 @@ export function FightScreen(props: Props) {
               library={props.library}
               onChoose={choosing ? () => props.onChooseHero(hero.id) : undefined}
               onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
+              damage={moments.heroDamage.get(hero.id) ?? 0}
+              beat={beat}
             />
           ))}
         </ol>
@@ -127,6 +148,16 @@ export function FightScreen(props: Props) {
             </button>
           </div>
         </Dialog>
+      )}
+
+      {finale && (game.status === "won" || game.status === "lost") && (
+        <Finale
+          won={game.status === "won"}
+          bossName={game.boss.name}
+          round={game.round}
+          onClose={() => setFinale(false)}
+          onNewFight={props.onNewFight}
+        />
       )}
 
       {confirmGiveUp && (
@@ -241,9 +272,12 @@ interface SeatProps {
   readonly library: CardLibrary;
   readonly onChoose: (() => void) | undefined;
   readonly onEditTokens: (() => void) | undefined;
+  /** Damage taken in the latest command (0 if none). */
+  readonly damage: number;
+  readonly beat: number;
 }
 
-function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
+function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: SeatProps) {
   const planned = game.plannedAttacks[hero.id];
   const prompt = game.prompt;
   const isTurn =
@@ -301,6 +335,11 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
       ) : (
         <div class="seat-body">{body}</div>
       )}
+      {damage > 0 && (
+        <span key={beat} class="seat-hit" aria-hidden="true">
+          <span class="seat-hit-amount">−{damage}</span>
+        </span>
+      )}
       {(tokens.length > 0 || onEditTokens) && (
         <div class="seat-tokens">
           {tokens.map((status) => (
@@ -321,6 +360,49 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
         </div>
       )}
     </li>
+  );
+}
+
+interface FinaleProps {
+  readonly won: boolean;
+  readonly bossName: string;
+  readonly round: number;
+  readonly onClose: () => void;
+  readonly onNewFight: () => void;
+}
+
+/** The end of the fight, across the whole screen. Closing it shows the fight and its log again. */
+function Finale({ won, bossName, round, onClose, onNewFight }: FinaleProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      class={`finale finale-${won ? "won" : "lost"}`}
+      aria-label={won ? "Victory" : "Defeat"}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <p class="finale-kicker">Round {round}</p>
+      <h2 class="finale-title">{won ? "Victory" : "Defeat"}</h2>
+      <p class="finale-line">
+        {won ? `${bossName} is defeated.` : `${bossName} stands. The heroes have fallen.`}
+      </p>
+      <div class="finale-actions">
+        <button type="button" class="primary big" onClick={onNewFight}>
+          New fight
+        </button>
+        <button type="button" class="quiet" onClick={onClose}>
+          Look back at the fight
+        </button>
+      </div>
+    </dialog>
   );
 }
 

@@ -16,7 +16,8 @@
  *     }
  *   }
  *
- * Paths are relative to the pack folder. Everything is optional: a boss without an idle pose
+ * Packs can also sit in an `asset-packs` folder next to BossFight.exe; those load last and win
+ * (see platform.ts). Paths are relative to the pack folder. Everything is optional: a boss without an idle pose
  * keeps its code-drawn placeholder, and a cue without a file is silent. Cue names: sound/cues.ts.
  */
 import { SOUND_CUES, type SoundCue } from "../sound/cues";
@@ -48,6 +49,17 @@ interface Manifest {
   >;
 }
 
+/** One pack: its manifest and a way to turn a file it names into a URL. */
+export interface PackSource {
+  /** Shown in warnings, e.g. `asset-packs/default/`. */
+  readonly label: string;
+  /** Sort key: packs load in this order and later ones win. */
+  readonly order: string;
+  readonly manifest: unknown;
+  /** URL of a file in the pack, or undefined when it isn't there. */
+  readonly url: (file: string) => string | undefined;
+}
+
 const manifests: Record<string, unknown> = import.meta.glob(
   "../../../../asset-packs/*/manifest.json",
   { eager: true, import: "default" },
@@ -58,48 +70,66 @@ const files: Record<string, string> = import.meta.glob(
   { eager: true, query: "?url", import: "default" },
 );
 
+/** Packs bundled into the app at build time. */
+const bundled: PackSource[] = Object.entries(manifests).map(([path, manifest]) => {
+  const folder = path.slice(0, -"manifest.json".length);
+  return {
+    label: folder.replace(/^(\.\.\/)+/, ""),
+    order: `0 ${folder}`,
+    manifest,
+    url: (file) => files[folder + file],
+  };
+});
+
+/** Packs found next to the exe (see platform.ts). They load after the bundled ones, so they win. */
+let external: PackSource[] = [];
+
+export function addExternalPacks(packs: readonly PackSource[]): void {
+  external = packs.map((pack) => ({ ...pack, order: `1 ${pack.order}` }));
+}
+
 const warned = new Set<string>();
 
 /** Packs in load order: a pack whose folder name sorts later wins, so "my-art" beats "default". */
-function packs(): { folder: string; manifest: Manifest }[] {
-  return Object.entries(manifests)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([path, manifest]) => ({
-      folder: path.slice(0, -"manifest.json".length),
-      manifest: manifest as Manifest,
-    }));
+function packs(): { source: PackSource; manifest: Manifest }[] {
+  return [...bundled, ...external]
+    .sort((a, b) => a.order.localeCompare(b.order))
+    .map((source) => ({ source, manifest: source.manifest as Manifest }));
 }
 
 /** URL of a file named in a manifest, or undefined (with a warning) when it isn't there. */
-function resolve(folder: string, file: string | undefined): string | undefined {
+function resolve(source: PackSource, file: string | undefined): string | undefined {
   if (!file) return undefined;
-  const url = files[folder + file];
-  if (!url) reportMissing(folder + file);
+  const url = file.includes("..") ? undefined : source.url(file);
+  if (!url) reportMissing(source.label + file);
   return url;
 }
 
 function resolveAll<K extends string>(
-  folder: string,
+  source: PackSource,
   keys: readonly K[],
   map: FileMap<K> | undefined,
 ): FileMap<K> {
   const out: FileMap<K> = {};
   for (const key of keys) {
-    const url = resolve(folder, map?.[key]);
+    const url = resolve(source, map?.[key]);
     if (url) out[key] = url;
   }
   return out;
 }
 
-/** Pictures for one boss, or null when no pack describes it. */
+/**
+ * Pictures for one boss, or null when no pack describes it. A later pack replaces only what it
+ * provides: a pack with just a new background keeps the poses from the packs before it.
+ */
 export function bossArt(bossId: string): BossArt | null {
-  let found: BossArt | null = null;
-  for (const { folder, manifest } of packs()) {
+  let found = null as BossArt | null;
+  for (const { source, manifest } of packs()) {
     const entry = manifest.bosses?.[bossId];
     if (!entry) continue;
     found = {
-      background: resolve(folder, entry.background) ?? null,
-      poses: resolveAll(folder, POSES, entry.poses),
+      background: resolve(source, entry.background) ?? found?.background ?? null,
+      poses: { ...found?.poses, ...resolveAll(source, POSES, entry.poses) },
     };
   }
   return found;
@@ -109,16 +139,16 @@ export function bossArt(bossId: string): BossArt | null {
 export function bossSounds(bossId: string): SoundSet {
   const general: SoundSet = {};
   const own: SoundSet = {};
-  for (const { folder, manifest } of packs()) {
-    Object.assign(general, resolveAll(folder, SOUND_CUES, manifest.sounds));
-    Object.assign(own, resolveAll(folder, SOUND_CUES, manifest.bosses?.[bossId]?.sounds));
+  for (const { source, manifest } of packs()) {
+    Object.assign(general, resolveAll(source, SOUND_CUES, manifest.sounds));
+    Object.assign(own, resolveAll(source, SOUND_CUES, manifest.bosses?.[bossId]?.sounds));
   }
   return { ...general, ...own };
 }
 
 /** A manifest names a file that isn't there: say so once, and carry on without it. */
 function reportMissing(path: string): void {
-  const text = `Asset file not found: ${path.replace(/^(\.\.\/)+/, "")}`;
+  const text = `Asset file not found: ${path}`;
   if (warned.has(text)) return;
   warned.add(text);
   console.warn(text);

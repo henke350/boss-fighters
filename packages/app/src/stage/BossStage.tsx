@@ -1,12 +1,16 @@
-import { DAMAGE_TYPES, type BossState, type GameEvent } from "@bfc/engine";
+import { DAMAGE_TYPES, type BossState, type DamageType, type GameEvent } from "@bfc/engine";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
 import { BossScene, type Placeholder } from "./BossScene";
+import { crackLevel, fullShields, type Moments, type ShieldValues } from "./moments";
 
 interface Props {
   readonly bossId: string;
   readonly boss: BossState;
   readonly events: readonly GameEvent[];
+  readonly moments: Moments;
+  /** Changes with every command, so the same effect can play twice in a row. */
+  readonly beat: number;
 }
 
 /** Code-drawn stand-ins for bosses that have no pictures yet. Others use the golem. */
@@ -14,8 +18,28 @@ const PLACEHOLDER: Readonly<Record<string, Placeholder>> = { cthulhu: "deep-one"
 
 const SHIELD_NAME = { melee: "Melee", ranged: "Ranged", magic: "Magic" } as const;
 
+/** Cracks drawn over a damaged shield, more of them as it wears down (viewBox 40 × 46). */
+const CRACKS = [
+  "M20 4 L22 11 L18 17 L21 23 L19 27",
+  "M5 12 L11 16 L9 22 L14 27",
+  "M35 14 L29 20 L31 27 L25 33 L27 39",
+] as const;
+
+/** Seconds between banners: each one (1.6 s, see .stage-banner) has faded before the next. */
+const BANNER_GAP = 1.5;
+
+/** Where the pieces of a shattered shield fly: x, y in rem, turn in degrees. */
+const SHARDS = [
+  [-2.2, -1.6, -140],
+  [2.4, -1.9, 160],
+  [-2.8, 0.6, -90],
+  [2.9, 0.9, 110],
+  [-1.2, 2.4, -60],
+  [1.5, 2.6, 75],
+] as const;
+
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
-export function BossStage({ bossId, boss, events }: Props) {
+export function BossStage({ bossId, boss, events, moments, beat }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BossScene | null>(null);
   const art = useMemo(() => bossArt(bossId), [bossId]);
@@ -35,7 +59,14 @@ export function BossStage({ bossId, boss, events }: Props) {
     sceneRef.current?.setEnraged(boss.enraged);
   }, [boss.enraged, art]);
 
+  const fullRef = useRef<ShieldValues | null>(null);
+  const full = useMemo(() => {
+    fullRef.current = fullShields(fullRef.current, boss.shields, events);
+    return fullRef.current;
+  }, [boss.shields, events]);
+
   const lifeShare = boss.startingLife > 0 ? Math.max(0, boss.life / boss.startingLife) : 0;
+  const lifeHit = moments.bossDamage > 0;
 
   return (
     <section
@@ -50,34 +81,89 @@ export function BossStage({ bossId, boss, events }: Props) {
           {boss.enraged && <span class="boss-enraged">Enraged</span>}
         </h1>
         <p class="boss-life">
-          <span class="life-now">{boss.life}</span>
+          <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
+            {boss.life}
+          </span>
           <span class="life-of">of {boss.startingLife} life</span>
         </p>
         <div class="life-bar" aria-hidden="true">
+          <div class="life-lost" style={{ width: `${lifeShare * 100}%` }} />
           <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
         </div>
         {boss.poison > 0 && <p class="boss-poison">Poisoned: {boss.poison} per round</p>}
       </header>
       <ul class="shields" aria-label="Shields">
-        {DAMAGE_TYPES.map((type) => {
-          const value = boss.shields?.[type];
-          const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
-          return (
-            <li key={type} class={`shield type-${type} shield-${state}`}>
-              <svg viewBox="0 0 40 46" aria-hidden="true">
-                <path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" />
-              </svg>
-              <span class="shield-value">
-                {state === "up" ? value : state === "broken" ? "✕" : "–"}
-              </span>
-              <span class="shield-name">
-                {SHIELD_NAME[type]}
-                {state === "broken" ? " broken" : state === "none" ? "" : " shield"}
-              </span>
-            </li>
-          );
-        })}
+        {DAMAGE_TYPES.map((type) => (
+          <Shield
+            key={type}
+            type={type}
+            value={boss.shields?.[type]}
+            full={full?.[type]}
+            hit={moments.shieldsHit.includes(type)}
+            shattered={moments.shieldsBroken.includes(type)}
+            beat={beat}
+          />
+        ))}
       </ul>
+      <div class="stage-banners" aria-hidden="true">
+        {moments.banners.map((banner, index) => (
+          <p
+            key={`${beat}-${index}`}
+            class={`stage-banner banner-${banner.tone}`}
+            style={{ animationDelay: `${index * BANNER_GAP}s` }}
+          >
+            {banner.text}
+          </p>
+        ))}
+      </div>
     </section>
+  );
+}
+
+interface ShieldProps {
+  readonly type: DamageType;
+  readonly value: number | undefined;
+  readonly full: number | undefined;
+  readonly hit: boolean;
+  readonly shattered: boolean;
+  readonly beat: number;
+}
+
+function Shield({ type, value, full, hit, shattered, beat }: ShieldProps) {
+  const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
+  const cracks = value === undefined ? 0 : crackLevel(value, full ?? value);
+  const moving = hit || shattered;
+
+  return (
+    <li class={`shield type-${type} shield-${state}`}>
+      <span
+        key={moving ? beat : "still"}
+        class={`shield-badge ${hit ? "shield-hit" : ""} ${shattered ? "shield-shatter" : ""}`}
+      >
+        <svg viewBox="0 0 40 46" aria-hidden="true">
+          <path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" />
+          {CRACKS.slice(0, cracks).map((d) => (
+            <path key={d} class="shield-crack" d={d} />
+          ))}
+        </svg>
+        {shattered && (
+          <span class="shards" aria-hidden="true">
+            {SHARDS.map(([x, y, turn], index) => (
+              <span
+                key={index}
+                class="shard"
+                style={{ "--dx": `${x}rem`, "--dy": `${y}rem`, "--turn": `${turn}deg` }}
+              />
+            ))}
+          </span>
+        )}
+      </span>
+      <span class="shield-value">{state === "up" ? value : state === "broken" ? "✕" : "–"}</span>
+      <span class="shield-name">
+        {SHIELD_NAME[type]}
+        {state === "broken" ? " broken" : state === "none" ? "" : " shield"}
+        {cracks > 0 && full !== undefined && <span class="shield-of"> of {full}</span>}
+      </span>
+    </li>
   );
 }

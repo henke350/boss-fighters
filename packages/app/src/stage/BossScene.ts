@@ -14,6 +14,9 @@ import {
   type Texture,
   type Ticker,
 } from "pixi.js";
+// The exe's security policy forbids building code from strings (no 'unsafe-eval'), which Pixi's
+// WebGL renderer does by default; this module swaps in versions that don't need it.
+import "pixi.js/unsafe-eval";
 import { POSES, type BossArt, type Pose } from "../assets/packs";
 
 export const DAMAGE_COLOR: Record<DamageType | "poison", number> = {
@@ -31,6 +34,9 @@ const ABYSS = 0x24443f;
 const ABYSS_DARK = 0x16302c;
 const ABYSS_LIGHT = 0x3d6a5f;
 const ELDRITCH = 0x9fe6c1;
+const RAGE = 0xe2553a;
+/** Tints for the moment the boss is hit or enrages. */
+const HIT_FLASH = 0xffc9b8;
 
 /** Height of the boss figure in scene units, before fitting it to the stage. */
 const FIGURE_HEIGHT = 300;
@@ -67,6 +73,7 @@ export class BossScene {
   #destroyed = false;
   #shake = 0;
   #flash = 0;
+  #flashColor = HIT_FLASH;
   #hurt = 0;
   #enraged = false;
   #defeated = 0;
@@ -142,8 +149,8 @@ export class BossScene {
       } else if (event.type === "shieldDamaged") {
         this.#floater(`−${event.amount}`, DAMAGE_COLOR[event.damageType], delay, 0.7);
         delay += 160;
-      } else if (event.type === "shieldBroken") {
-        this.#burst(DAMAGE_COLOR[event.damageType], 18);
+      } else if (event.type === "bossEnraged") {
+        this.#rage(delay);
       } else if (event.type === "bossHealed") {
         this.#floater(`+${event.amount}`, ELDRITCH, delay, 0.9);
         delay += 200;
@@ -159,8 +166,35 @@ export class BossScene {
       if (!this.#ready || this.#destroyed) return;
       this.#shake = this.#calm ? 0 : Math.min(18, 5 + amount * 2);
       this.#flash = 1;
+      this.#flashColor = HIT_FLASH;
       this.#hurt = HURT_FRAMES;
       this.#floater(`−${amount}`, color, 0, 1);
+    }, delay);
+  }
+
+  /** The enrage moment: a red flash, a shake and embers rising off the boss. */
+  #rage(delay: number): void {
+    window.setTimeout(() => {
+      if (!this.#ready || this.#destroyed) return;
+      this.#flash = 1;
+      this.#flashColor = RAGE;
+      this.#shake = this.#calm ? 0 : 14;
+      if (this.#calm) return;
+      const { x, y } = this.#figure.position;
+      for (let i = 0; i < 46; i++) {
+        const ember = new Graphics().circle(0, 0, 2 + Math.random() * 3).fill(i % 3 ? RAGE : EMBER);
+        ember.position.set(x + (Math.random() - 0.5) * 220, y + 40 + Math.random() * 90);
+        this.#app.stage.addChild(ember);
+        const life = 60 + Math.random() * 60;
+        this.#particles.push({
+          view: ember,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -1.5 - Math.random() * 2.5,
+          life,
+          maxLife: life,
+          gravity: -0.01,
+        });
+      }
     }, delay);
   }
 
@@ -227,7 +261,7 @@ export class BossScene {
 
     this.#flash = Math.max(0, this.#flash - ticker.deltaTime * 0.06);
     const rage = this.#enraged && !this.#textures.enraged ? 0xffb0a0 : 0xffffff;
-    this.#figure.tint = this.#flash > 0 ? 0xffc9b8 : rage;
+    this.#figure.tint = this.#flash > 0 ? this.#flashColor : rage;
     this.#eyes.alpha = 0.75 + (this.#calm ? 0.25 : Math.sin(t * 3) * 0.25);
 
     if (this.#sprite) {

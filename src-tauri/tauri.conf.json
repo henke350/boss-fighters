@@ -12,15 +12,16 @@
   "app": {
     "windows": [],
     "security": {
+      "assetProtocol": { "enable": true, "scope": [] },
       "csp": {
         "default-src": "'self'",
         "script-src": "'self' 'wasm-unsafe-eval'",
         "worker-src": "'self' blob:",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' data: blob:",
+        "img-src": "'self' data: blob: http://asset.localhost",
         "font-src": "'self' data:",
-        "media-src": "'self' blob: mediastream:",
-        "connect-src": "'self' ipc: http://ipc.localhost"
+        "media-src": "'self' blob: mediastream: http://asset.localhost",
+        "connect-src": "'self' data: ipc: http://ipc.localhost http://asset.localhost"
       }
     }
   },

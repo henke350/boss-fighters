@@ -5,9 +5,11 @@ import "@fontsource/alegreya-sans/700.css";
 import "@fontsource/alegreya-sans/800.css";
 import { render } from "preact";
 import { App } from "./App";
-import { loadExeCards } from "./platform";
+import { addExternalPacks } from "./assets/packs";
+import { loadExeCards, loadExePacks } from "./platform";
 import "./styles.css";
 
 const root = document.getElementById("app");
-const exeCards = await loadExeCards();
+const [exeCards, exePacks] = await Promise.all([loadExeCards(), loadExePacks()]);
+addExternalPacks(exePacks);
 if (root) render(<App exeCards={exeCards} />, root);

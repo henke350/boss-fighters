@@ -2,9 +2,11 @@
  * Differences between running in a browser (`npm run dev`) and as the Windows exe (Tauri).
  *
  * In the exe, card files live in a `cards` folder next to the exe (see src-tauri/src/main.rs),
- * so they can be edited on the USB stick without rebuilding.
+ * so they can be edited on the USB stick without rebuilding. The same goes for art and sound in an
+ * `asset-packs` folder.
  */
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { convertFileSrc, invoke, isTauri } from "@tauri-apps/api/core";
+import type { PackSource } from "./assets/packs";
 
 export interface ExternalCards {
   /** Parsed card-set files, keyed by a path for messages (e.g. `cards/my.cards.json`). */
@@ -67,4 +69,49 @@ export async function saveCardsFile(json: string): Promise<string | null> {
   link.click();
   URL.revokeObjectURL(link.href);
   return null;
+}
+
+interface PackFolder {
+  /** Full path of the pack folder. */
+  readonly folder: string;
+  readonly name: string;
+  readonly manifest: string | null;
+  /** Every file in the folder, relative with `/`, e.g. `bosses/golem/idle.png`. */
+  readonly files: readonly string[];
+}
+
+/**
+ * Asset packs in `asset-packs/<pack>/` next to the exe; nothing in the browser. A pack without a
+ * readable manifest.json is skipped with a warning.
+ */
+export async function loadExePacks(): Promise<PackSource[]> {
+  if (!runsAsExe) return [];
+  let folders: PackFolder[];
+  try {
+    folders = await invoke<PackFolder[]>("read_asset_packs");
+  } catch (error) {
+    console.warn(`The asset-packs folder couldn't be read: ${String(error)}`);
+    return [];
+  }
+
+  const packs: PackSource[] = [];
+  for (const { folder, name, manifest, files } of folders) {
+    const label = `asset-packs/${name}/`;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(manifest ?? "");
+    } catch {
+      console.warn(`${label}manifest.json is missing or not valid JSON; pack skipped.`);
+      continue;
+    }
+    const present = new Set(files);
+    packs.push({
+      label,
+      order: name,
+      manifest: parsed,
+      url: (file) =>
+        present.has(file) ? convertFileSrc(`${folder}\\${file.replaceAll("/", "\\")}`) : undefined,
+    });
+  }
+  return packs;
 }

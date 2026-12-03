@@ -264,7 +264,7 @@ Tests: `packages/engine/src/mechanics.test.ts`. Boss file fields: `difficulty`, 
 | Cthulhu            | Second built-in boss (`packages/content/bosses/cthulhu.boss.json`): 36 + 8 life per hero, 9 attack cards with Paralysis, Panic, Poison and Curse, shields 6/3/4 from round 2, enraged from round 7, six abilities (chant, dreams cause Panic, magic draws a Curse, regrowing tentacles heal, rises at half life, death throes). Placeholder art until its pictures exist (prompts: docs/ART-PROMPTS.md §5). | Our design, after Lovecraft (1928, public domain) |
 | Practice items     | The practice deck gained invented items (Healing Draught, Field Satchel, Four-Leaf Clover) and a Ward Sigil card that blocks a boss reaction.                                                                                                                                                                                                                                                               | Our cards                                         |
 
-### Sound (start of M6)
+### Sound (start of M6, see §12)
 
 | Topic       | Decision                                                                                                                                                                                                                                                 | Source / status |
 | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
@@ -272,3 +272,23 @@ Tests: `packages/engine/src/mechanics.test.ts`. Boss file fields: `difficulty`, 
 | Cues        | `packages/app/src/sound/cues.ts` maps engine events to named cues (hit per damage type, shield hit/break, boss hurt/attack/enraged/ability/healed/defeated, round start, turn change, card scan, fight lost) with delays that follow the damage numbers. | Our choice      |
 | Which file  | The manifest's top-level `sounds` apply to every boss; a boss's own `sounds` win (the Golem groans, Cthulhu lashes and whispers). A cue without a file is silent.                                                                                        | Our choice      |
 | Player      | Web Audio (`sound/player.ts`): files load once; each boss has a quiet looping background during the fight. Sound starts after the first click or key press (browser rule). "Sound on/off" on both screens, remembered.                                   | Our choice      |
+
+---
+
+## 12. M6 notes: juice
+
+What the latest command means for the screen is worked out in one place,
+`packages/app/src/stage/moments.ts` (tested in `moments.test.ts`); the stage, the seats and the
+end screen only draw it. Every effect has a "reduce motion" form (Windows setting): no shaking,
+shards or particles, and banners and hits fade instead of moving.
+
+| Topic             | Decision                                                                                                                                                                                                                                        | Source / status |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Shields           | A hit wobbles the shield. Cracks show how much is gone against the value it was raised to this round (1–3 cracks, "3 of 6" under it). A broken shield bursts and its pieces fly out from the shield itself.                                     | Our choice      |
+| Boss life         | The number pops red on a hit. The bar drops at once and leaves a red strip for what was just lost, which catches up a moment later.                                                                                                             | Our choice      |
+| Banners           | "Round N", each boss ability's name and "<boss> is enraged!" cross the stage one after another (1.5 s apart). They repeat what the log says, so screen readers skip them.                                                                       | Our choice      |
+| Enrage            | Red flash, shake and embers off the figure; while enraged, a slow red pulse around the stage edges (as well as the enraged picture and badge from M5).                                                                                          | Rulebook p. 10  |
+| Heroes hit        | The seat flashes and shakes, and the damage ("−6") rises from it. Attacks that only give status tokens don't flash.                                                                                                                             | Our choice      |
+| Screens           | The setup and fight screens fade in. A won or lost fight shows a full-screen Victory or Defeat with "New fight" and "Look back at the fight" (closes it; Esc too).                                                                              | Our choice      |
+| Packs next to exe | `asset-packs/<pack>/manifest.json` next to BossFight.exe, same format as the built-in packs, read at every start. They load after the built-in ones and replace only what they provide. The exe may read files in that folder and nowhere else. | Our choice      |
+| Exe fix           | The boss figure never drew in the exe (since M4): Pixi's WebGL renderer builds code from strings, which the exe's security policy forbids. `pixi.js/unsafe-eval` swaps in versions that don't, so the policy stays strict.                      | Fixed in M6     |
