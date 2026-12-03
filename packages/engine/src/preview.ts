@@ -26,7 +26,10 @@ export function previewAttacks(state: GameState): Record<string, PreviewAttack |
     const index = deck.pop();
     const attack = index === undefined ? undefined : boss.attacks[index];
     preview[hero.id] = attack
-      ? { name: attack.name, value: scaleValue(boss, state.difficulty, attack.value) + bonus }
+      ? {
+          name: attack.name,
+          value: scaleValue(boss, state.difficulty, attack.value, state.bossStrength) + bonus,
+        }
       : null;
   }
   return preview;

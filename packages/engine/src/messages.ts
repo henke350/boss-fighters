@@ -26,6 +26,11 @@ export type Command =
       readonly difficulty?: DifficultyLevel;
       /** Extra table rules (our rules); anything left out is off. */
       readonly rules?: Partial<FightRules>;
+      /**
+       * How much tougher than written the boss is (our rule, for campaigns): multiplies its life
+       * and its difficulty factor. Default 1.
+       */
+      readonly bossStrength?: number;
     }
   /** Action phase: pick who starts this round (p. 6). */
   | { readonly type: "chooseStartingHero"; readonly heroId: string }
@@ -75,6 +80,8 @@ export type RejectReason =
   | "notEnoughHeroes"
   | "itemUsedUp"
   | "badDifficulty"
+  /** startFight with a boss strength that is not a number above 0. */
+  | "badStrength"
   | "playTopCardFirst"
   /** startFight with an unknown challenge. */
   | "badRules"

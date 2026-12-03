@@ -332,14 +332,19 @@ export function enrage(ctx: Ctx): void {
  * (no scaling) are documented on BossDifficultyDefinition.
  */
 export function scaleByDifficulty(ctx: Ctx, value: number): number {
-  return scaleValue(ctx.boss, ctx.s.difficulty, value);
+  return scaleValue(ctx.boss, ctx.s.difficulty, value, ctx.s.bossStrength);
 }
 
 /** The same scaling without a running command, e.g. for the next-attack preview. */
-export function scaleValue(boss: BossDefinition, difficulty: DifficultyLevel, value: number) {
+export function scaleValue(
+  boss: BossDefinition,
+  difficulty: DifficultyLevel,
+  value: number,
+  strength = 1,
+) {
   const scaling = boss.difficulty;
   if (!scaling || value <= 0) return value;
-  const factor = scaling.base + difficulty * scaling.perLevel;
+  const factor = (scaling.base + difficulty * scaling.perLevel) * strength;
   return Math.max(1, Math.round(value * factor));
 }
 
