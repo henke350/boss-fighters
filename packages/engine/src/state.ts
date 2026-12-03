@@ -34,6 +34,32 @@ export const MAX_HEROES = 4;
 
 export type GameStatus = "setup" | "fighting" | "won" | "lost";
 
+/** Extra challenges picked before a fight (our rules, not in the original game). */
+export const CHALLENGES = ["none", "glassBoss", "ironShields", "shortFuse"] as const;
+export type Challenge = (typeof CHALLENGES)[number];
+
+/** Extra table rules picked before a fight (our rules). All off by default. */
+export interface FightRules {
+  /** An Attack of a type a different hero already attacked with this round deals +1. */
+  readonly teamCombos: boolean;
+  /** From round 2, each round brings an arena event (fog, tailwind, falling rocks…). */
+  readonly arenaEvents: boolean;
+  readonly challenge: Challenge;
+}
+
+export const DEFAULT_RULES: FightRules = {
+  teamCombos: false,
+  arenaEvents: false,
+  challenge: "none",
+};
+
+/** This round's arena event: damage changes per type, and damage to every hero at its start. */
+export interface ArenaState {
+  readonly name: string;
+  readonly modifiers: Readonly<Partial<Record<DamageType, number>>>;
+  readonly heroDamage: number;
+}
+
 export interface HeroState {
   readonly id: string;
   readonly name: string;
@@ -172,6 +198,14 @@ export interface GameState {
   readonly boss: BossState;
   /** This round's boss attack per hero id (p. 6). */
   readonly plannedAttacks: Readonly<Record<string, PlannedAttack>>;
+  readonly rules: FightRules;
+  /** This round's arena event, when arena events are on (from round 2). */
+  readonly arena: ArenaState | null;
+  /** Who attacked with which type this round, for team combos. */
+  readonly attacksThisRound: readonly {
+    readonly heroId: string;
+    readonly damageType: DamageType;
+  }[];
   /** Damage types of Attacks (not Supports) played this round, for the Support rule (p. 6). */
   readonly attackTypesPlayed: readonly DamageType[];
   readonly pendingCard: PendingCard | null;

@@ -9,7 +9,7 @@ import type {
   HeroTarget,
   StatusKind,
 } from "./definitions";
-import type { RoundPhase } from "./state";
+import type { FightRules, RoundPhase } from "./state";
 
 export type Command =
   /** Setup: register a player by their Hero card and Class card (rulebook p. 5). */
@@ -21,7 +21,12 @@ export type Command =
     }
   | { readonly type: "removeHero"; readonly heroId: string }
   /** Start the fight at a difficulty level (p. 10). Default: 0, Beginners. */
-  | { readonly type: "startFight"; readonly difficulty?: DifficultyLevel }
+  | {
+      readonly type: "startFight";
+      readonly difficulty?: DifficultyLevel;
+      /** Extra table rules (our rules); anything left out is off. */
+      readonly rules?: Partial<FightRules>;
+    }
   /** Action phase: pick who starts this round (p. 6). */
   | { readonly type: "chooseStartingHero"; readonly heroId: string }
   /** Action phase: the current hero scanned a card. */
@@ -66,6 +71,8 @@ export type RejectReason =
   | "itemUsedUp"
   | "badDifficulty"
   | "playTopCardFirst"
+  /** startFight with an unknown challenge. */
+  | "badRules"
   /** A card with damage that can't reach the boss where it is (flying, under water). */
   | "outOfReach";
 
@@ -174,6 +181,13 @@ export type GameEvent =
   | { readonly type: "chargeBroken"; readonly name: string }
   | { readonly type: "chargeUnleashed"; readonly name: string; readonly damage: number }
   | { readonly type: "preyHunted"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "arenaEvent"; readonly name: string }
+  | {
+      readonly type: "combo";
+      readonly heroId: string;
+      readonly damageType: DamageType;
+      readonly bonus: number;
+    }
   | {
       readonly type: "guardsRose";
       readonly name: string;

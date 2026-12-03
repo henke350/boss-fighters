@@ -182,7 +182,12 @@ function applyEffect(
 ) {
   switch (effect.kind) {
     case "attack": {
-      const amount = resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType);
+      const amount = Math.max(
+        0,
+        resolveValue(ctx, effect.amount) +
+          bonusFor(ctx, effect.damageType) +
+          combo(ctx, heroId, effect.damageType),
+      );
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
       }
@@ -195,7 +200,10 @@ function applyEffect(
         ctx.emit({ type: "supportFailed", heroId, damageType: effect.damageType });
         return;
       }
-      const amount = resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType);
+      const amount = Math.max(
+        0,
+        resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType),
+      );
       record(ctx, heroId, damageBoss(ctx, effect.damageType, amount));
       return;
     }
@@ -269,10 +277,24 @@ function cureStatus(ctx: Ctx, heroId: string, amount: number): void {
   }
 }
 
-/** Extra damage on one Attack or Support effect of this type: the boss's weak spot (our rule). */
+/**
+ * Extra (or less) damage on one Attack or Support effect of this type (our rules): the boss's
+ * weak spot and this round's arena event.
+ */
 function bonusFor(ctx: Ctx, damageType: DamageType): number {
   const weak = ctx.s.boss.weakSpot;
-  return weak && weak.type === damageType ? weak.bonus : 0;
+  const weakBonus = weak && weak.type === damageType ? weak.bonus : 0;
+  return weakBonus + (ctx.s.arena?.modifiers[damageType] ?? 0);
+}
+
+/** Team combos (our rule): +1 when a different hero already attacked with this type this round. */
+function combo(ctx: Ctx, heroId: string, damageType: DamageType): number {
+  const attacks = ctx.s.attacksThisRound;
+  const partner = attacks.some((a) => a.damageType === damageType && a.heroId !== heroId);
+  attacks.push({ heroId, damageType });
+  if (!ctx.s.rules.teamCombos || !partner) return 0;
+  ctx.emit({ type: "combo", heroId, damageType, bonus: 1 });
+  return 1;
 }
 
 /** Keep the hero's numbers for hunting and the fight recap. */

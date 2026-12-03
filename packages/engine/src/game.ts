@@ -16,7 +16,7 @@ import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
 import { confirm } from "./round";
 import { addHero, removeHero, startFight } from "./setup";
-import type { GameState } from "./state";
+import { DEFAULT_RULES, type GameState } from "./state";
 
 export interface NewGameOptions {
   readonly boss: BossDefinition;
@@ -62,6 +62,9 @@ export function createGame(options: NewGameOptions): GameState {
       attackDiscard: [],
     },
     plannedAttacks: {},
+    rules: DEFAULT_RULES,
+    arena: null,
+    attacksThisRound: [],
     attackTypesPlayed: [],
     pendingCard: null,
     currentCard: null,
@@ -99,7 +102,7 @@ function handle(ctx: Ctx, command: Command): void {
     case "removeHero":
       return removeHero(ctx, command.heroId);
     case "startFight":
-      return startFight(ctx, command.difficulty);
+      return startFight(ctx, command.difficulty, command.rules);
     case "chooseStartingHero":
       return chooseStartingHero(ctx, command.heroId);
     case "playCard":

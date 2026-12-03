@@ -15,6 +15,8 @@ import {
   type BossPosition,
   type AbilityTarget,
   type AbilityTrigger,
+  type BossDefinition,
+  type DifficultyLevel,
   type GuardsDefinition,
   type ActionCardDefinition,
   type DamageType,
@@ -311,9 +313,14 @@ export function enrage(ctx: Ctx): void {
  * (no scaling) are documented on BossDifficultyDefinition.
  */
 export function scaleByDifficulty(ctx: Ctx, value: number): number {
-  const scaling = ctx.boss.difficulty;
+  return scaleValue(ctx.boss, ctx.s.difficulty, value);
+}
+
+/** The same scaling without a running command, e.g. for the next-attack preview. */
+export function scaleValue(boss: BossDefinition, difficulty: DifficultyLevel, value: number) {
+  const scaling = boss.difficulty;
   if (!scaling || value <= 0) return value;
-  const factor = scaling.base + ctx.s.difficulty * scaling.perLevel;
+  const factor = scaling.base + difficulty * scaling.perLevel;
   return Math.max(1, Math.round(value * factor));
 }
 

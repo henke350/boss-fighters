@@ -7,8 +7,33 @@ import { changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abili
 import { enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
-import { shuffle } from "./rng";
-import { ACTIONS_PER_ROUND } from "./state";
+import { nextInt, shuffle } from "./rng";
+import { ACTIONS_PER_ROUND, type ArenaState, type Challenge, type FightRules } from "./state";
+
+/** Extra damage on every boss attack, per challenge (Glass Boss: +2). */
+export const CHALLENGE_ATTACK_BONUS: Readonly<Record<Challenge, number>> = {
+  none: 0,
+  glassBoss: 2,
+  ironShields: 0,
+  shortFuse: 0,
+};
+
+/** The round the boss enrages: its own enrage round, or round 3 with Short Fuse. */
+export function enrageRound(boss: BossDefinition, rules: FightRules): number | undefined {
+  const own = boss.enrage?.round;
+  if (rules.challenge !== "shortFuse") return own;
+  return Math.min(own ?? 3, 3);
+}
+
+/** Arena events (our rule), one per round from round 2, never the same twice in a row. */
+export const ARENA_EVENTS: readonly ArenaState[] = [
+  { name: "Fog", modifiers: { ranged: -1 }, heroDamage: 0 },
+  { name: "Tailwind", modifiers: { ranged: 1 }, heroDamage: 0 },
+  { name: "Slippery Ground", modifiers: { melee: -1 }, heroDamage: 0 },
+  { name: "Mana Surge", modifiers: { magic: 1 }, heroDamage: 0 },
+  { name: "Falling Rocks", modifiers: {}, heroDamage: 1 },
+  { name: "Calm", modifiers: {}, heroDamage: 0 },
+];
 
 /**
  * Phases 1–3 of a round: plan attacks, raise shields, open the Action phase. Round abilities
@@ -19,7 +44,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   ctx.emit({ type: "roundStarted", round });
 
   // Enrage starts at its round, before planning, so this round's attacks are already stronger.
-  const enrageAt = ctx.boss.enrage?.round;
+  const enrageAt = enrageRound(ctx.boss, ctx.s.rules);
   if (enrageAt !== undefined && round >= enrageAt) enrage(ctx);
 
   enterPhase(ctx, "planning");
@@ -28,16 +53,20 @@ export function beginRound(ctx: Ctx, round: number): void {
   const shields = ctx.boss.shields;
   if (shields && round >= shields.fromRound) {
     enterPhase(ctx, "shield");
+    // Iron Shields (our challenge): every shield 2 higher.
+    const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
     const values = {
-      melee: scaleByDifficulty(ctx, shields.values.melee),
-      ranged: scaleByDifficulty(ctx, shields.values.ranged),
-      magic: scaleByDifficulty(ctx, shields.values.magic),
+      melee: scaleByDifficulty(ctx, shields.values.melee) + extra,
+      ranged: scaleByDifficulty(ctx, shields.values.ranged) + extra,
+      magic: scaleByDifficulty(ctx, shields.values.magic) + extra,
     };
     ctx.s.boss.shields = values;
     ctx.emit({ type: "shieldsRaised", shields: { ...values } });
   } else {
     ctx.s.boss.shields = null;
   }
+
+  chooseArenaEvent(ctx, round);
 
   enterPhase(ctx, "action");
   for (const hero of ctx.s.heroes) {
@@ -57,12 +86,32 @@ export function beginRound(ctx: Ctx, round: number): void {
     }
   }
   ctx.s.attackTypesPlayed = [];
+  ctx.s.attacksThisRound = [];
   ctx.s.pendingCard = null;
   ctx.s.prompt = { kind: "chooseStartingHero" };
 
   checkAbilities(ctx, { on: "roundStart", round });
   // Round abilities (hunting) have read last round's damage; start counting this round's.
   for (const hero of ctx.s.heroes) hero.damageThisRound = 0;
+}
+
+/** From round 2 with arena events on: a new event, never the one it replaces. */
+function chooseArenaEvent(ctx: Ctx, round: number): void {
+  if (!ctx.s.rules.arenaEvents || round < 2) {
+    ctx.s.arena = null;
+    return;
+  }
+  const choices = ARENA_EVENTS.filter((event) => event.name !== ctx.s.arena?.name);
+  const [index, rng] = nextInt(ctx.s.rng, 0, choices.length - 1);
+  ctx.s.rng = rng;
+  const event = choices[index] ?? ARENA_EVENTS[0]!;
+  ctx.s.arena = castDraft(event);
+  ctx.emit({ type: "arenaEvent", name: event.name });
+  if (event.heroDamage > 0) {
+    for (const hero of ctx.s.heroes) {
+      ctx.emit({ type: "heroDamaged", heroId: hero.id, amount: event.heroDamage });
+    }
+  }
 }
 
 /** Phase 1: each hero gets one attack from the boss's shuffled attack deck (p. 6). */
@@ -87,7 +136,9 @@ function planAttacks(ctx: Ctx): void {
     }
     drawn.push(index);
     const effects = attack.effects ?? [];
-    const bonus = boss.enraged ? (ctx.boss.enrage?.attackBonus ?? 0) : 0;
+    const bonus =
+      (boss.enraged ? (ctx.boss.enrage?.attackBonus ?? 0) : 0) +
+      CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
     const value = scaleByDifficulty(ctx, attack.value) + bonus;
     ctx.s.plannedAttacks[hero.id] = { name: attack.name, value, effects: castDraft(effects) };
     ctx.emit({ type: "attackPlanned", heroId: hero.id, name: attack.name, value, effects });
