@@ -45,12 +45,18 @@ export interface FightRules {
   /** From round 2, each round brings an arena event (fog, tailwind, falling rocks…). */
   readonly arenaEvents: boolean;
   readonly challenge: Challenge;
+  /**
+   * The app keeps every hero's health instead of the counters on the table. It never ends the
+   * fight by itself: at 0 health it tells the players, who decide.
+   */
+  readonly trackHealth: boolean;
 }
 
 export const DEFAULT_RULES: FightRules = {
   teamCombos: false,
   arenaEvents: false,
   challenge: "none",
+  trackHealth: false,
 };
 
 /** This round's arena event: damage changes per type, and damage to every hero at its start. */
@@ -65,8 +71,13 @@ export interface HeroState {
   readonly name: string;
   readonly heroCardId: number;
   readonly classCardId: number;
-  /** Starting health = hero card + class card (p. 4). Shown only; tracked on the table. */
+  /** Starting health = hero card + class card (p. 4). */
   readonly startingHealth: number;
+  /**
+   * Health left, kept only with the `trackHealth` rule (our rule); otherwise it stays at the
+   * starting health and the players count on the table (p. 10).
+   */
+  readonly health: number;
   /** Hand limit = hero card + class card hand values (p. 6). Shown only. */
   readonly handLimit: number;
   /** Actions left this round (the white dots, p. 6). */
@@ -180,7 +191,12 @@ export type Prompt =
   | { readonly kind: "setup" }
   | { readonly kind: "chooseStartingHero" }
   | { readonly kind: "action"; readonly heroId: string }
-  | { readonly kind: "chooseHero"; readonly heroId: string; readonly reason: "protection" }
+  | {
+      readonly kind: "chooseHero";
+      readonly heroId: string;
+      /** "heal" is only asked with the `trackHealth` rule. */
+      readonly reason: "protection" | "heal";
+    }
   | { readonly kind: "confirm"; readonly phase: RoundPhase }
   | { readonly kind: "none" };
 

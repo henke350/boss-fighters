@@ -33,6 +33,14 @@ export const VOICES: Readonly<Record<string, { readonly id: string; readonly sta
     George: { id: "JBFqnCBsd6RMkjVDRZzb", stability: 0.45 },
     /** The Succubus: "Velvety Actress", British and confident; looser for more play. */
     Lily: { id: "pFZP5JQG7iQjIQuC4Bku", stability: 0.35 },
+    /** The Training Golem: "Dominant, Firm", slow and blunt. */
+    Adam: { id: "pNInz6obpgDQGcFmaJgB", stability: 0.5 },
+    /** Cthulhu: "Deep, Resonant", an ancient voice from below. */
+    Brian: { id: "nPczCjzI2devNBz1zQrb", stability: 0.4 },
+    /** The Ash Wyvern: "Fierce Warrior", rough and loud. */
+    Harry: { id: "SOYHLrjzK2X1ezoPC6cr", stability: 0.3 },
+    /** Old Starnose: "Wise, Mature", a cranky old mole. */
+    Bill: { id: "pqHfZKP75CvOlQylNhV4", stability: 0.35 },
   };
 /** Used when a line's Voice column is empty. */
 const NARRATOR = "George";

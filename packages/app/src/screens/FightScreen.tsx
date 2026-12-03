@@ -17,6 +17,7 @@ import {
   arenaHelp,
   nextAttackText,
   PHASE_HELP,
+  PHASE_HELP_TRACKED,
   PHASE_NAME,
   STATUS_HELP,
   STATUS_NAME,
@@ -38,6 +39,7 @@ interface Props {
   readonly onContinue: () => void;
   readonly onGiveUp: () => void;
   readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
+  readonly onAdjustHealth: (heroId: string, change: number) => void;
   readonly onNewFight: () => void;
   readonly camera: ComponentChildren;
   readonly soundToggle: ComponentChildren;
@@ -82,8 +84,9 @@ export function FightScreen(props: Props) {
                 key={phase}
                 class={phase === game.phase ? "phase-now" : undefined}
                 aria-current={phase === game.phase ? "step" : undefined}
+                title={PHASE_NAME[phase]}
               >
-                {PHASE_NAME[phase]}
+                <span class="phase-name">{PHASE_NAME[phase]}</span>
               </li>
             ))}
           </ol>
@@ -108,6 +111,11 @@ export function FightScreen(props: Props) {
               library={props.library}
               onChoose={choosing ? () => props.onChooseHero(hero.id) : undefined}
               onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
+              onAdjustHealth={
+                game.status === "fighting" && game.rules.trackHealth
+                  ? (change) => props.onAdjustHealth(hero.id, change)
+                  : undefined
+              }
               damage={moments.heroDamage.get(hero.id) ?? 0}
               beat={beat}
               next={game.status === "fighting" ? (preview[hero.id] ?? null) : undefined}
@@ -118,6 +126,7 @@ export function FightScreen(props: Props) {
 
       <aside class="fight-side">
         {props.camera}
+        <FallenWarning game={game} onEnd={() => setConfirmGiveUp(true)} />
         <section class="prompt" aria-live="polite">
           <PromptPanel {...props} />
         </section>
@@ -204,6 +213,28 @@ export function FightScreen(props: Props) {
   );
 }
 
+/** With health in the app: a hero is at 0. The players end the fight, or correct the count. */
+function FallenWarning({ game, onEnd }: { game: GameState; onEnd: () => void }) {
+  if (game.status !== "fighting" || !game.rules.trackHealth) return null;
+  const fallen = game.heroes.filter((hero) => hero.health <= 0);
+  if (fallen.length === 0) return null;
+  const names = fallen.map((hero) => hero.name).join(" and ");
+  return (
+    <section class="fallen" role="alert">
+      <h2>
+        {names} {fallen.length === 1 ? "is" : "are"} at 0 health
+      </h2>
+      <p>
+        A hero at 0 health loses the fight for the whole group. If the count is wrong, correct it
+        with + on the seat.
+      </p>
+      <button type="button" class="danger" onClick={onEnd}>
+        End the fight
+      </button>
+    </section>
+  );
+}
+
 function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props) {
   const prompt = game.prompt;
   const heroName = (id: string) => game.heroes.find((h) => h.id === id)?.name ?? id;
@@ -267,7 +298,7 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
     case "chooseHero":
       return (
         <>
-          <h2>Who gets the Protection?</h2>
+          <h2>{prompt.reason === "heal" ? "Who gets the healing?" : "Who gets the Protection?"}</h2>
           <p>Choose any hero, including {heroName(prompt.heroId)}.</p>
         </>
       );
@@ -275,7 +306,10 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
       return (
         <>
           <h2>{PHASE_NAME[prompt.phase]}</h2>
-          <p>{PHASE_HELP[prompt.phase]}</p>
+          <p>
+            {(game.rules.trackHealth ? PHASE_HELP_TRACKED[prompt.phase] : undefined) ??
+              PHASE_HELP[prompt.phase]}
+          </p>
           <button type="button" class="primary big" onClick={onContinue}>
             Continue
           </button>
@@ -292,6 +326,8 @@ interface SeatProps {
   readonly library: CardLibrary;
   readonly onChoose: (() => void) | undefined;
   readonly onEditTokens: (() => void) | undefined;
+  /** Change this hero's health by hand; undefined when the app does not keep health. */
+  readonly onAdjustHealth: ((change: number) => void) | undefined;
   /** Damage taken in the latest command (0 if none). */
   readonly damage: number;
   readonly beat: number;
@@ -300,7 +336,10 @@ interface SeatProps {
 }
 
 function Seat(props: SeatProps) {
-  const { hero, game, library, onChoose, onEditTokens, damage, beat, next } = props;
+  const { hero, game, library, onChoose, onEditTokens, onAdjustHealth, damage, beat, next } = props;
+  const tracked = game.rules.trackHealth && game.status !== "setup";
+  const healthState =
+    hero.health <= 0 ? "down" : hero.health * 4 <= hero.startingHealth ? "low" : "fine";
   const planned = game.plannedAttacks[hero.id];
   const prompt = game.prompt;
   const isTurn =
@@ -310,14 +349,27 @@ function Seat(props: SeatProps) {
     (_, i) => i < hero.actionsLeft,
   );
 
+  // A hero added without a player name is named after its cards: no need to say it twice.
+  const cards = `${cardLabel(library, hero.heroCardId)} ${cardLabel(library, hero.classCardId)}`;
+
   const body = (
     <>
       <span class="seat-name">{hero.name}</span>
-      <span class="seat-cards">
-        {cardLabel(library, hero.heroCardId)} {cardLabel(library, hero.classCardId)}
-      </span>
+      {cards !== hero.name && <span class="seat-cards">{cards}</span>}
+      {tracked && (
+        <span
+          class={`seat-health seat-health-${healthState}`}
+          aria-label={`${hero.health} of ${hero.startingHealth} health`}
+        >
+          <span class="seat-health-now">{hero.health}</span>
+          <span class="seat-health-of">of {hero.startingHealth} health</span>
+          <span class="seat-health-bar" aria-hidden="true">
+            <span style={{ width: `${(hero.health / hero.startingHealth) * 100}%` }} />
+          </span>
+        </span>
+      )}
       <span class="seat-stats">
-        {hero.startingHealth} health, hand{" "}
+        {tracked ? "Hand" : `${hero.startingHealth} health, hand`}{" "}
         {hero.statuses.paralysis > 0 ? (
           <>
             <s>{hero.handLimit}</s> {effectiveHandLimit(hero)}
@@ -333,7 +385,13 @@ function Seat(props: SeatProps) {
       )}
       {hero.charmed && (
         <span class="seat-charmed" title="The boss blew you a kiss: it loves your first hit">
-          Charmed 💋 your first hit this round heals the boss
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14">
+            <path
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              fill="currentColor"
+            />
+          </svg>
+          Charmed: your first hit this round heals the boss
         </span>
       )}
       {hero.grabbed && (
@@ -369,6 +427,7 @@ function Seat(props: SeatProps) {
     <li class={`seat ${isTurn ? "seat-turn" : ""}`}>
       {onChoose ? (
         <button type="button" class="seat-body seat-choose" onClick={onChoose}>
+          <span class="seat-choose-tag">Choose</span>
           {body}
         </button>
       ) : (
@@ -378,6 +437,29 @@ function Seat(props: SeatProps) {
         <span key={beat} class="seat-hit" aria-hidden="true">
           <span class="seat-hit-amount">−{damage}</span>
         </span>
+      )}
+      {onAdjustHealth && (
+        <div class="seat-health-edit">
+          <button
+            type="button"
+            class="quiet"
+            onClick={() => onAdjustHealth(-1)}
+            disabled={hero.health <= 0}
+            aria-label={`${hero.name} loses 1 health`}
+          >
+            −
+          </button>
+          <span>Health</span>
+          <button
+            type="button"
+            class="quiet"
+            onClick={() => onAdjustHealth(1)}
+            disabled={hero.health >= hero.startingHealth}
+            aria-label={`${hero.name} gains 1 health`}
+          >
+            +
+          </button>
+        </div>
       )}
       {(tokens.length > 0 || onEditTokens) && (
         <div class="seat-tokens">

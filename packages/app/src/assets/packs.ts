@@ -14,7 +14,8 @@
  *         "poses": { "idle": "<file>", "hurt": "...", "enraged": "...", "defeated": "...",
  *                    "flying": "...", "submerged": "...", "burrowed": "..." },
  *         "sounds": { "<cue>": "<file>", ... },              this boss only; wins over the above
- *         "voice": { "<line>": "<file>", ... }                this boss only, e.g. by ability name
+ *         "voice": { "<line>": "<file>", ... },               this boss only, e.g. by ability name
+ *         "attacks": { "<attack card>": "<file>", ... }       its attack cards' own sounds
  *       }
  *     }
  *   }
@@ -49,6 +50,9 @@ export type SoundSet = Partial<Record<SoundCue, string>>;
 /** Narrator line URLs by line name (see sound/voice.ts). */
 export type VoiceSet = Readonly<Record<string, string>>;
 
+/** Sound URLs by the boss's attack card name, e.g. "Tail Flick". */
+export type AttackSoundSet = Readonly<Record<string, string>>;
+
 type FileMap<K extends string> = Partial<Record<K, string>>;
 
 interface Manifest {
@@ -62,6 +66,7 @@ interface Manifest {
       readonly poses?: FileMap<Pose>;
       readonly sounds?: FileMap<SoundCue>;
       readonly voice?: Record<string, string>;
+      readonly attacks?: Record<string, string>;
     }
   >;
 }
@@ -175,6 +180,18 @@ export function bossVoice(bossId: string): VoiceSet {
     }
   }
   return lines;
+}
+
+/** Sounds for this boss's attack cards, by card name; a later pack replaces only the cards it names. */
+export function bossAttackSounds(bossId: string): AttackSoundSet {
+  const sounds: Record<string, string> = {};
+  for (const { source, manifest } of packs()) {
+    for (const [attack, file] of Object.entries(manifest.bosses?.[bossId]?.attacks ?? {})) {
+      const url = resolve(source, file);
+      if (url) sounds[attack] = url;
+    }
+  }
+  return sounds;
 }
 
 /** A manifest names a file that isn't there: say so once, and carry on without it. */

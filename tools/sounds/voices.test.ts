@@ -31,6 +31,18 @@ describe("narrator voice lines", () => {
     });
   });
 
+  it("gives every boss three taunts in its own voice", () => {
+    for (const boss of Object.keys(BOSS_ID)) {
+      const taunts = lines.filter((l) => l.boss === boss && l.line.startsWith("taunt "));
+      expect(
+        taunts.map((l) => l.line),
+        boss,
+      ).toEqual(["taunt 1", "taunt 2", "taunt 3"]);
+      expect(new Set(taunts.map((l) => l.voice)).size, boss).toBe(1);
+      expect(taunts[0]?.voice, boss).not.toBe("George");
+    }
+  });
+
   it("lets a line name its own voice, e.g. the Succubus speaking for herself", () => {
     const own = lines.filter((l) => l.boss === "Succubus");
     expect(own.length).toBeGreaterThanOrEqual(6);

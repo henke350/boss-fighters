@@ -70,9 +70,9 @@ function fight(definition: BossDefinition, difficulty: 0 | 1 = 1): GameState {
 
 describe("scripted fight: Succubus", () => {
   it("charms the hero who hurt her most, and that hero's first hit heals her", () => {
-    // Round 1: Ben deals the most damage (4 against 3): 46 → 39.
+    // Round 1: Ben deals the most damage (4 against 3): 50 → 43.
     let state = run(fight(succubus), play(CARD.ironClub), play(CARD.fireBolt)).state;
-    expect(state.boss.life).toBe(39);
+    expect(state.boss.life).toBe(43);
 
     // Round 2: she blows Ben a kiss.
     const round2 = nextRound(state);
@@ -88,9 +88,9 @@ describe("scripted fight: Succubus", () => {
       heroId: "hero-2",
       amount: 4,
       healed: 4,
-      life: 43,
+      life: 47,
     });
-    expect(hits.state.boss.shields?.magic).toBe(5);
+    expect(hits.state.boss.shields?.magic).toBe(4);
     expect(hits.state.heroes[1]?.charmed).toBe(false);
   });
 

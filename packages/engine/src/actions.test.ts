@@ -259,6 +259,7 @@ describe("Protection (rulebook p. 7–8)", () => {
     expect(eventsOfType(events, "heroHit")[0]).toEqual({
       type: "heroHit",
       heroId: "hero-1",
+      attack: "Slam",
       damage: 2,
       effects: [{ status: "poison", amount: 2 }],
     });

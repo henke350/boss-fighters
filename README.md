@@ -50,6 +50,7 @@ The app knows the invented practice deck out of the box. For your physical cards
 | `npm run cards:names` | Write card-name hints to `work/cards/card-names.json` from the Stage 1 card table.          |
 | `npm run sounds`      | Generate the sound effects in docs/SOUND-PROMPTS.md with ElevenLabs (`-- --dry-run` first). |
 | `npm run voices`      | Generate the narrator lines in docs/VOICE-LINES.md with ElevenLabs (`-- --dry-run` first).  |
+| `npm run balance`     | Bot players fight every boss many times; prints win rates per group size and level.         |
 | `npm run schema`      | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`.               |
 | `npm run check`       | Type-check, lint, format check and tests: run before every commit.                          |
 | `npm run package`     | Build the portable Windows app into `release/BossFight/` (needs Rust and VS Build Tools).   |

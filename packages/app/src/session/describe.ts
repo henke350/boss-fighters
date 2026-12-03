@@ -53,6 +53,14 @@ export const PHASE_NAME: Record<RoundPhase, string> = {
   draw: "Draw",
 };
 
+/** The same, when the app keeps the heroes' health (our rule): only what is left to do by hand. */
+export const PHASE_HELP_TRACKED: Partial<Record<RoundPhase, string>> = {
+  attack:
+    "The app has taken the damage off each hero's health. Put any new status tokens on your hero cards.",
+  status:
+    "Poison is counted for you. Fire is your choice: for each card you discard, take 2 health off with − on your seat.",
+};
+
 /** What the players do at the table before pressing Continue (rulebook p. 6–8). */
 export const PHASE_HELP: Partial<Record<RoundPhase, string>> = {
   attack:
@@ -454,6 +462,24 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       return { text: `${boss} is defeated in round ${event.round}!`, tone: "good" };
     case "lost":
       return { text: `The heroes fall in round ${event.round}.`, tone: "bad" };
+    case "healthChanged": {
+      const amount = Math.abs(event.change);
+      if (event.by === "players") {
+        return {
+          text: `${hero(event.heroId)}'s health changed by hand: ${event.change > 0 ? "+" : "−"}${amount}, now ${event.health}.`,
+          tone: "info",
+        };
+      }
+      // Losses already have a line of their own (a hit, Poison); a heal names who got it.
+      return event.change > 0
+        ? {
+            text: `${hero(event.heroId)} regains ${amount} health, now ${event.health}.`,
+            tone: "good",
+          }
+        : null;
+    }
+    case "heroDown":
+      return { text: `${hero(event.heroId)} is at 0 health!`, tone: "bad" };
     case "phaseStarted":
     case "turnStarted":
     case "awaitingHeroChoice":

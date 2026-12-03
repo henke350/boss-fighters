@@ -22,7 +22,7 @@ import {
   type CardLibrary,
   type KeyValueStore,
 } from "./cards/library";
-import { bossSounds, bossVoice } from "./assets/packs";
+import { bossAttackSounds, bossSounds, bossVoice } from "./assets/packs";
 import { localCardFiles, localCardNames } from "./cards/local";
 import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
@@ -96,6 +96,7 @@ function savedRules(): FightRules {
     return {
       teamCombos: saved.teamCombos === true,
       arenaEvents: saved.arenaEvents === true,
+      trackHealth: saved.trackHealth === true,
       challenge: CHALLENGES.includes(saved.challenge as Challenge)
         ? (saved.challenge as Challenge)
         : DEFAULT_RULES.challenge,
@@ -173,6 +174,7 @@ export function App({ exeCards }: AppProps) {
   }, [player]);
   useEffect(() => player.setSounds(bossSounds(bossId)), [player, bossId]);
   useEffect(() => player.setVoice(bossVoice(bossId)), [player, bossId]);
+  useEffect(() => player.setAttackSounds(bossAttackSounds(bossId)), [player, bossId]);
   useEffect(() => {
     player.play(cuesFor(session.lastEvents));
     player.speak(voiceLinesFor(session.lastEvents));
@@ -310,6 +312,9 @@ export function App({ exeCards }: AppProps) {
           onGiveUp={() => session.send({ type: "giveUp" })}
           onAdjustStatus={(heroId, status, change) =>
             session.send({ type: "adjustStatus", heroId, status, change })
+          }
+          onAdjustHealth={(heroId, change) =>
+            session.send({ type: "adjustHealth", heroId, change })
           }
           onNewFight={() => setSession(newSession(boss, library.cards, game))}
           camera={camera}

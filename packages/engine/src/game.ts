@@ -10,7 +10,7 @@
 import { castDraft, produce } from "immer";
 import { changeStatus } from "./abilities";
 import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
-import { endFight, findHero, reject, Rejection, type Ctx } from "./context";
+import { changeHealth, endFight, findHero, reject, Rejection, type Ctx } from "./context";
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
@@ -122,6 +122,10 @@ function handle(ctx: Ctx, command: Command): void {
       if (ctx.s.status !== "fighting") reject("wrongTime");
       findHero(ctx, command.heroId);
       return changeStatus(ctx, command.heroId, command.status, command.change);
+    case "adjustHealth":
+      if (ctx.s.status !== "fighting" || !ctx.s.rules.trackHealth) reject("wrongTime");
+      findHero(ctx, command.heroId);
+      return changeHealth(ctx, command.heroId, command.change, "players");
     case "giveUp":
       if (ctx.s.status !== "fighting") reject("wrongTime");
       return endFight(ctx, "lost");
