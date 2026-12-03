@@ -42,6 +42,8 @@ interface Props {
   readonly startLabel?: string | undefined;
   /** A line above the new-hero slots, e.g. that new Hero cards are waiting to be scanned. */
   readonly heroNote?: string | undefined;
+  /** Forget the heroes still waiting for a Hero card (a player is not here today). */
+  readonly onSkipWaiting?: () => void;
   /** False when there is nothing to start (the campaign is won). */
   readonly canStart?: boolean;
   readonly bosses: readonly BossDefinition[];
@@ -285,7 +287,12 @@ export function SetupScreen(props: Props) {
 
           {props.heroNote && (
             <p class="hero-note" role="status">
-              {props.heroNote}
+              {props.heroNote}{" "}
+              {props.onSkipWaiting && (
+                <button type="button" class="quiet" onClick={props.onSkipWaiting}>
+                  Nobody else is playing
+                </button>
+              )}
             </p>
           )}
           {game.heroes.length < 4 && (

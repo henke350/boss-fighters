@@ -289,6 +289,15 @@ export function App({ exeCards }: AppProps) {
     // Only the end of the fight matters here; `save` is read as it is at that moment.
   }, [game.status, fightStage]);
 
+  // The campaign remembers the group as it sits on the setup screen, so new Hero cards scanned
+  // after a level-up (and players who joined or left) survive a reload or a change of mode.
+  useEffect(() => {
+    if (mode !== "campaign" || game.status !== "setup") return;
+    const group: SavedHero[] = [...rememberedGroup(), ...pending];
+    if (JSON.stringify(group) !== JSON.stringify(save.group)) updateSave({ ...save, group });
+    // Runs when the seated heroes or the waiting ones change; `save` is read as it is then.
+  }, [mode, game.status, game.heroes, pending]);
+
   // After a level-up: offer the next waiting hero's name and Class card, ready for the new Hero card.
   useEffect(() => {
     const first = pending[0];
@@ -436,6 +445,10 @@ export function App({ exeCards }: AppProps) {
               ? `Each player scans the Hero card they play now: ${pending.length} to go.`
               : undefined
           }
+          onSkipWaiting={() => {
+            setPending([]);
+            setDraft(EMPTY_DRAFT);
+          }}
           canStart={!(inCampaign && campaignWon)}
           bosses={BUILT_IN_BOSSES}
           bossId={bossId}
