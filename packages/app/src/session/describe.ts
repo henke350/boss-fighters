@@ -10,6 +10,7 @@ import {
   type DamageType,
   type GameEvent,
   type GameState,
+  type PreviewAttack,
   type RejectReason,
   type RoundPhase,
   type StatusKind,
@@ -136,6 +137,23 @@ export function arenaHelp(name: string): string {
   });
   if (event.heroDamage > 0) parts.push(`Every hero loses ${event.heroDamage} health`);
   return parts.length ? `${parts.join(", ")} this round.` : "Nothing changes this round.";
+}
+
+/** The seat line for next round's attack; "?" when the deck is reshuffled before it's drawn. */
+export function nextAttackText(next: PreviewAttack | null): string {
+  return next ? `Next round: ${next.name} ${next.value}` : "Next round: ?";
+}
+
+/**
+ * When a charged attack goes off (our rule). It goes off in an Attack phase, which also counts
+ * a round down: before that phase this round still counts, after it only the next ones do.
+ */
+export function chargeWhen(roundsLeft: number, phase: RoundPhase): string {
+  const before = phase === "planning" || phase === "shield" || phase === "action";
+  const rounds = before ? roundsLeft - 1 : roundsLeft;
+  if (rounds <= 0) return "goes off this round";
+  if (rounds === 1) return "goes off next round";
+  return `goes off in ${rounds} rounds`;
 }
 
 function statusList(effects: readonly { status: StatusKind; amount: number }[]): string {

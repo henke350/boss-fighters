@@ -102,5 +102,7 @@ export function reduceBossLife(ctx: Ctx, amount: number, source: DamageType | "p
     endFight(ctx, "won");
     return;
   }
+  // Attacks count toward a charge in damageBoss (shields included); poison counts here.
+  if (source === "poison") chargeDamage(ctx, amount);
   checkAbilities(ctx, { on: "lifeChanged" });
 }

@@ -13,7 +13,14 @@ import {
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
-import { arenaHelp, PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
+import {
+  arenaHelp,
+  nextAttackText,
+  PHASE_HELP,
+  PHASE_NAME,
+  STATUS_HELP,
+  STATUS_NAME,
+} from "../session/describe";
 import { recapOf, type Recap } from "../session/recap";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
@@ -86,6 +93,7 @@ export function FightScreen(props: Props) {
         <BossStage
           bossId={game.bossDefinition.id}
           boss={game.boss}
+          phase={game.phase}
           events={props.events}
           moments={moments}
           beat={beat}
@@ -102,7 +110,7 @@ export function FightScreen(props: Props) {
               onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
               damage={moments.heroDamage.get(hero.id) ?? 0}
               beat={beat}
-              next={preview[hero.id] ?? null}
+              next={game.status === "fighting" ? (preview[hero.id] ?? null) : undefined}
             />
           ))}
         </ol>
@@ -287,8 +295,8 @@ interface SeatProps {
   /** Damage taken in the latest command (0 if none). */
   readonly damage: number;
   readonly beat: number;
-  /** The boss's attack on this hero next round, if already known. */
-  readonly next: PreviewAttack | null;
+  /** The boss's attack on this hero next round: null when not known yet, undefined after the fight. */
+  readonly next: PreviewAttack | null | undefined;
 }
 
 function Seat(props: SeatProps) {
@@ -346,11 +354,7 @@ function Seat(props: SeatProps) {
           )}
         </span>
       )}
-      {next && (
-        <span class="seat-next">
-          Next round: {next.name} {next.value}
-        </span>
-      )}
+      {next !== undefined && <span class="seat-next">{nextAttackText(next)}</span>}
     </>
   );
 

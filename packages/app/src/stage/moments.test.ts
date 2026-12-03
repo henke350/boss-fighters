@@ -87,3 +87,11 @@ describe("charge banners", () => {
     expect(fired.banners).toEqual([{ text: "Inferno!", tone: "rage" }]);
   });
 });
+
+describe("arena banners", () => {
+  it("announce the round's arena event", () => {
+    expect(momentsOf([{ type: "arenaEvent", name: "Fog" }], "X").banners).toEqual([
+      { text: "Fog", tone: "round" },
+    ]);
+  });
+});

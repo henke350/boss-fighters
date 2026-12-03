@@ -79,6 +79,11 @@ describe("charged attacks", () => {
     expect(club.state.boss.charge).toBeNull();
   });
 
+  it("counts poison damage too", () => {
+    const poisoned = withBoss(fightInActionPhase(inferno).state, { poison: 3 });
+    expect(toNextRound(poisoned).state.boss.charge?.dealt).toBe(3);
+  });
+
   it("does not count damage to guards", () => {
     const water = withBoss(fightInActionPhase(inferno).state, {
       position: "water",

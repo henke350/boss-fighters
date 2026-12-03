@@ -5,7 +5,9 @@ import {
   type DamageType,
   type GameEvent,
   type Reach,
+  type RoundPhase,
 } from "@bfc/engine";
+import { chargeWhen } from "../session/describe";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
 import { BossScene, type Placeholder } from "./BossScene";
@@ -14,6 +16,8 @@ import { crackLevel, fullShields, type Moments, type ShieldValues } from "./mome
 interface Props {
   readonly bossId: string;
   readonly boss: BossState;
+  /** The round's phase, for when a charged attack goes off. */
+  readonly phase: RoundPhase;
   readonly events: readonly GameEvent[];
   readonly moments: Moments;
   /** Changes with every command, so the same effect can play twice in a row. */
@@ -58,7 +62,7 @@ const SHARDS = [
 ] as const;
 
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
-export function BossStage({ bossId, boss, events, moments, beat }: Props) {
+export function BossStage({ bossId, boss, phase, events, moments, beat }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BossScene | null>(null);
   const art = useMemo(() => bossArt(bossId), [bossId]);
@@ -129,7 +133,7 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
           <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
         </div>
         {boss.poison > 0 && <p class="boss-poison">Poisoned: {boss.poison} per round</p>}
-        {boss.charge && <Charge charge={boss.charge} />}
+        {boss.charge && <Charge charge={boss.charge} phase={phase} />}
       </header>
       <ul class="shields" aria-label="Shields">
         {DAMAGE_TYPES.map((type) => (
@@ -243,13 +247,14 @@ function Shield(props: ShieldProps) {
 }
 
 /** A charged attack under way (our rule): when it goes off, and how close the heroes are to stopping it. */
-function Charge({ charge }: { readonly charge: NonNullable<BossState["charge"]> }) {
-  const when =
-    charge.roundsLeft <= 1
-      ? "goes off this round"
-      : charge.roundsLeft === 2
-        ? "goes off next round"
-        : `goes off in ${charge.roundsLeft} rounds`;
+function Charge({
+  charge,
+  phase,
+}: {
+  readonly charge: NonNullable<BossState["charge"]>;
+  readonly phase: RoundPhase;
+}) {
+  const when = chargeWhen(charge.roundsLeft, phase);
   const share = charge.needed > 0 ? Math.min(1, charge.dealt / charge.needed) : 0;
   return (
     <div class="charge" role="group" aria-label={`${charge.name} charging`}>
