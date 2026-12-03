@@ -221,8 +221,7 @@ creatures.
 
 Our own design: a colossal star-nosed mole. It burrows in some rounds, so it has a fifth pose,
 **burrowed**, shown while ranged can't reach it (without it, the app sinks the idle picture into a
-drawn earth mound). Until these pictures exist, the app draws a placeholder mole in code. The
-manifest doesn't name these files yet: add them under `bosses.old-starnose.poses` when they exist.
+drawn earth mound). Made with Codex; the manifest names them under `bosses.old-starnose`.
 
 **`bosses/old-starnose/idle.png`**
 

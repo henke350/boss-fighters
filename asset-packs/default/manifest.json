@@ -100,6 +100,14 @@
       }
     },
     "old-starnose": {
+      "background": "backgrounds/tunnel-meadow.jpg",
+      "poses": {
+        "idle": "bosses/old-starnose/idle.png",
+        "hurt": "bosses/old-starnose/hurt.png",
+        "enraged": "bosses/old-starnose/enraged.png",
+        "defeated": "bosses/old-starnose/defeated.png",
+        "burrowed": "bosses/old-starnose/burrowed.png"
+      },
       "sounds": {
         "bossBurrow": "sounds/mole-burrow.mp3",
         "bossEmerge": "sounds/mole-emerge.mp3",
