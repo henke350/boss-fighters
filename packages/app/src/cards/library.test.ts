@@ -46,6 +46,19 @@ describe("card library", () => {
     expect(library.problems[0]).toContain("work/cards/bad.cards.json");
   });
 
+  it("lists problems found earlier (e.g. unreadable files next to the exe) first", () => {
+    const library = buildLibrary({
+      practice,
+      localFiles: { "cards/bad.cards.json": { name: "Bad", cards: [] } },
+      names: {},
+      store: null,
+      problems: ["cards/broken.cards.json is not valid JSON"],
+    });
+    expect(library.problems).toHaveLength(2);
+    expect(library.problems[0]).toContain("broken.cards.json");
+    expect(library.problems[1]).toContain("cards/bad.cards.json");
+  });
+
   it("ignores unreadable saved cards with a message", () => {
     const store = memoryStore({ [LEARNED_KEY]: "{not json" });
     const library = buildLibrary({ practice, localFiles: {}, names: {}, store });

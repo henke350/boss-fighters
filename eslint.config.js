@@ -4,7 +4,7 @@ import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["**/dist/**", "work/**", "node_modules/**"] },
+  { ignores: ["**/dist/**", "work/**", "node_modules/**", "src-tauri/**", "release/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

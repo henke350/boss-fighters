@@ -24,6 +24,8 @@ interface Props {
   readonly onRemoveHero: (heroId: string) => void;
   readonly onStart: () => void;
   readonly onSaveTaughtCards: () => void;
+  /** Where the taught cards were saved, or why not. */
+  readonly saveNotice: string | null;
   readonly lastLine: LogLine | undefined;
   readonly camera: ComponentChildren;
 }
@@ -170,6 +172,11 @@ export function SetupScreen(props: Props) {
             <button type="button" class="quiet" onClick={props.onSaveTaughtCards}>
               Save taught cards to a file
             </button>
+          )}
+          {props.saveNotice && (
+            <p class="hint" role="status">
+              {props.saveNotice}
+            </p>
           )}
           {library.problems.map((problem) => (
             <pre class="problem" key={problem}>

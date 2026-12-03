@@ -33,10 +33,12 @@ export interface LibrarySources {
   readonly localFiles: Readonly<Record<string, unknown>>;
   readonly names: Readonly<Record<number, string>>;
   readonly store: KeyValueStore | null;
+  /** Problems found before this step, e.g. unreadable files; listed first. */
+  readonly problems?: readonly string[];
 }
 
 export function buildLibrary(sources: LibrarySources): CardLibrary {
-  const problems: string[] = [];
+  const problems: string[] = [...(sources.problems ?? [])];
   const local = Object.entries(sources.localFiles).map(([path, json]) => {
     try {
       return loadCards(json, path.replace(/^.*\/work\//, "work/"));

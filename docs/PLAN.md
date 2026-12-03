@@ -213,3 +213,18 @@ App code: `packages/app/src` (`App.tsx` wires everything together). Try it with 
 | Déjà-Vu            | Rule text plus 1 extra action, so the replayed card can be scanned straight away.                                                                                                            | Card text, our modelling             |
 | New engine command | `defineCard` adds or replaces a card definition during setup or a fight.                                                                                                                     | Our choice                           |
 | Not yet built      | Sounds, richer animation (M6), boss art from asset packs (M6), saving a fight in progress, a camera-less "scan from photo" option.                                                           | Later                                |
+
+---
+
+## 10. M4 notes: portable Windows exe
+
+`npm run package` builds `release/BossFight/` (gitignored). Wrapper code: `src-tauri/`.
+
+| Topic             | Decision                                                                                                                                                                                      | Source / status |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Wrapper           | Tauri 2.13 (stable; Tauri 3 is still alpha). One exe, no installer (`tauri build --no-bundle`). Uses the WebView2 built into Windows 11.                                                      | PLAN §1         |
+| Portable storage  | WebView2's data folder is `BossFight-data` next to the exe when that folder is writable, so taught cards and the chosen camera travel with a USB stick. Otherwise the normal per-user folder. | Our choice      |
+| Card files        | The exe contains the cards from `work/cards/` at build time. `cards/*.cards.json` next to the exe is read at every start and wins. "Save taught cards" writes `cards/taught.cards.json`.      | Our choice      |
+| Camera permission | Granted without a prompt, only to the app's own pages (Tauri's `on_permission_request`).                                                                                                      | Our choice      |
+| Security          | Content Security Policy allows only the app's own files, plus WebAssembly for the QR reader. The two Rust commands read and write only inside `cards/`.                                       | Our choice      |
+| Icon              | Placeholder drawn in code (`src-tauri/icons/source.png`); replace with the Codex icon (docs/ART-PROMPTS.md §4) and run `npx tauri icon`.                                                      | Placeholder     |

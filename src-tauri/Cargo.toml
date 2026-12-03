@@ -1,0 +1,22 @@
+[package]
+name = "bossfight"
+version = "0.1.0"
+description = "Boss Fight Companion: Windows wrapper around the web app"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+# A small, fast exe: it is copied to USB sticks.
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

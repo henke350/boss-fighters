@@ -16,3 +16,8 @@ __pycache__/
 
 # Card photos show the publisher's artwork: local reference only
 /cards/
+
+# Tauri (M4)
+src-tauri/target/
+src-tauri/gen/
+release/

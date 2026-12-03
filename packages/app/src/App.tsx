@@ -14,6 +14,7 @@ import {
   type KeyValueStore,
 } from "./cards/library";
 import { localCardFiles, localCardNames } from "./cards/local";
+import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
 import { FightScreen } from "./screens/FightScreen";
 import { EMPTY_DRAFT, SetupScreen, type HeroDraft } from "./screens/SetupScreen";
@@ -59,15 +60,22 @@ interface PickerRequest {
 const store = browserStore();
 const FLASH_MS = 2500;
 
-export function App() {
+interface AppProps {
+  /** Card files next to the exe (empty in the browser). They win over bundled files. */
+  readonly exeCards: ExternalCards;
+}
+
+export function App({ exeCards }: AppProps) {
   const [library, setLibrary] = useState<CardLibrary>(() =>
     buildLibrary({
       practice: PRACTICE_CARDS,
-      localFiles: localCardFiles,
-      names: localCardNames,
+      localFiles: { ...localCardFiles, ...exeCards.files },
+      names: { ...localCardNames, ...exeCards.names },
       store,
+      problems: exeCards.problems,
     }),
   );
+  const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [bossId, setBossId] = useState(BUILT_IN_BOSSES[0]?.id ?? "");
   const boss = BUILT_IN_BOSSES.find((b) => b.id === bossId) ?? BUILT_IN_BOSSES[0]!;
   const [session, setSession] = useState(() => newSession(boss, library.cards));
@@ -140,14 +148,12 @@ export function App() {
   };
 
   const saveTaughtCardsFile = () => {
-    const blob = new Blob([JSON.stringify(learnedFile(library.learned), null, 2) + "\n"], {
-      type: "application/json",
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "taught.cards.json";
-    link.click();
-    URL.revokeObjectURL(link.href);
+    const json = `${JSON.stringify(learnedFile(library.learned), null, 2)}\n`;
+    saveCardsFile(json).then(
+      (path) =>
+        setSaveNotice(path ? `Saved to ${path}` : "Saved as taught.cards.json in Downloads."),
+      (error: unknown) => setSaveNotice(`Not saved: ${String(error)}`),
+    );
   };
 
   const camera = (
@@ -179,6 +185,7 @@ export function App() {
           onRemoveHero={(heroId) => session.send({ type: "removeHero", heroId })}
           onStart={() => session.send({ type: "startFight" })}
           onSaveTaughtCards={saveTaughtCardsFile}
+          saveNotice={saveNotice}
           lastLine={session.log.at(-1)}
           camera={camera}
         />

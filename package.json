@@ -22,10 +22,13 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "schema": "npm run schema -w @bfc/content",
-    "cards:names": "tsx tools/cards/card-names.ts"
+    "cards:names": "tsx tools/cards/card-names.ts",
+    "tauri": "tauri",
+    "package": "tsx tools/package/make-portable.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.20.7",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
