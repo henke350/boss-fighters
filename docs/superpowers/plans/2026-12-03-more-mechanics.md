@@ -1,9 +1,9 @@
-# More mechanics, extra rules and the Old Starnose Implementation Plan
+# More mechanics, extra rules and Old Starnose Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Weak spot (Golem), charged Inferno (Wyvern), burrowing and scent of prey (new Grand
-Excavator); next-move preview, fight recap and spoken lines; optional team combos, arena events
+**Goal:** Weak spot (Golem), charged Inferno (Wyvern), burrowing and scent of prey (new Old
+Starnose); next-move preview, fight recap and spoken lines; optional team combos, arena events
 and challenges. All playable with the existing cards.
 
 **Architecture:** Boss tricks are ability actions with small boss state, like flying and diving.
@@ -22,7 +22,7 @@ text to speech, through `tools/sounds`).
 - Engine stays pure: randomness only through `ctx.s.rng`.
 - Values from the spec: weak spot +2 from round 2, no repeat; Inferno rounds 4 and 8, 2 rounds,
   6 to all, broken by 10; Starnose 34 + 8/hero, ticks 1/hero 3 life, burrows rounds 2, 5, 8;
-  target +2; combo +1; arena events from round 2, no repeat; challenges as listed.
+  prey +2; combo +1; arena events from round 2, no repeat; challenges as listed.
 - No campaign mode.
 
 ## Review Focus
@@ -30,7 +30,7 @@ text to speech, through `tools/sounds`).
 - A failed Support gets no weak-spot, arena or combo bonus; a negative arena modifier never makes
   damage below 0.
 - Charge counts shield and life damage but not guard damage; a broken charge and a later one.
-- Scent of prey with nobody dealing damage: no lock; ties random.
+- Scent of prey with nobody dealing damage: no one hunted; ties random.
 - Next-move preview when the deck has fewer cards than heroes: "?".
 - Glass Boss life rounding with odd life; Iron Shields with a boss without shields.
 
@@ -43,7 +43,7 @@ test `tricks.test.ts`.
 
 **Produces:** position `underground` (`OUT_OF_REACH.underground = ["ranged"]`); actions
 `burrow{guards?}`, `emerge{forGood?}`, `weakSpot{bonus}`, `charge{name, rounds, damage, breakAt}`,
-`huntPrey{amount}`; `AbilityTarget` `"marked"`; state `boss.weakSpot {type, bonus} | null`,
+`huntPrey{amount}`; `AbilityTarget` `"hunted"`; state `boss.weakSpot {type, bonus} | null`,
 `boss.charge {name, roundsLeft, damage, needed, dealt} | null`, `hero.hunted`,
 `hero.stats {damage, cards, shieldsBroken, bestHit: {cardId, damage} | null}`,
 `hero.damageThisRound`; events `bossBurrowed`, `bossEmerged{forGood}`,

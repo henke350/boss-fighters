@@ -116,8 +116,8 @@ taste the air for prey. Fat grey ticks live in its fur.
 ## How it's built (decided)
 
 - Engine: position `underground` (ranged out of reach); actions `burrow`, `emerge`, `weakSpot`,
-  `charge`, `huntPrey`; target `"marked"`; state `boss.weakSpot`, `boss.charge`,
-  `hero.marked`, `hero.stats`, `state.rules`, `state.arena`; `startFight` gets `rules`;
+  `charge`, `huntPrey`; target `"hunted"`; state `boss.weakSpot`, `boss.charge`,
+  `hero.hunted`, `hero.stats`, `state.rules`, `state.arena`; `startFight` gets `rules`;
   `previewAttacks(state)`.
 - App: shield glow, charge bar, burrow mound, mites, seat badges and next move, setup "Extra
   rules", recap in the end screen, voice playback.
