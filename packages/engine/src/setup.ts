@@ -41,6 +41,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     heroCardId,
     classCardId,
     startingHealth,
+    health: startingHealth,
     handLimit,
     actionsLeft: 0,
     immediateActions: 0,
@@ -49,6 +50,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     itemsUsed: {},
     grabbed: false,
     hunted: false,
+    charmed: false,
     damageThisRound: 0,
     stats: { ...NO_STATS },
   });
@@ -74,6 +76,7 @@ export function startFight(
     teamCombos: rules.teamCombos === true,
     arenaEvents: rules.arenaEvents === true,
     challenge: rules.challenge ?? DEFAULT_RULES.challenge,
+    trackHealth: rules.trackHealth === true,
   };
   if (!CHALLENGES.includes(chosen.challenge)) reject("badRules");
   ctx.s.rules = chosen;

@@ -169,6 +169,9 @@ export const bossShieldSchema = z
       .object({ melee: nonNegative, ranged: nonNegative, magic: nonNegative })
       .strict()
       .describe("Shield strength per damage type, renewed every round."),
+    perExtraHero: nonNegative
+      .optional()
+      .describe("Added to every shield for each hero above two. Default 0."),
     discardOverkill: z
       .boolean()
       .optional()
@@ -309,6 +312,12 @@ export const abilityActionSchema = z
       .describe(
         "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger.",
       ),
+    z
+      .object({ do: z.literal("charm") })
+      .strict()
+      .describe(
+        "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead.",
+      ),
   ])
   .describe("What the ability does.");
 
@@ -320,6 +329,11 @@ export const bossAbilitySchema = z
       .object({
         position: z.enum(BOSS_POSITIONS).optional(),
         grounded: z.boolean().optional().describe("true: down for good; false: can still move."),
+        lifeAtMost: positive
+          .max(100)
+          .optional()
+          .describe("Only while boss life is at or below this % of its starting life."),
+        enraged: z.boolean().optional().describe("true: only while enraged; false: only before."),
       })
       .strict()
       .optional()

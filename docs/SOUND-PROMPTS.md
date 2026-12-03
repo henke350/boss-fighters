@@ -142,6 +142,54 @@ out; its tunnel ticks use `guardCut` and `heroGrabbed`.
 | `tick-grab.mp3`       | 0.8 s         | Many small hard legs scuttling fast and clamping onto someone, clicking and a tight pinch.                     |
 | `meadow-ambience.mp3` | 20 s, looping | A quiet meadow at dusk full of tunnels: crickets, soft wind in tall grass, now and then muffled digging below. |
 
+## Succubus (fifth boss, charms)
+
+Our own boss: she blows a kiss at the hero who hurt her most, and that hero's next hit heals her.
+Her spoken lines are in docs/VOICE-LINES.md; these are her sounds. The manifest names them under
+`bosses.succubus.sounds` (kiss and charmedHit are new cues).
+
+| File                  | Duration      | Prompt                                                                                                    |
+| --------------------- | ------------- | --------------------------------------------------------------------------------------------------------- |
+| `succubus-kiss.mp3`   | 1.0 s         | A playful blown kiss, a soft lip smack followed by a shimmering magical chime that floats away.           |
+| `succubus-giggle.mp3` | 1.5 s         | A woman's light teasing giggle with a sparkling magical shimmer, as a wound closes and heals.             |
+| `wings-flutter.mp3`   | 1.2 s         | Large leathery bat wings beating quickly as someone lifts off the ground, a soft whoosh of air.           |
+| `wings-land.mp3`      | 1.0 s         | Leathery wings folding as someone lands lightly on stone, a swish of fabric and a soft tap of heels.      |
+| `succubus-hurt.mp3`   | 0.8 s         | A woman's short offended gasp of pain, sharp and indignant.                                               |
+| `whip-crack.mp3`      | 0.8 s         | A thorned leather whip cracking through the air and lashing a wooden shield, sharp and fast.              |
+| `succubus-enrage.mp3` | 2.5 s         | A demonic woman's furious hiss rising into an echoing shriek, wings snapping open, a low infernal rumble. |
+| `succubus-defeat.mp3` | 3.0 s         | A long fading sigh dissolving into drifting sparkles and soft rose petals falling, then silence.          |
+| `rose-ambience.mp3`   | 20 s, looping | A moonlit rose garden at midnight: crickets, a gentle breeze in leaves, a slow distant music box melody.  |
+
+## Attack cards (one sound per boss attack card)
+
+Each boss attack card has its own sound, played once per hero it hits, one after another. The
+manifest names them under `bosses.<id>.attacks` by card name; a card without one uses the boss's
+`bossAttack` sound. Five cards reuse a sound from above: Stone Fist (`boss-attack.mp3`), Tentacle
+Lash (`tentacle-lash.mp3`), Fire Breath (`fire-breath.mp3`), Raking Claws (`claw-rake.mp3`) and
+Thorned Whip (`whip-crack.mp3`).
+
+| File                          | Duration | Prompt                                                                                                           |
+| ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
+| `golem-boulder-toss.mp3`      | 1.2 s    | A heavy boulder heaved through the air with a low whoosh, then a deep crashing thud onto a wooden shield.        |
+| `golem-mud-spit.mp3`          | 0.8 s    | A thick wet glob of mud spat out with a gurgle, then a sloppy splat against armour.                              |
+| `cthulhu-crushing-coils.mp3`  | 1.5 s    | Huge slimy coils wrapping tight around someone, wet rubbery squeezing and creaking leather armour.               |
+| `cthulhu-whispers.mp3`        | 2.0 s    | Many eerie overlapping whispers rising from deep water, unintelligible and unsettling, with a low droning hum.   |
+| `cthulhu-brine-torrent.mp3`   | 1.5 s    | A powerful blast of seawater gushing out and drenching someone, a roaring splash and dripping.                   |
+| `cthulhu-gaze.mp3`            | 2.0 s    | A deep ominous pulsing hum swelling up, an otherworldly glowing resonance, a heartbeat thud underneath.          |
+| `wyvern-talon-rake.mp3`       | 0.8 s    | Huge sharp talons raking across a metal shield, a harsh scraping screech and a heavy swipe.                      |
+| `wyvern-tail-lash.mp3`        | 0.8 s    | A thick scaly tail whipping through the air with a low whoosh and slamming into a wooden shield.                 |
+| `wyvern-wing-buffet.mp3`      | 1.2 s    | Great leathery wings beating down hard, a powerful gust of wind, ash and dust swirling.                          |
+| `wyvern-diving-strike.mp3`    | 1.5 s    | A large winged beast diving from high above with a rising whistling rush of air, then a huge crashing impact.    |
+| `mole-tunnel-collapse.mp3`    | 1.5 s    | The ground caving in under someone, rumbling earth, cracking roots and dirt pouring down.                        |
+| `mole-snout-lash.mp3`         | 0.8 s    | A fleshy snout whipping out with a wet snuffling snort and a soft slap.                                          |
+| `mole-burrowing-charge.mp3`   | 1.5 s    | A giant creature tearing through soil underground at speed, a rising rumble, then bursting up with a heavy thud. |
+| `mole-shrill-squeal.mp3`      | 1.0 s    | A giant mole letting out a piercing shrill squeal, ear-splitting and frantic.                                    |
+| `succubus-tail-flick.mp3`     | 0.6 s    | A thin whip-like tail flicking fast through the air, a sharp swish and a light snap.                             |
+| `succubus-velvet-slap.mp3`    | 0.6 s    | A sharp open-handed slap on a cheek, crisp and stinging, with a soft rustle of velvet.                           |
+| `succubus-sweet-nothings.mp3` | 1.5 s    | A woman's soft breathy whisper with no clear words, close to the ear, and a faint dreamy magical shimmer.        |
+| `succubus-lingering-kiss.mp3` | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                          |
+| `succubus-heartbreaker.mp3`   | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                            |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

@@ -3,8 +3,8 @@
   "id": "old-starnose",
   "name": "Old Starnose",
   "life": {
-    "base": 34,
-    "perHero": 8
+    "base": 2,
+    "perHero": 20
   },
   "attacks": [
     {
@@ -49,14 +49,15 @@
       "melee": 5,
       "ranged": 4,
       "magic": 4
-    }
+    },
+    "perExtraHero": 2
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.225
+    "perLevel": 0.15
   },
   "enrage": {
-    "round": 7,
+    "round": 6,
     "attackBonus": 2
   },
   "abilities": [

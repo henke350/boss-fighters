@@ -112,6 +112,11 @@ export interface BossShieldDefinition {
   readonly fromRound: number;
   readonly values: Readonly<Record<DamageType, number>>;
   /**
+   * Added to every shield for each hero above two, before difficulty scaling (our rule): a bigger
+   * group deals more damage per round, so the shields grow with it. Default 0.
+   */
+  readonly perExtraHero?: number;
+  /**
    * What happens to damage beyond what breaks a shield. false (default): it carries on to the
    * boss. true: it is lost. Matches the original app's `BossShield._discardOverkill` flag; the
    * original default is not yet confirmed (docs/ANALYSIS.md §9).
@@ -234,7 +239,12 @@ export type AbilityAction =
    * The hero who dealt the most damage last round is hunted this round: the boss's attack on them
    * gets `amount` stronger. Ties: one at random. Nobody dealt damage: nobody is hunted.
    */
-  | { readonly do: "huntPrey"; readonly amount: number };
+  | { readonly do: "huntPrey"; readonly amount: number }
+  /**
+   * The hero who dealt the most damage last round (chosen as for huntPrey) is charmed this round:
+   * the first Attack or Support damage they deal heals the boss instead (our rule).
+   */
+  | { readonly do: "charm" };
 
 /** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
 export interface GuardsDefinition {
@@ -245,11 +255,15 @@ export interface GuardsDefinition {
   readonly life: number;
 }
 
-/** An ability only fires while the boss is in this position, and/or can (not) still move. */
+/** An ability only fires while all of these hold. */
 export interface AbilityCondition {
   readonly position?: BossPosition;
   /** true: only once it can't leave the ground again; false: only while it still can. */
   readonly grounded?: boolean;
+  /** Only while boss life is at or below this % of its starting life. */
+  readonly lifeAtMost?: number;
+  /** true: only while enraged; false: only before. */
+  readonly enraged?: boolean;
 }
 
 export interface BossAbilityDefinition {

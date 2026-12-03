@@ -1,7 +1,9 @@
 # Narrator voice lines (ElevenLabs)
 
-Short spoken lines from a narrator for the big moments of a fight: a boss's special ability, the
-enrage, the end of the fight and the arena events. They are our own lines for our own bosses.
+Short spoken lines for the big moments of a fight: a boss's special ability, the enrage, the end of
+the fight and the arena events. A narrator speaks most of them. Every boss also taunts the heroes in
+its own voice as it attacks, and the Succubus speaks all her lines herself. They are our own lines
+for our own bosses.
 
 The lines are made once and saved as files; the game only plays the files. It never calls
 ElevenLabs and never holds the API key. A line without a file is simply not spoken.
@@ -17,8 +19,12 @@ npm run voices                                 # make every line that has no fil
 npm run voices -- --force starnose-dig-down    # make one again, replacing its file
 ```
 
-It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard init`), the premade
-voice George (`JBFqnCBsd6RMkjVDRZzb`, a warm narrator) and model `eleven_v4`. Files go to
+It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard init`) and model
+`eleven_v4`. The Voice column names a premade voice (the list is `VOICES` in
+`tools/sounds/voices.ts`): George (`JBFqnCBsd6RMkjVDRZzb`, a warm narrator), Lily
+(`pFZP5JQG7iQjIQuC4Bku`, the Succubus), Adam (`pNInz6obpgDQGcFmaJgB`, the Training Golem), Brian
+(`nPczCjzI2devNBz1zQrb`, Cthulhu), Harry (`SOYHLrjzK2X1ezoPC6cr`, the Ash Wyvern) or Bill
+(`pqHfZKP75CvOlQylNhV4`, Old Starnose). Empty means George. Files go to
 `asset-packs/default/voice/`. Each one is listed in `asset-packs/default/manifest.json` under
 `voice` (every boss) or `bosses.<id>.voice` (that boss only), by its line name.
 
@@ -28,30 +34,56 @@ At most one line per command, the most important first (see `packages/app/src/so
 
 1. `defeated` or `heroesFallen`: the fight is over.
 2. `enraged`: the boss enrages.
-3. The boss's ability, by its name in the boss file, e.g. `Dig Down`.
-4. `arena:<event>`: this round's arena event, e.g. `arena:Fog` (extra rule).
+3. `charmedHit`: a charmed hero's hit heals the boss (the Succubus laughs).
+4. The boss's ability, by its name in the boss file, e.g. `Dig Down`.
+5. `arena:<event>`: this round's arena event, e.g. `arena:Fog` (extra rule).
+6. `taunt`: the boss strikes in the Attack phase. Each boss has three taunts, `taunt 1` to
+   `taunt 3`; the app picks one at random and never the same one twice in a row.
 
-A boss's own line wins over the general one with the same name.
+A boss's own line wins over the general one with the same name. So a taunt is only heard in an
+Attack phase where nothing more important happens.
 
 ## Lines
 
-| File                        | Boss           | Line                    | Text                                                           |
-| --------------------------- | -------------- | ----------------------- | -------------------------------------------------------------- |
-| `defeated.mp3`              | every boss     | `defeated`              | The beast falls! Victory belongs to the heroes.                |
-| `heroes-fallen.mp3`         | every boss     | `heroesFallen`          | The heroes have fallen. The boss stands alone.                 |
-| `enraged.mp3`               | every boss     | `enraged`               | It is enraged! Every blow it strikes is harder now.            |
-| `arena-fog.mp3`             | every boss     | `arena:Fog`             | Fog rolls over the arena. Arrows fly blind.                    |
-| `arena-tailwind.mp3`        | every boss     | `arena:Tailwind`        | A tailwind rises. Let your arrows fly!                         |
-| `arena-slippery.mp3`        | every boss     | `arena:Slippery Ground` | The ground turns slick. Watch your footing.                    |
-| `arena-mana-surge.mp3`      | every boss     | `arena:Mana Surge`      | Magic surges through the air.                                  |
-| `arena-falling-rocks.mp3`   | every boss     | `arena:Falling Rocks`   | Rocks fall from above! Everyone takes a knock.                 |
-| `arena-calm.mp3`            | every boss     | `arena:Calm`            | A moment of calm.                                              |
-| `starnose-dig-down.mp3`     | Old Starnose   | `Dig Down`              | Old Starnose digs into the earth. Arrows cannot find it now.   |
-| `starnose-erupt.mp3`        | Old Starnose   | `Erupt`                 | The ground bursts open beneath its prey!                       |
-| `starnose-choking-dust.mp3` | Old Starnose   | `Choking Dust`          | Dust fills the air. Keep your heads!                           |
-| `starnose-cornered.mp3`     | Old Starnose   | `Cornered`              | Cornered and furious, Old Starnose fights for its life!        |
-| `starnose-defeated.mp3`     | Old Starnose   | `defeated`              | Old Starnose sinks into the soil, and stays there. Victory!    |
-| `wyvern-inferno.mp3`        | Ash Wyvern     | `Inferno`               | The wyvern draws breath. An inferno is coming. Strike it, now! |
-| `wyvern-broken-wings.mp3`   | Ash Wyvern     | `Broken Wings`          | Its wings are torn! The wyvern is grounded, and furious.       |
-| `cthulhu-into-the-deep.mp3` | Cthulhu        | `Into the Deep`         | Cthulhu sinks beneath the black waves. Beware the tentacles.   |
-| `golem-cracked-core.mp3`    | Training Golem | `Cracked Core`          | The golem's core cracks, and its shields harden.               |
+| File                         | Boss           | Line                    | Text                                                           | Voice  |
+| ---------------------------- | -------------- | ----------------------- | -------------------------------------------------------------- | ------ |
+| `defeated.mp3`               | every boss     | `defeated`              | The beast falls! Victory belongs to the heroes.                | George |
+| `heroes-fallen.mp3`          | every boss     | `heroesFallen`          | The heroes have fallen. The boss stands alone.                 | George |
+| `enraged.mp3`                | every boss     | `enraged`               | It is enraged! Every blow it strikes is harder now.            | George |
+| `arena-fog.mp3`              | every boss     | `arena:Fog`             | Fog rolls over the arena. Arrows fly blind.                    | George |
+| `arena-tailwind.mp3`         | every boss     | `arena:Tailwind`        | A tailwind rises. Let your arrows fly!                         | George |
+| `arena-slippery.mp3`         | every boss     | `arena:Slippery Ground` | The ground turns slick. Watch your footing.                    | George |
+| `arena-mana-surge.mp3`       | every boss     | `arena:Mana Surge`      | Magic surges through the air.                                  | George |
+| `arena-falling-rocks.mp3`    | every boss     | `arena:Falling Rocks`   | Rocks fall from above! Everyone takes a knock.                 | George |
+| `arena-calm.mp3`             | every boss     | `arena:Calm`            | A moment of calm.                                              | George |
+| `starnose-dig-down.mp3`      | Old Starnose   | `Dig Down`              | Old Starnose digs into the earth. Arrows cannot find it now.   | George |
+| `starnose-erupt.mp3`         | Old Starnose   | `Erupt`                 | The ground bursts open beneath its prey!                       | George |
+| `starnose-choking-dust.mp3`  | Old Starnose   | `Choking Dust`          | Dust fills the air. Keep your heads!                           | George |
+| `starnose-cornered.mp3`      | Old Starnose   | `Cornered`              | Cornered and furious, Old Starnose fights for its life!        | George |
+| `starnose-defeated.mp3`      | Old Starnose   | `defeated`              | Old Starnose sinks into the soil, and stays there. Victory!    | George |
+| `wyvern-inferno.mp3`         | Ash Wyvern     | `Inferno`               | The wyvern draws breath. An inferno is coming. Strike it, now! | George |
+| `wyvern-broken-wings.mp3`    | Ash Wyvern     | `Broken Wings`          | Its wings are torn! The wyvern is grounded, and furious.       | George |
+| `cthulhu-into-the-deep.mp3`  | Cthulhu        | `Into the Deep`         | Cthulhu sinks beneath the black waves. Beware the tentacles.   | George |
+| `golem-cracked-core.mp3`     | Training Golem | `Cracked Core`          | The golem's core cracks, and its shields harden.               | George |
+| `succubus-blown-kiss.mp3`    | Succubus       | `Blown Kiss`            | Mwah! That one is just for you, darling. Go on, hit me.        | Lily   |
+| `succubus-charmed-hit.mp3`   | Succubus       | `charmedHit`            | Mmm, again? You are far too sweet to me.                       | Lily   |
+| `succubus-hard-to-get.mp3`   | Succubus       | `Hard to Get`           | Come and catch me, if you can!                                 | Lily   |
+| `succubus-swoop-down.mp3`    | Succubus       | `Swoop Down`            | Did you miss me?                                               | Lily   |
+| `succubus-enraged.mp3`       | Succubus       | `enraged`               | Playtime is over, darlings. Now you have made me angry.        | Lily   |
+| `succubus-defeated.mp3`      | Succubus       | `defeated`              | How rude. And I was just starting to like you.                 | Lily   |
+| `succubus-heroes-fallen.mp3` | Succubus       | `heroesFallen`          | Finished already? What a pity.                                 | Lily   |
+| `golem-taunt-1.mp3`          | Training Golem | `taunt 1`               | Hit. Harder. That is what training is for.                     | Adam   |
+| `golem-taunt-2.mp3`          | Training Golem | `taunt 2`               | Stone does not bruise. You do.                                 | Adam   |
+| `golem-taunt-3.mp3`          | Training Golem | `taunt 3`               | Again. And this time, try.                                     | Adam   |
+| `cthulhu-taunt-1.mp3`        | Cthulhu        | `taunt 1`               | Your little lights flicker. The deep will swallow them.        | Brian  |
+| `cthulhu-taunt-2.mp3`        | Cthulhu        | `taunt 2`               | I have dreamed of drowning you for ten thousand years.         | Brian  |
+| `cthulhu-taunt-3.mp3`        | Cthulhu        | `taunt 3`               | Kneel, and the water will be gentle.                           | Brian  |
+| `wyvern-taunt-1.mp3`         | Ash Wyvern     | `taunt 1`               | Burn, little knights! Burn!                                    | Harry  |
+| `wyvern-taunt-2.mp3`         | Ash Wyvern     | `taunt 2`               | I have picked my teeth with heroes like you.                   | Harry  |
+| `wyvern-taunt-3.mp3`         | Ash Wyvern     | `taunt 3`               | Run, if you like. I can smell you from the sky.                | Harry  |
+| `starnose-taunt-1.mp3`       | Old Starnose   | `taunt 1`               | Sniff, sniff. I smell fear, and worms. Mostly fear.            | Bill   |
+| `starnose-taunt-2.mp3`       | Old Starnose   | `taunt 2`               | You stomp all over my tunnels and expect a welcome?            | Bill   |
+| `starnose-taunt-3.mp3`       | Old Starnose   | `taunt 3`               | Old eyes, young fools. I don't need eyes to find you.          | Bill   |
+| `succubus-taunt-1.mp3`       | Succubus       | `taunt 1`               | Ooh, did that sting? Come here, let me kiss it better.         | Lily   |
+| `succubus-taunt-2.mp3`       | Succubus       | `taunt 2`               | You are adorable when you flinch.                              | Lily   |
+| `succubus-taunt-3.mp3`       | Succubus       | `taunt 3`               | Is that all, darling? I barely felt it.                        | Lily   |

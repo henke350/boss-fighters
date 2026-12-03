@@ -40,6 +40,11 @@ export type Command =
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
   | { readonly type: "confirm" }
+  /**
+   * Change a hero's health by hand, with the `trackHealth` rule: for effects the app can't see
+   * (Fire choices, hero and class abilities) and for corrections.
+   */
+  | { readonly type: "adjustHealth"; readonly heroId: string; readonly change: number }
   /** The skull: a hero reached 0 health, the fight is lost (p. 10). */
   | { readonly type: "giveUp" }
   /**
@@ -104,7 +109,11 @@ export type GameEvent =
   | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
   | { readonly type: "cardPlayed"; readonly heroId: string; readonly cardId: number }
   | { readonly type: "passed"; readonly heroId: string }
-  | { readonly type: "awaitingHeroChoice"; readonly heroId: string; readonly reason: "protection" }
+  | {
+      readonly type: "awaitingHeroChoice";
+      readonly heroId: string;
+      readonly reason: "protection" | "heal";
+    }
   | {
       readonly type: "shieldDamaged";
       readonly damageType: DamageType;
@@ -139,6 +148,8 @@ export type GameEvent =
   | {
       readonly type: "heroHit";
       readonly heroId: string;
+      /** The boss attack card that hit, e.g. "Tail Flick". */
+      readonly attack: string;
       readonly damage: number;
       readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
     }
@@ -181,6 +192,15 @@ export type GameEvent =
   | { readonly type: "chargeBroken"; readonly name: string }
   | { readonly type: "chargeUnleashed"; readonly name: string; readonly damage: number }
   | { readonly type: "preyHunted"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "heroCharmed"; readonly heroId: string }
+  /** A charmed hero's hit healed the boss by `healed` (of `amount`) instead of hurting it. */
+  | {
+      readonly type: "charmedHit";
+      readonly heroId: string;
+      readonly amount: number;
+      readonly healed: number;
+      readonly life: number;
+    }
   | { readonly type: "arenaEvent"; readonly name: string }
   | {
       readonly type: "combo";
@@ -228,5 +248,15 @@ export type GameEvent =
       readonly value: number;
     }
   | { readonly type: "heroDamaged"; readonly heroId: string; readonly amount: number }
+  /** With the `trackHealth` rule: a hero's health changed, by the game or by the players' hand. */
+  | {
+      readonly type: "healthChanged";
+      readonly heroId: string;
+      readonly change: number;
+      readonly health: number;
+      readonly by: "game" | "players";
+    }
+  /** With the `trackHealth` rule: a hero reached 0 health. The players end the fight (p. 10). */
+  | { readonly type: "heroDown"; readonly heroId: string }
   | { readonly type: "won"; readonly round: number }
   | { readonly type: "lost"; readonly round: number };

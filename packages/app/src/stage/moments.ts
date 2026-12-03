@@ -64,6 +64,12 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
       case "arenaEvent":
         banners.push({ text: event.name, tone: "round" });
         break;
+      case "charmedHit":
+        banners.push({
+          text: event.healed > 0 ? `Charmed! ${bossName} heals ${event.healed}` : "Charmed!",
+          tone: "ability",
+        });
+        break;
       case "chargeBroken":
         banners.push({ text: `${event.name} stopped!`, tone: "round" });
         break;

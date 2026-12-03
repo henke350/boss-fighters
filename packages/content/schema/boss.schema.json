@@ -114,6 +114,12 @@
           "additionalProperties": false,
           "description": "Shield strength per damage type, renewed every round."
         },
+        "perExtraHero": {
+          "description": "Added to every shield for each hero above two. Default 0.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
         "discardOverkill": {
           "description": "true: damage beyond a breaking shield is lost. Default false: it hits the boss.",
           "type": "boolean"
@@ -283,6 +289,16 @@
               },
               "grounded": {
                 "description": "true: down for good; false: can still move.",
+                "type": "boolean"
+              },
+              "lifeAtMost": {
+                "description": "Only while boss life is at or below this % of its starting life.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "enraged": {
+                "description": "true: only while enraged; false: only before.",
                 "type": "boolean"
               }
             },
@@ -632,6 +648,18 @@
                   "required": ["do", "amount"],
                   "additionalProperties": false,
                   "description": "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "charm"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead."
                 }
               ],
               "description": "What the ability does."

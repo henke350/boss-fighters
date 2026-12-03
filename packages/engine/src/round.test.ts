@@ -100,6 +100,16 @@ describe("round sequence (rulebook p. 6–8)", () => {
     expect(round2.boss.shields).toEqual({ melee: 3, ranged: 5, magic: 7 });
   });
 
+  it("shields can grow with the group: perExtraHero for each hero above two (our rule)", () => {
+    const boss = bossWith({
+      shields: { fromRound: 2, values: { melee: 3, ranged: 5, magic: 7 }, perExtraHero: 2 },
+    });
+    const pair = toNextRound(fightInActionPhase(boss).state).state;
+    expect(pair.boss.shields).toEqual({ melee: 3, ranged: 5, magic: 7 });
+    const trio = toNextRound(fightInActionPhase(boss, [addTrollRogue]).state).state;
+    expect(trio.boss.shields).toEqual({ melee: 5, ranged: 7, magic: 9 });
+  });
+
   it("after the Action phase: attack, status, discard and draw each wait for the check mark", () => {
     const { state } = fightInActionPhase();
     const atAttack = passUntilAttackPhase(state).state;
@@ -143,12 +153,13 @@ describe("round sequence (rulebook p. 6–8)", () => {
 });
 
 describe("Attack phase (rulebook p. 7–8)", () => {
-  it("each hero takes their planned attack, with its additional effect", () => {
+  it("each hero takes their planned attack, named, with its additional effect", () => {
     const { state } = fightInActionPhase();
     const { events } = passUntilAttackPhase(state);
+    const poison = [{ status: "poison", amount: 2 }];
     expect(eventsOfType(events, "heroHit")).toEqual([
-      { type: "heroHit", heroId: "hero-1", damage: 5, effects: [{ status: "poison", amount: 2 }] },
-      { type: "heroHit", heroId: "hero-2", damage: 5, effects: [{ status: "poison", amount: 2 }] },
+      { type: "heroHit", heroId: "hero-1", attack: "Slam", damage: 5, effects: poison },
+      { type: "heroHit", heroId: "hero-2", attack: "Slam", damage: 5, effects: poison },
     ]);
   });
 });

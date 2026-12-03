@@ -21,13 +21,16 @@ describe("sound cues", () => {
     ]);
   });
 
-  it("the boss attack sounds once, however many heroes it hits", () => {
+  it("each hero hit sounds in turn, named by the attack card that hit them", () => {
     const events: GameEvent[] = [
       { type: "phaseStarted", round: 1, phase: "attack" },
-      { type: "heroHit", heroId: "hero-1", damage: 4, effects: [] },
-      { type: "heroHit", heroId: "hero-2", damage: 5, effects: [] },
+      { type: "heroHit", heroId: "hero-1", attack: "Velvet Slap", damage: 3, effects: [] },
+      { type: "heroHit", heroId: "hero-2", attack: "Heartbreaker", damage: 6, effects: [] },
     ];
-    expect(cuesFor(events)).toEqual([{ cue: "bossAttack", at: 0 }]);
+    expect(cuesFor(events)).toEqual([
+      { cue: "bossAttack", at: 0, attack: "Velvet Slap" },
+      { cue: "bossAttack", at: 420, attack: "Heartbreaker" },
+    ]);
   });
 
   it("a win ends with the boss's defeat sound after the last hit", () => {
@@ -80,6 +83,17 @@ describe("sound cues", () => {
       "chargeBroken",
       "bossEmerge",
       "chargeUnleash",
+    ]);
+  });
+
+  it("a blown kiss and a charmed hit each have a sound, the hit in the rhythm of the hits", () => {
+    const events: GameEvent[] = [
+      { type: "heroCharmed", heroId: "hero-2" },
+      { type: "charmedHit", heroId: "hero-2", amount: 4, healed: 4, life: 43 },
+    ];
+    expect(cuesFor(events)).toEqual([
+      { cue: "kiss", at: 0 },
+      { cue: "charmedHit", at: 0 },
     ]);
   });
 });

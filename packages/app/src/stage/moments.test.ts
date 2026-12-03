@@ -5,6 +5,16 @@ import { crackLevel, fullShields, momentsOf } from "./moments";
 const shields = (melee: number, ranged: number, magic: number) => ({ melee, ranged, magic });
 
 describe("momentsOf", () => {
+  it("names the heal of a charmed hit, or just the charm when she was already at full life", () => {
+    const hit = (healed: number): GameEvent[] => [
+      { type: "charmedHit", heroId: "hero-1", amount: 3, healed, life: 30 },
+    ];
+    expect(momentsOf(hit(3), "Succubus").banners).toEqual([
+      { text: "Charmed! Succubus heals 3", tone: "ability" },
+    ]);
+    expect(momentsOf(hit(0), "Succubus").banners).toEqual([{ text: "Charmed!", tone: "ability" }]);
+  });
+
   it("separates shields that broke from shields that only took damage", () => {
     const events: GameEvent[] = [
       { type: "shieldDamaged", damageType: "melee", amount: 2, remaining: 1 },
@@ -20,8 +30,14 @@ describe("momentsOf", () => {
 
   it("adds up damage per hero from attacks and abilities, ignoring misses", () => {
     const events: GameEvent[] = [
-      { type: "heroHit", heroId: "a", damage: 3, effects: [] },
-      { type: "heroHit", heroId: "b", damage: 0, effects: [{ status: "panic", amount: 1 }] },
+      { type: "heroHit", heroId: "a", attack: "Swipe", damage: 3, effects: [] },
+      {
+        type: "heroHit",
+        heroId: "b",
+        attack: "Swipe",
+        damage: 0,
+        effects: [{ status: "panic", amount: 1 }],
+      },
       { type: "heroDamaged", heroId: "a", amount: 2 },
     ];
     const { heroDamage } = momentsOf(events, "Golem");

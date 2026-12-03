@@ -3,8 +3,8 @@
   "id": "ash-wyvern",
   "name": "Ash Wyvern",
   "life": {
-    "base": 30,
-    "perHero": 7
+    "base": 2,
+    "perHero": 21
   },
   "attacks": [
     {
@@ -50,14 +50,15 @@
       "melee": 5,
       "ranged": 3,
       "magic": 4
-    }
+    },
+    "perExtraHero": 1
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.225
+    "perLevel": 0.175
   },
   "enrage": {
-    "round": 7,
+    "round": 6,
     "attackBonus": 2
   },
   "abilities": [

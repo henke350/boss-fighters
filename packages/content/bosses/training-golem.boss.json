@@ -3,8 +3,8 @@
   "id": "training-golem",
   "name": "Training Golem",
   "life": {
-    "base": 20,
-    "perHero": 4
+    "base": 4,
+    "perHero": 22
   },
   "attacks": [
     {
@@ -35,7 +35,8 @@
       "melee": 4,
       "ranged": 3,
       "magic": 5
-    }
+    },
+    "perExtraHero": 1
   },
   "difficulty": {
     "base": 0.8,
