@@ -3,16 +3,24 @@
  * confirm the end of phases 4–7 with the check mark.
  */
 import { castDraft } from "immer";
+import { changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abilities";
 import { enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
 import { shuffle } from "./rng";
 import { ACTIONS_PER_ROUND } from "./state";
 
-/** Phases 1–3 of a round: plan attacks, raise shields, open the Action phase. */
+/**
+ * Phases 1–3 of a round: plan attacks, raise shields, open the Action phase. Round abilities
+ * fire once attacks and shields are in place, so they can change them.
+ */
 export function beginRound(ctx: Ctx, round: number): void {
   ctx.s.round = round;
   ctx.emit({ type: "roundStarted", round });
+
+  // Enrage starts at its round, before planning, so this round's attacks are already stronger.
+  const enrageAt = ctx.boss.enrage?.round;
+  if (enrageAt !== undefined && round >= enrageAt) enrage(ctx);
 
   enterPhase(ctx, "planning");
   planAttacks(ctx);
@@ -20,8 +28,13 @@ export function beginRound(ctx: Ctx, round: number): void {
   const shields = ctx.boss.shields;
   if (shields && round >= shields.fromRound) {
     enterPhase(ctx, "shield");
-    ctx.s.boss.shields = { ...shields.values };
-    ctx.emit({ type: "shieldsRaised", shields: { ...shields.values } });
+    const values = {
+      melee: scaleByDifficulty(ctx, shields.values.melee),
+      ranged: scaleByDifficulty(ctx, shields.values.ranged),
+      magic: scaleByDifficulty(ctx, shields.values.magic),
+    };
+    ctx.s.boss.shields = values;
+    ctx.emit({ type: "shieldsRaised", shields: { ...values } });
   } else {
     ctx.s.boss.shields = null;
   }
@@ -30,10 +43,18 @@ export function beginRound(ctx: Ctx, round: number): void {
   for (const hero of ctx.s.heroes) {
     hero.actionsLeft = ACTIONS_PER_ROUND;
     hero.immediateActions = 0;
+    hero.freePlays = 0;
+    // Curses drawn face-down are turned over at the start of the next Action phase (p. 13).
+    if (hero.statuses.curse > 0) {
+      ctx.emit({ type: "cursesRevealed", heroId: hero.id, amount: hero.statuses.curse });
+      changeStatus(ctx, hero.id, "curse", -hero.statuses.curse);
+    }
   }
   ctx.s.attackTypesPlayed = [];
   ctx.s.pendingCard = null;
   ctx.s.prompt = { kind: "chooseStartingHero" };
+
+  checkAbilities(ctx, { on: "roundStart", round });
 }
 
 /** Phase 1: each hero gets one attack from the boss's shuffled attack deck (p. 6). */
@@ -58,18 +79,10 @@ function planAttacks(ctx: Ctx): void {
     }
     drawn.push(index);
     const effects = attack.effects ?? [];
-    ctx.s.plannedAttacks[hero.id] = {
-      name: attack.name,
-      value: attack.value,
-      effects: castDraft(effects),
-    };
-    ctx.emit({
-      type: "attackPlanned",
-      heroId: hero.id,
-      name: attack.name,
-      value: attack.value,
-      effects,
-    });
+    const bonus = boss.enraged ? (ctx.boss.enrage?.attackBonus ?? 0) : 0;
+    const value = scaleByDifficulty(ctx, attack.value) + bonus;
+    ctx.s.plannedAttacks[hero.id] = { name: attack.name, value, effects: castDraft(effects) };
+    ctx.emit({ type: "attackPlanned", heroId: hero.id, name: attack.name, value, effects });
   }
   // Attacks drawn this round go to the discard only now, so they can't be redrawn this round
   // (unless the deck is smaller than the group). Invariant: deck + discard = full attack deck.
@@ -98,6 +111,7 @@ export function startAttackPhase(ctx: Ctx): void {
       // Additional effects only apply if the attack was not reduced to 0 (p. 8).
       const effects = planned.effects.map((e) => ({ ...e }));
       ctx.emit({ type: "heroHit", heroId: hero.id, damage: planned.value, effects });
+      for (const effect of effects) changeStatus(ctx, hero.id, effect.status, effect.amount);
     } else {
       ctx.emit({ type: "heroUnharmed", heroId: hero.id });
     }
@@ -116,6 +130,16 @@ export function confirm(ctx: Ctx): void {
       if (ctx.s.boss.poison > 0) {
         reduceBossLife(ctx, ctx.s.boss.poison, "poison");
         if (ctx.s.status !== "fighting") return;
+      }
+      // Heroes: Poison costs 1 health per token (p. 8); Fire makes them draw a card per token
+      // and remove it from the fight or discard it and lose 2 health (p. 15). Both happen on the
+      // table; the app reminds each hero. Tokens stay (p. 14: Poison until the end of the fight;
+      // for Fire the rulebook doesn't say, docs/PLAN.md §11).
+      for (const hero of ctx.s.heroes) {
+        for (const status of ["poison", "fire"] as const) {
+          const amount = hero.statuses[status];
+          if (amount > 0) ctx.emit({ type: "statusTick", heroId: hero.id, status, amount });
+        }
       }
       ctx.s.prompt = { kind: "confirm", phase: "status" };
       return;

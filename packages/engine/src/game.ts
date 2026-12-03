@@ -8,8 +8,9 @@
  * single `rejected` event. The engine never touches the screen, the clock or Math.random.
  */
 import { castDraft, produce } from "immer";
+import { changeStatus } from "./abilities";
 import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
-import { endFight, reject, Rejection, type Ctx } from "./context";
+import { endFight, findHero, reject, Rejection, type Ctx } from "./context";
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
@@ -40,6 +41,7 @@ export function createGame(options: NewGameOptions): GameState {
     phase: "planning",
     prompt: { kind: "setup" },
     rng: seedRng(seed),
+    difficulty: 0,
     bossDefinition: boss,
     cards,
     heroes: [],
@@ -50,12 +52,15 @@ export function createGame(options: NewGameOptions): GameState {
       startingLife: boss.life.base,
       shields: null,
       poison: 0,
+      enraged: false,
       attackDeck: [],
       attackDiscard: [],
     },
     plannedAttacks: {},
     attackTypesPlayed: [],
     pendingCard: null,
+    reactionBlocks: 0,
+    abilitiesUsed: [],
   };
 }
 
@@ -88,7 +93,7 @@ function handle(ctx: Ctx, command: Command): void {
     case "removeHero":
       return removeHero(ctx, command.heroId);
     case "startFight":
-      return startFight(ctx);
+      return startFight(ctx, command.difficulty);
     case "chooseStartingHero":
       return chooseStartingHero(ctx, command.heroId);
     case "playCard":
@@ -104,6 +109,10 @@ function handle(ctx: Ctx, command: Command): void {
       ctx.s.cards = castDraft({ ...ctx.cards, [command.card.id]: command.card });
       ctx.emit({ type: "cardDefined", cardId: command.card.id });
       return;
+    case "adjustStatus":
+      if (ctx.s.status !== "fighting") reject("wrongTime");
+      findHero(ctx, command.heroId);
+      return changeStatus(ctx, command.heroId, command.status, command.change);
     case "giveUp":
       if (ctx.s.status !== "fighting") reject("wrongTime");
       return endFight(ctx, "lost");

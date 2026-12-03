@@ -31,6 +31,11 @@ export const CARD = {
   pact: 10,
   shieldThenStrike: 11,
   magicSupport3: 12,
+  antiBoss: 13,
+  // Items (invented names; rules from p. 9, 13)
+  potion: 301,
+  charm: 302,
+  bag: 303,
 } as const;
 
 const cardList: CardDefinition[] = [
@@ -126,6 +131,26 @@ const cardList: CardDefinition[] = [
     name: "Focus",
     kind: "action",
     effects: [{ kind: "support", damageType: "magic", amount: 3 }],
+  },
+  {
+    id: CARD.antiBoss,
+    name: "Jammer",
+    kind: "action",
+    effects: [{ kind: "blockReaction" }],
+  },
+  {
+    id: CARD.potion,
+    name: "Test Tonic",
+    kind: "item",
+    usesPerHero: 1,
+    effects: [{ kind: "heal", amount: 8, target: "chosen" }],
+  },
+  { id: CARD.charm, name: "Test Clover", kind: "item", effects: [{ kind: "playTopCard" }] },
+  {
+    id: CARD.bag,
+    name: "Test Satchel",
+    kind: "item",
+    effects: [{ kind: "cureStatus", amount: 2 }],
   },
 ];
 

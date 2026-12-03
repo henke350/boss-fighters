@@ -1,8 +1,9 @@
 /** Phase 3, the Action phase: turns, playing cards and resolving their effects (p. 6–7). */
 import { castDraft, type Draft } from "immer";
+import { changeStatus, checkAbilities } from "./abilities";
 import { findHero, reject, resolveValue, type Ctx } from "./context";
 import { damageBoss } from "./damage";
-import type { CardEffect } from "./definitions";
+import { STATUS_KINDS, type CardEffect } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { HeroState } from "./state";
 
@@ -13,14 +14,37 @@ export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   startTurn(ctx, findHero(ctx, heroId));
 }
 
+/**
+ * One Action: play a hand card or use an item, by scanning it (p. 6, 9). After a Lucky Charm the
+ * next card is the free top card of the draw pile instead: no Action, Lightning ignored (p. 13).
+ */
 export function playCard(ctx: Ctx, cardId: number): void {
   const hero = currentHero(ctx);
   const card = ctx.cards[cardId] ?? reject("unknownCard");
-  if (card.kind !== "action") reject("notAnActionCard");
+  if (card.kind !== "action" && card.kind !== "item") reject("notAnActionCard");
 
-  spendAction(hero);
+  const free = hero.freePlays > 0;
+  let effects = card.effects;
+  if (card.kind === "item") {
+    if (free) reject("playTopCardFirst");
+    const used = hero.itemsUsed[cardId] ?? 0;
+    if (card.usesPerHero !== undefined && used >= card.usesPerHero) reject("itemUsedUp");
+    hero.itemsUsed[cardId] = used + 1;
+  }
+  if (free) {
+    hero.freePlays -= 1;
+    effects = effects.filter((effect) => effect.kind !== "haste");
+  } else {
+    spendAction(hero);
+  }
+
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
-  resolveEffects(ctx, hero.id, cardId, card.effects);
+  // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
+  if (card.kind === "action" && hero.statuses.panic > 0) {
+    changeStatus(ctx, hero.id, "panic", -1);
+  }
+  checkAbilities(ctx, { on: "cardPlayed", card });
+  resolveEffects(ctx, hero.id, cardId, effects);
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
     finishAction(ctx, hero.id);
   }
@@ -28,7 +52,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
 
 export function pass(ctx: Ctx): void {
   const hero = currentHero(ctx);
-  spendAction(hero);
+  // Passing on a free play (e.g. the top card can't be used) only gives up the free card.
+  if (hero.freePlays > 0) hero.freePlays -= 1;
+  else spendAction(hero);
   ctx.emit({ type: "passed", heroId: hero.id });
   finishAction(ctx, hero.id);
 }
@@ -84,7 +110,8 @@ function finishAction(ctx: Ctx, heroId: string): void {
   const heroes = ctx.s.heroes;
   const index = heroes.findIndex((h) => h.id === heroId);
   const current = heroes[index];
-  if (current && current.immediateActions > 0 && current.actionsLeft > 0) {
+  const extraTurn = current && current.immediateActions > 0 && current.actionsLeft > 0;
+  if (current && (extraTurn || current.freePlays > 0)) {
     startTurn(ctx, current);
     return;
   }
@@ -172,6 +199,18 @@ function applyEffect(
       ctx.s.boss.poison += effect.amount;
       ctx.emit({ type: "bossPoisoned", added: effect.amount, total: ctx.s.boss.poison });
       return;
+    case "cureStatus":
+      cureStatus(ctx, heroId, effect.amount);
+      return;
+    case "playTopCard": {
+      findHero(ctx, heroId).freePlays += 1;
+      ctx.emit({ type: "freePlay", heroId });
+      return;
+    }
+    case "blockReaction":
+      ctx.s.reactionBlocks += 1;
+      ctx.emit({ type: "reactionBlockAdded", heroId, total: ctx.s.reactionBlocks });
+      return;
     case "note":
       ctx.emit({ type: "note", heroId, text: effect.text });
       return;
@@ -179,5 +218,23 @@ function applyEffect(
       const unhandled: never = effect;
       throw new Error(`Unhandled card effect: ${JSON.stringify(unhandled)}`);
     }
+  }
+}
+
+/**
+ * Medical Bag: remove up to `amount` of your own status tokens (p. 13). When there is no choice
+ * to make (all tokens go, or only one kind is present) the app does it. Otherwise the players
+ * pick, and correct the counts by hand (adjustStatus).
+ */
+function cureStatus(ctx: Ctx, heroId: string, amount: number): void {
+  const statuses = findHero(ctx, heroId).statuses;
+  const present = STATUS_KINDS.filter((kind) => statuses[kind] > 0);
+  const total = present.reduce((sum, kind) => sum + statuses[kind], 0);
+  if (total <= amount) {
+    for (const kind of present) changeStatus(ctx, heroId, kind, -statuses[kind]);
+  } else if (present.length === 1 && present[0]) {
+    changeStatus(ctx, heroId, present[0], -amount);
+  } else {
+    ctx.emit({ type: "instruction", heroId, kind: "cureStatus", amount, target: "self" });
   }
 }

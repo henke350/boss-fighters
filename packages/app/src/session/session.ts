@@ -42,7 +42,7 @@ export function routeScan(game: GameState, cardId: number): ScanOutcome {
     return { kind: "ignore", cardId, reason: "Not now: finish the current step first." };
   }
   if (!card) return { kind: "teach", cardId, expect: "action" };
-  if (card.kind !== "action") {
+  if (card.kind !== "action" && card.kind !== "item") {
     return { kind: "ignore", cardId, reason: `${card.name} isn't played during the fight.` };
   }
   return { kind: "play", cardId };

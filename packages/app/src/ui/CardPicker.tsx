@@ -15,6 +15,7 @@ interface Props {
 
 function summary(card: CardDefinition): string {
   if (card.kind === "action") return card.effects.map(effectSummary).join(", ");
+  if (card.kind === "item") return `Item: ${card.effects.map(effectSummary).join(", ")}`;
   return `${card.kind === "hero" ? "Hero" : "Class"}: ${card.health} health, hand ${card.handSize}`;
 }
 

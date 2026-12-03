@@ -15,8 +15,9 @@ animation frames. So we ask for a few poses of one design, never frame-by-frame 
 All art must be **our own design**. Prompts never name the original game, its publisher or its
 bosses, and must not imitate their look.
 
-Put the results in `asset-packs/default/` with the file names below. M6 adds a `manifest.json`
-that maps them to the game, so a pack can be swapped without code changes.
+Put the results in `asset-packs/default/` with the file names below.
+`asset-packs/default/manifest.json` maps them to the bosses, so a picture can be swapped without
+code changes. A boss without pictures shows code-drawn placeholder art.
 
 ---
 
@@ -97,7 +98,59 @@ the centre, on a rounded-square slate-green (#1F2C2E) tile. Flat shapes, bold an
 32 × 32 pixels, no text, no fine detail, no gradients except a soft inner glow.
 ```
 
-## 5. More bosses later
+## 5. Cthulhu (second boss), 1024 × 1024
+
+Our own design, inspired by H. P. Lovecraft's story _The Call of Cthulhu_ (1928, public domain).
+It must not copy how any game, film or other artwork has drawn him. For this boss, add a pale
+sea-green glow (#9FE6C1) to the shared palette. The manifest already names these files, so once
+they're saved under these names the app uses them.
+
+**`bosses/cthulhu/idle.png`**
+
+```text
+A colossal ancient sea god crouching on a barnacle-encrusted block of dark green stone. A huge
+bulbous head like an octopus, with a thick beard of long tentacles hanging over its chest and
+curling at the tips. Small deep-set eyes glowing pale sea-green (#9FE6C1). A hunched, scaly,
+rubbery body in deep teal and slate-green, long arms ending in hooked claws resting on the stone,
+narrow ragged bat-like wings folded behind its shoulders. Wet sheen on the skin, a few strands of
+seaweed. Patient, menacing, half asleep. Use the pale sea-green as the accent light instead of
+ember orange.
+```
+
+**`bosses/cthulhu/hurt.png`** (edit of idle)
+
+```text
+Same creature, same design, colours and framing. It recoils: head jerked back, face tentacles
+whipping outwards, one clawed hand raised, dark sea water spraying off its skin, eyes narrowed.
+```
+
+**`bosses/cthulhu/enraged.png`** (edit of idle)
+
+```text
+Same creature, same framing. Fully risen and furious: wings spread wide and tall, arms raised,
+every face tentacle writhing, eyes and the edges of its scales blazing bright pale sea-green,
+water swirling up around the stone.
+```
+
+**`bosses/cthulhu/defeated.png`** (edit of idle)
+
+```text
+Same creature slumped forward over the stone, sinking: wings collapsed, tentacles limp and
+draped over the rock, eyes dark, a dull glow fading, water and foam around it. Same framing and
+palette.
+```
+
+**`backgrounds/sunken-city.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+Wide view of a drowned city rising from a dark sea at night: huge slimy green stone blocks,
+towers and stairs built at wrong, tilted angles, a great carved door half open. Pale green
+moonlight through low clouds, mist on the water. The centre of the image is open, darker and
+calm, so a creature can stand there. Low contrast and slightly blurred in the distance, so text
+and numbers on top stay readable. No people, no creatures.
+```
+
+## 6. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
 edits of idle, plus an optional background. Describe the boss's **shape, material, colours and

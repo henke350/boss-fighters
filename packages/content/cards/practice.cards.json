@@ -100,6 +100,31 @@
         { "kind": "protection", "amount": 5 },
         { "kind": "loseHealth", "amount": 2 }
       ]
+    },
+    {
+      "id": 9114,
+      "name": "Ward Sigil",
+      "kind": "action",
+      "effects": [{ "kind": "blockReaction" }]
+    },
+    {
+      "id": 9201,
+      "name": "Healing Draught",
+      "kind": "item",
+      "usesPerHero": 1,
+      "effects": [{ "kind": "heal", "amount": 8, "target": "chosen" }]
+    },
+    {
+      "id": 9202,
+      "name": "Field Satchel",
+      "kind": "item",
+      "effects": [{ "kind": "cureStatus", "amount": 2 }]
+    },
+    {
+      "id": 9203,
+      "name": "Four-Leaf Clover",
+      "kind": "item",
+      "effects": [{ "kind": "playTopCard" }]
     }
   ]
 }

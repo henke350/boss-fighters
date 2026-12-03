@@ -16,6 +16,12 @@
   --magic: #9d83e3;
   --poison: #bac24c;
   --hurt: #e8806e;
+  /* Status tokens (rulebook p. 8, 12–15): poison shares the boss-poison colour. */
+  --panic: #e0c36a;
+  --paralysis: #7fb4c9;
+  --fire: #ef7a3c;
+  --curse: #b07fc9;
+  --rage: #e2553a;
 
   --display: "IM Fell English SC", Georgia, serif;
   --text: "Alegreya Sans", "Segoe UI", sans-serif;
@@ -510,6 +516,15 @@ legend {
   border: 1px solid var(--rule);
   overflow: hidden;
   min-height: 0;
+}
+
+/* Asset-pack background, darkened at the top and left so the life and shields stay readable. */
+.stage-art {
+  background:
+    linear-gradient(90deg, rgba(18, 26, 27, 0.85) 0%, rgba(18, 26, 27, 0.2) 45%),
+    linear-gradient(180deg, rgba(18, 26, 27, 0.55) 0%, rgba(18, 26, 27, 0) 40%),
+    var(--stage-art) center 60% / cover no-repeat,
+    #121a1b;
 }
 
 .stage-canvas {
@@ -1008,4 +1023,170 @@ button.seat-choose:hover {
   * {
     transition: none !important;
   }
+}
+
+/* M5: difficulty, enrage, status tokens */
+
+.difficulty {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.difficulty-levels {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.difficulty-level {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0.6rem 0.4rem;
+  cursor: pointer;
+  text-align: center;
+}
+
+.difficulty-level + .difficulty-level {
+  border-left: 1px solid var(--rule);
+}
+
+.difficulty-level input {
+  position: absolute;
+  opacity: 0;
+}
+
+.difficulty-level:has(input:checked) {
+  background: rgba(240, 178, 74, 0.12);
+  color: var(--ember);
+}
+
+.difficulty-level:has(input:focus-visible) {
+  outline: 2px solid var(--ember);
+  outline-offset: -2px;
+}
+
+.boss-enraged {
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--rage);
+  border-radius: var(--radius-small);
+  color: var(--rage);
+  font-size: var(--step--1);
+  font-family: var(--text);
+  vertical-align: middle;
+}
+
+.stage-enraged {
+  box-shadow: 0 0 0 1px var(--rage) inset;
+}
+
+.seat {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.seat-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.token {
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: var(--step--1);
+  cursor: help;
+}
+
+.status-poison {
+  color: var(--poison);
+}
+.status-panic {
+  color: var(--panic);
+}
+.status-paralysis {
+  color: var(--paralysis);
+}
+.status-fire {
+  color: var(--fire);
+}
+.status-curse {
+  color: var(--curse);
+}
+
+.token-edit {
+  font-size: var(--step--1);
+  padding: 0.1rem 0.5rem;
+}
+
+.token-editor {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.token-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 1rem;
+  align-items: center;
+}
+
+.token-row-name {
+  font-family: var(--display);
+  font-size: var(--step-1);
+}
+
+.token-row-help {
+  grid-column: 1;
+  color: var(--bone-dim);
+  font-size: var(--step--1);
+  max-width: 34rem;
+}
+
+.token-row-count {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bone);
+}
+
+.token-row-count output {
+  min-width: 1.5rem;
+  text-align: center;
+  font-size: var(--step-1);
+}
+
+.reminder {
+  color: var(--panic);
+}
+
+/* Sound on/off: top right of both screens. */
+.sound-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--step--1);
+  align-self: center;
+}
+
+.sound-toggle[aria-pressed="false"] {
+  color: var(--bone-dim);
+}
+
+.setup-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }

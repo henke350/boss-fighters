@@ -1,4 +1,9 @@
-import type { BossDefinition, GameState } from "@bfc/engine";
+import {
+  DIFFICULTY_LEVELS,
+  type BossDefinition,
+  type DifficultyLevel,
+  type GameState,
+} from "@bfc/engine";
 import type { ComponentChildren } from "preact";
 import { cardLabel, type CardLibrary } from "../cards/library";
 import type { CardKind } from "../ui/CardPicker";
@@ -16,6 +21,8 @@ interface Props {
   readonly bosses: readonly BossDefinition[];
   readonly bossId: string;
   readonly onBoss: (id: string) => void;
+  readonly difficulty: DifficultyLevel;
+  readonly onDifficulty: (level: DifficultyLevel) => void;
   readonly game: GameState;
   readonly library: CardLibrary;
   readonly draft: HeroDraft;
@@ -28,12 +35,18 @@ interface Props {
   readonly saveNotice: string | null;
   readonly lastLine: LogLine | undefined;
   readonly camera: ComponentChildren;
+  readonly soundToggle: ComponentChildren;
 }
 
 function lifeText(boss: BossDefinition): string {
   return boss.life.perHero
     ? `${boss.life.base} life + ${boss.life.perHero} per hero`
     : `${boss.life.base} life`;
+}
+
+function difficultyHint(boss: BossDefinition | undefined): string {
+  if (!boss?.difficulty) return "This boss is the same at every level.";
+  return "Higher levels make the boss's attacks and shields stronger.";
 }
 
 export function SetupScreen(props: Props) {
@@ -78,7 +91,10 @@ export function SetupScreen(props: Props) {
   return (
     <main class="setup">
       <section class="setup-main">
-        <h1 class="app-title">Boss Fight Companion</h1>
+        <header class="setup-head">
+          <h1 class="app-title">Boss Fight Companion</h1>
+          {props.soundToggle}
+        </header>
 
         <fieldset class="boss-choice">
           <legend>Choose a boss</legend>
@@ -95,9 +111,28 @@ export function SetupScreen(props: Props) {
                 {lifeText(boss)}, {boss.attacks.reduce((n, a) => n + (a.copies ?? 1), 0)} attack
                 cards
                 {boss.shields ? `, shields from round ${boss.shields.fromRound}` : ""}
+                {boss.enrage ? `, enraged from round ${boss.enrage.round}` : ""}
               </span>
             </label>
           ))}
+        </fieldset>
+
+        <fieldset class="difficulty">
+          <legend>Difficulty</legend>
+          <div class="difficulty-levels">
+            {DIFFICULTY_LEVELS.map((name, level) => (
+              <label key={name} class="difficulty-level">
+                <input
+                  type="radio"
+                  name="difficulty"
+                  checked={level === props.difficulty}
+                  onChange={() => props.onDifficulty(level as DifficultyLevel)}
+                />
+                <span>{name}</span>
+              </label>
+            ))}
+          </div>
+          <p class="hint">{difficultyHint(props.bosses.find((b) => b.id === props.bossId))}</p>
         </fieldset>
 
         <section class="group" aria-labelledby="group-title">

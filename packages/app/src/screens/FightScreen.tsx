@@ -1,14 +1,17 @@
 import {
   ACTIONS_PER_ROUND,
+  effectiveHandLimit,
   ROUND_PHASES,
+  STATUS_KINDS,
   type GameEvent,
   type GameState,
   type HeroState,
+  type StatusKind,
 } from "@bfc/engine";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
-import { PHASE_HELP, PHASE_NAME } from "../session/describe";
+import { PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
 import { Dialog } from "../ui/Dialog";
@@ -23,8 +26,10 @@ interface Props {
   readonly onPass: () => void;
   readonly onContinue: () => void;
   readonly onGiveUp: () => void;
+  readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
   readonly onNewFight: () => void;
   readonly camera: ComponentChildren;
+  readonly soundToggle: ComponentChildren;
 }
 
 export function FightScreen(props: Props) {
@@ -32,6 +37,8 @@ export function FightScreen(props: Props) {
   const prompt = game.prompt;
   const choosing = prompt.kind === "chooseStartingHero" || prompt.kind === "chooseHero";
   const [confirmGiveUp, setConfirmGiveUp] = useState(false);
+  const [tokensFor, setTokensFor] = useState<string | null>(null);
+  const tokenHero = game.heroes.find((h) => h.id === tokensFor);
 
   return (
     <main class="fight">
@@ -49,9 +56,10 @@ export function FightScreen(props: Props) {
               </li>
             ))}
           </ol>
+          {props.soundToggle}
         </nav>
 
-        <BossStage boss={game.boss} events={props.events} />
+        <BossStage bossId={game.bossDefinition.id} boss={game.boss} events={props.events} />
 
         <ol class="seats" aria-label="Heroes in seating order">
           {game.heroes.map((hero) => (
@@ -61,6 +69,7 @@ export function FightScreen(props: Props) {
               game={game}
               library={props.library}
               onChoose={choosing ? () => props.onChooseHero(hero.id) : undefined}
+              onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
             />
           ))}
         </ol>
@@ -78,6 +87,47 @@ export function FightScreen(props: Props) {
           </button>
         )}
       </aside>
+
+      {tokenHero && (
+        <Dialog title={`${tokenHero.name}'s status tokens`} onClose={() => setTokensFor(null)}>
+          <p>
+            Change the counts to match the table, for example after a Medical Bag or a hero ability.
+          </p>
+          <ul class="token-editor">
+            {STATUS_KINDS.map((status) => (
+              <li key={status} class={`token-row status-${status}`}>
+                <span class="token-row-name">{STATUS_NAME[status]}</span>
+                <span class="token-row-help">{STATUS_HELP[status]}</span>
+                <span class="token-row-count">
+                  <button
+                    type="button"
+                    class="quiet"
+                    aria-label={`Remove 1 ${STATUS_NAME[status]}`}
+                    disabled={tokenHero.statuses[status] === 0}
+                    onClick={() => props.onAdjustStatus(tokenHero.id, status, -1)}
+                  >
+                    −
+                  </button>
+                  <output>{tokenHero.statuses[status]}</output>
+                  <button
+                    type="button"
+                    class="quiet"
+                    aria-label={`Add 1 ${STATUS_NAME[status]}`}
+                    onClick={() => props.onAdjustStatus(tokenHero.id, status, 1)}
+                  >
+                    +
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div class="dialog-actions">
+            <button type="button" class="primary" onClick={() => setTokensFor(null)}>
+              Done
+            </button>
+          </div>
+        </Dialog>
+      )}
 
       {confirmGiveUp && (
         <Dialog title="A hero has fallen" onClose={() => setConfirmGiveUp(false)}>
@@ -136,20 +186,28 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
     case "action": {
       const hero = game.heroes.find((h) => h.id === prompt.heroId);
       const extra = hero?.immediateActions ?? 0;
+      const free = (hero?.freePlays ?? 0) > 0;
       return (
         <>
           <h2>{heroName(prompt.heroId)}'s turn</h2>
           <p>
-            {extra > 0
-              ? `Take your extra action now.`
-              : `${hero?.actionsLeft ?? 0} of ${ACTIONS_PER_ROUND} actions left. Scan a card to play it.`}
+            {free
+              ? "Scan the top card of your draw pile. It costs no action, and its Lightning is ignored."
+              : extra > 0
+                ? `Take your extra action now.`
+                : `${hero?.actionsLeft ?? 0} of ${ACTIONS_PER_ROUND} actions left. Scan a card or an item to use it.`}
           </p>
+          {!free && (hero?.statuses.panic ?? 0) > 0 && (
+            <p class="reminder">
+              Panic: shuffle your hand and play a random card. Items are not affected.
+            </p>
+          )}
           <div class="prompt-actions">
             <button type="button" class="primary" onClick={onPickCard}>
               Pick a card
             </button>
             <button type="button" class="quiet" onClick={onPass}>
-              Pass this action
+              {free ? "Skip the top card" : "Pass this action"}
             </button>
           </div>
         </>
@@ -182,9 +240,10 @@ interface SeatProps {
   readonly game: GameState;
   readonly library: CardLibrary;
   readonly onChoose: (() => void) | undefined;
+  readonly onEditTokens: (() => void) | undefined;
 }
 
-function Seat({ hero, game, library, onChoose }: SeatProps) {
+function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
   const planned = game.plannedAttacks[hero.id];
   const prompt = game.prompt;
   const isTurn =
@@ -201,7 +260,14 @@ function Seat({ hero, game, library, onChoose }: SeatProps) {
         {cardLabel(library, hero.heroCardId)} {cardLabel(library, hero.classCardId)}
       </span>
       <span class="seat-stats">
-        {hero.startingHealth} health, hand {hero.handLimit}
+        {hero.startingHealth} health, hand{" "}
+        {hero.statuses.paralysis > 0 ? (
+          <>
+            <s>{hero.handLimit}</s> {effectiveHandLimit(hero)}
+          </>
+        ) : (
+          hero.handLimit
+        )}
       </span>
       <span class="pips" aria-label={`${hero.actionsLeft} actions left`}>
         {pips.map((full, i) => (
@@ -216,13 +282,15 @@ function Seat({ hero, game, library, onChoose }: SeatProps) {
           <span class="incoming-value">{planned.value}</span>
           {planned.effects.length > 0 && (
             <span class="incoming-effects">
-              {planned.effects.map((e) => `${e.amount} ${e.status}`).join(", ")}
+              {planned.effects.map((e) => `${e.amount} ${STATUS_NAME[e.status]}`).join(", ")}
             </span>
           )}
         </span>
       )}
     </>
   );
+
+  const tokens = STATUS_KINDS.filter((status) => hero.statuses[status] > 0);
 
   return (
     <li class={`seat ${isTurn ? "seat-turn" : ""}`}>
@@ -232,6 +300,25 @@ function Seat({ hero, game, library, onChoose }: SeatProps) {
         </button>
       ) : (
         <div class="seat-body">{body}</div>
+      )}
+      {(tokens.length > 0 || onEditTokens) && (
+        <div class="seat-tokens">
+          {tokens.map((status) => (
+            <span key={status} class={`token status-${status}`} title={STATUS_HELP[status]}>
+              {STATUS_NAME[status]} {hero.statuses[status]}
+            </span>
+          ))}
+          {onEditTokens && (
+            <button
+              type="button"
+              class="quiet token-edit"
+              onClick={onEditTokens}
+              aria-label={`Change ${hero.name}'s status tokens`}
+            >
+              {tokens.length > 0 ? "Change" : "Status tokens"}
+            </button>
+          )}
+        </div>
       )}
     </li>
   );

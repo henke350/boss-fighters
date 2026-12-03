@@ -24,8 +24,14 @@ const EFFECT_LABEL: Record<EffectKind, string> = {
   draw: "Draw cards",
   loseHealth: "Lose health",
   poisonBoss: "Poison the boss",
+  cureStatus: "Remove own status tokens",
+  playTopCard: "Play the top card of the draw pile",
+  blockReaction: "Block the boss's next reaction",
   note: "Rule text",
 };
+
+/** Effects that have no number to fill in. */
+const NO_AMOUNT: readonly EffectKind[] = ["note", "playTopCard", "blockReaction"];
 
 interface EffectDraft {
   kind: EffectKind;
@@ -61,7 +67,11 @@ function toEffect(d: EffectDraft): CardEffect {
       return { kind: d.kind, amount: d.amount, target: d.target };
     case "loseHealth":
     case "poisonBoss":
+    case "cureStatus":
       return { kind: d.kind, amount: d.amount };
+    case "playTopCard":
+    case "blockReaction":
+      return { kind: d.kind };
     case "note":
       return { kind: "note", text: d.text.trim() };
   }
@@ -87,6 +97,9 @@ export function TeachCard({ cardId, expect, nameHint, onSave, onClose }: Props) 
   const [health, setHealth] = useState(10);
   const [handSize, setHandSize] = useState(3);
   const [effects, setEffects] = useState<EffectDraft[]>([newEffect()]);
+  const [actionKind, setActionKind] = useState<"action" | "item">("action");
+  /** Uses per hero per fight for an item; 0 = no limit. */
+  const [uses, setUses] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
 
   const update = (index: number, change: Partial<EffectDraft>) =>
@@ -97,7 +110,13 @@ export function TeachCard({ cardId, expect, nameHint, onSave, onClose }: Props) 
     const draft =
       expect === "heroOrClass"
         ? { id: cardId, name: name.trim(), kind: heroKind, health, handSize }
-        : { id: cardId, name: name.trim(), kind: "action", effects: effects.map(toEffect) };
+        : {
+            id: cardId,
+            name: name.trim(),
+            kind: actionKind,
+            effects: effects.map(toEffect),
+            ...(actionKind === "item" && uses > 0 ? { usesPerHero: uses } : {}),
+          };
     try {
       onSave(loadCard(draft, "This card"));
     } catch (error) {
@@ -151,104 +170,135 @@ export function TeachCard({ cardId, expect, nameHint, onSave, onClose }: Props) 
             </div>
           </>
         ) : (
-          <fieldset class="effects">
-            <legend>Effects, top to bottom</legend>
-            {effects.map((effect, i) => (
-              <div class="effect" key={i}>
-                <select
-                  aria-label={`Effect ${i + 1}`}
-                  value={effect.kind}
-                  onChange={(e) => update(i, { kind: e.currentTarget.value as EffectKind })}
-                >
-                  {Object.entries(EFFECT_LABEL).map(([kind, label]) => (
-                    <option key={kind} value={kind}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                {(effect.kind === "attack" || effect.kind === "support") && (
+          <>
+            <fieldset class="choice">
+              <legend>Kind of card</legend>
+              <label>
+                <input
+                  type="radio"
+                  name="action-kind"
+                  checked={actionKind === "action"}
+                  onChange={() => setActionKind("action")}
+                />
+                Hand card
+              </label>
+              <label>
+                <input
+                  type="radio"
+                  name="action-kind"
+                  checked={actionKind === "item"}
+                  onChange={() => setActionKind("item")}
+                />
+                Item (lies next to the device)
+              </label>
+            </fieldset>
+            {actionKind === "item" && (
+              <label>
+                Uses per hero per fight (0 = no limit)
+                <input type="number" min={0} value={uses} onInput={(e) => setUses(num(e))} />
+              </label>
+            )}
+            <fieldset class="effects">
+              <legend>Effects, top to bottom</legend>
+              {effects.map((effect, i) => (
+                <div class="effect" key={i}>
                   <select
-                    aria-label="Damage type"
-                    class={`type-${effect.damageType}`}
-                    value={effect.damageType}
-                    onChange={(e) => update(i, { damageType: e.currentTarget.value as DamageType })}
+                    aria-label={`Effect ${i + 1}`}
+                    value={effect.kind}
+                    onChange={(e) => update(i, { kind: e.currentTarget.value as EffectKind })}
                   >
-                    {DAMAGE_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
+                    {Object.entries(EFFECT_LABEL).map(([kind, label]) => (
+                      <option key={kind} value={kind}>
+                        {label}
                       </option>
                     ))}
                   </select>
-                )}
-                {effect.kind === "note" ? (
-                  <input
-                    aria-label="Rule text"
-                    class="grow"
-                    value={effect.text}
-                    onInput={(e) => update(i, { text: e.currentTarget.value })}
-                    placeholder="What the players should do"
-                  />
-                ) : (
-                  <input
-                    aria-label={effect.max === null ? "Value" : "Lowest value"}
-                    type="number"
-                    min={0}
-                    value={effect.amount}
-                    onInput={(e) => update(i, { amount: num(e) })}
-                  />
-                )}
-                {["attack", "support", "protection"].includes(effect.kind) && (
-                  <label class="inline">
-                    <input
-                      type="checkbox"
-                      checked={effect.max !== null}
+                  {(effect.kind === "attack" || effect.kind === "support") && (
+                    <select
+                      aria-label="Damage type"
+                      class={`type-${effect.damageType}`}
+                      value={effect.damageType}
                       onChange={(e) =>
-                        update(i, { max: e.currentTarget.checked ? effect.amount + 2 : null })
+                        update(i, { damageType: e.currentTarget.value as DamageType })
                       }
+                    >
+                      {DAMAGE_TYPES.map((type) => (
+                        <option key={type} value={type}>
+                          {type}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {effect.kind === "note" ? (
+                    <input
+                      aria-label="Rule text"
+                      class="grow"
+                      value={effect.text}
+                      onInput={(e) => update(i, { text: e.currentTarget.value })}
+                      placeholder="What the players should do"
                     />
-                    random up to
-                    {effect.max !== null && (
+                  ) : NO_AMOUNT.includes(effect.kind) ? null : (
+                    <input
+                      aria-label={effect.max === null ? "Value" : "Lowest value"}
+                      type="number"
+                      min={0}
+                      value={effect.amount}
+                      onInput={(e) => update(i, { amount: num(e) })}
+                    />
+                  )}
+                  {["attack", "support", "protection"].includes(effect.kind) && (
+                    <label class="inline">
                       <input
-                        aria-label="Highest value"
-                        type="number"
-                        min={effect.amount}
-                        value={effect.max}
-                        onInput={(e) => update(i, { max: num(e) })}
+                        type="checkbox"
+                        checked={effect.max !== null}
+                        onChange={(e) =>
+                          update(i, { max: e.currentTarget.checked ? effect.amount + 2 : null })
+                        }
                       />
-                    )}
-                  </label>
-                )}
-                {(effect.kind === "heal" || effect.kind === "draw") && (
-                  <select
-                    aria-label="Who"
-                    value={effect.target}
-                    onChange={(e) => update(i, { target: e.currentTarget.value as HeroTarget })}
-                  >
-                    <option value="self">this hero</option>
-                    <option value="chosen">a hero of choice</option>
-                    <option value="all">all heroes</option>
-                  </select>
-                )}
-                {effects.length > 1 && (
-                  <button
-                    type="button"
-                    class="quiet"
-                    aria-label={`Remove effect ${i + 1}`}
-                    onClick={() => setEffects(effects.filter((_, j) => j !== i))}
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            ))}
-            <button
-              type="button"
-              class="quiet"
-              onClick={() => setEffects([...effects, newEffect()])}
-            >
-              Add an effect
-            </button>
-          </fieldset>
+                      random up to
+                      {effect.max !== null && (
+                        <input
+                          aria-label="Highest value"
+                          type="number"
+                          min={effect.amount}
+                          value={effect.max}
+                          onInput={(e) => update(i, { max: num(e) })}
+                        />
+                      )}
+                    </label>
+                  )}
+                  {(effect.kind === "heal" || effect.kind === "draw") && (
+                    <select
+                      aria-label="Who"
+                      value={effect.target}
+                      onChange={(e) => update(i, { target: e.currentTarget.value as HeroTarget })}
+                    >
+                      <option value="self">this hero</option>
+                      <option value="chosen">a hero of choice</option>
+                      <option value="all">all heroes</option>
+                    </select>
+                  )}
+                  {effects.length > 1 && (
+                    <button
+                      type="button"
+                      class="quiet"
+                      aria-label={`Remove effect ${i + 1}`}
+                      onClick={() => setEffects(effects.filter((_, j) => j !== i))}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+              <button
+                type="button"
+                class="quiet"
+                onClick={() => setEffects([...effects, newEffect()])}
+              >
+                Add an effect
+              </button>
+            </fieldset>
+          </>
         )}
 
         {problem && (

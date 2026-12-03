@@ -50,7 +50,7 @@ describe("Session", () => {
     const session = twoHeroFight();
     const texts = session.log.map((l) => l.text);
     expect(texts.some((t) => /^Ana joins: \d+ health, hand of \d+\.$/.test(t))).toBe(true);
-    expect(texts).toContain("The fight begins. Training Golem has 28 life.");
+    expect(texts).toContain("The fight begins on Beginners. Training Golem has 28 life.");
     expect(texts.some((t) => /^Training Golem aims .+ at Ana\.$/.test(t))).toBe(true);
   });
 

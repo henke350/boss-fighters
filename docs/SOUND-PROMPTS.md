@@ -1,0 +1,91 @@
+# Sound effect prompts (ElevenLabs)
+
+Prompts for the app's own sound effects, generated in ElevenLabs Sound Effects. They are our own
+sounds for our own boss (Training Golem). They describe the game's events, not the original app's
+sounds.
+
+The sounds are made once and saved as files; the game only plays the files. It never calls
+ElevenLabs and never holds the API key.
+
+## Generate them with the script (recommended)
+
+The tables below are what the script reads: edit a prompt here, then generate that sound again.
+
+```
+npm run sounds -- --dry-run                 # list what would be made, spends nothing
+npm run sounds -- hit-melee shield-break    # make only these
+npm run sounds                              # make every sound that has no file yet
+npm run sounds -- --force hit-melee         # make one again, replacing its file
+```
+
+It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard init`), model
+`eleven_text_to_sound_v3`, prompt influence 0.55, and appends the shared style line below. Files go
+to `asset-packs/default/sounds/`. Durations must be 0.5–30 s.
+
+## Or generate them on the website
+
+- **Turn off sharing.** Under the prompt box, "Generations may be shared to Explore page ...":
+  click **Disable**.
+- **Set the duration by hand** (the `Auto` button). Short sounds use fewer credits, and the free
+  plan has few. Check the cost it shows before you press generate.
+- **Prompt influence 50–60 %** (the `30%` button). Higher keeps it closer to the text.
+- **Looping** only for the ambience sound.
+- The free plan is for personal, non-commercial use. That fits a hobby project, but check the
+  terms before you share the app.
+- Save the files as `asset-packs/default/sounds/<name>.mp3`, using the names below. M6 will load
+  them from there, so a sound can later be swapped without touching code.
+
+## Shared style
+
+Paste this at the end of each prompt so the sounds belong together:
+
+> Dark fantasy board game, tactile and punchy, dry studio sound, no music, no voice.
+
+## Try these first (free test)
+
+These five cover the most common moments in a fight.
+
+| File               | Duration | Prompt                                                                                                                 |
+| ------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `hit-melee.mp3`    | 0.6 s    | A heavy sword strike cracking into solid stone, sharp impact with a few small rock chips scattering.                   |
+| `shield-break.mp3` | 1.2 s    | A glowing magic stone shield cracking and then shattering into crystal shards, bright glassy burst that fades fast.    |
+| `golem-hurt.mp3`   | 1.0 s    | A huge stone golem grunting in pain, deep grinding rock rumble with gravel trickling down.                             |
+| `card-scan.mp3`    | 0.5 s    | A short soft magical chime confirming a card was read, warm and wooden, like a rune lighting up.                       |
+| `victory.mp3`      | 3.0 s    | A giant stone golem collapsing into rubble, a long rockslide crumble ending in settling dust, then a short warm swell. |
+
+## The rest of the set
+
+| File                 | Duration      | Prompt                                                                                                                        |
+| -------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `hit-ranged.mp3`     | 0.6 s         | An arrow whooshing past and thudding hard into stone, quick and dry.                                                          |
+| `hit-magic.mp3`      | 0.8 s         | A crackling arcane bolt bursting against rock, fizzing violet energy with a low thump.                                        |
+| `shield-hit.mp3`     | 0.5 s         | A blow glancing off a magic barrier, dull ringing hum like hitting a thick glass bell.                                        |
+| `poison-tick.mp3`    | 0.8 s         | A thick bubbling acid hiss sizzling on stone.                                                                                 |
+| `boss-attack.mp3`    | 1.0 s         | A massive stone fist slamming onto a wooden table, deep boom with a short rumble.                                             |
+| `enrage.mp3`         | 2.5 s         | A stone golem roaring in fury, rocks grinding and cracking as glowing embers flare up inside it.                              |
+| `round-start.mp3`    | 1.5 s         | A single low war drum hit followed by a soft rising metallic shimmer.                                                         |
+| `turn-change.mp3`    | 0.5 s         | A small wooden token sliding and clicking onto a board.                                                                       |
+| `ui-click.mp3`       | 0.5 s         | A crisp, quiet wooden click, like a game piece tapped on a table.                                                             |
+| `defeat.mp3`         | 2.5 s         | A low ominous horn fading out over a heavy stone door slamming shut.                                                          |
+| `forge-ambience.mp3` | 20 s, looping | Quiet background of a stone training yard at night: distant crackling fire, faint wind, an occasional far-off clank of metal. |
+
+## Cthulhu (second boss)
+
+Sea and horror sounds for the second boss, made with the same command, e.g.
+`npm run sounds -- tentacle-lash eldritch-whisper`.
+
+| File                   | Duration      | Prompt                                                                                                   |
+| ---------------------- | ------------- | -------------------------------------------------------------------------------------------------------- |
+| `tentacle-lash.mp3`    | 0.8 s         | A huge wet tentacle whipping through the air and slapping onto stone, heavy and slimy.                   |
+| `cthulhu-hurt.mp3`     | 1.2 s         | A vast sea creature groaning in pain, deep gurgling bellow with water splashing.                         |
+| `eldritch-whisper.mp3` | 2.0 s         | Unintelligible layered whispers swelling and fading, eerie and close, with a faint low drone underneath. |
+| `tentacle-regrow.mp3`  | 1.0 s         | Wet, squelching flesh stretching and knitting back together, short and gross.                            |
+| `cthulhu-rise.mp3`     | 3.0 s         | A colossal creature rising out of the sea, roaring water, a huge deep otherworldly roar.                 |
+| `cthulhu-defeat.mp3`   | 3.0 s         | A giant creature collapsing into the sea, a long fading groan, a heavy splash, then quiet waves.         |
+| `abyss-ambience.mp3`   | 20 s, looping | Night sea around a drowned stone city: slow heavy waves, distant deep rumbles, faint wind, no voices.    |
+
+## Checklist
+
+- [ ] Sharing to Explore disabled
+- [ ] Five test sounds generated and saved under `asset-packs/default/sounds/`
+- [ ] Each sound checked: short, no music or voice, not too loud next to the others

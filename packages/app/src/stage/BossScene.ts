@@ -1,9 +1,20 @@
 /**
- * The animated part of the boss stage (PixiJS). Placeholder art drawn in code, so nothing from
- * the original app is needed. M6 replaces it with asset-pack sprites and richer effects.
+ * The animated part of the boss stage (PixiJS). Uses the boss's pictures from the asset pack
+ * (idle, hurt, enraged, defeated) when there are any; otherwise placeholder art drawn in code,
+ * so nothing from the original app is ever needed.
  */
 import type { DamageType, GameEvent } from "@bfc/engine";
-import { Application, Container, Graphics, Text, type Ticker } from "pixi.js";
+import {
+  Application,
+  Assets,
+  Container,
+  Graphics,
+  Sprite,
+  Text,
+  type Texture,
+  type Ticker,
+} from "pixi.js";
+import { POSES, type BossArt, type Pose } from "../assets/packs";
 
 export const DAMAGE_COLOR: Record<DamageType | "poison", number> = {
   melee: 0xd0603f,
@@ -16,6 +27,23 @@ const STONE = 0x6f7a73;
 const STONE_DARK = 0x535d58;
 const STONE_LIGHT = 0x8a948b;
 const EMBER = 0xf0b24a;
+const ABYSS = 0x24443f;
+const ABYSS_DARK = 0x16302c;
+const ABYSS_LIGHT = 0x3d6a5f;
+const ELDRITCH = 0x9fe6c1;
+
+/** Height of the boss figure in scene units, before fitting it to the stage. */
+const FIGURE_HEIGHT = 300;
+/** How long the hurt pose shows after a hit, in ticker frames (about 60 per second). */
+const HURT_FRAMES = 40;
+
+/** Which code-drawn figure stands in for a boss without pictures. */
+export type Placeholder = "golem" | "deep-one";
+
+export interface SceneOptions {
+  readonly art: BossArt | null;
+  readonly placeholder: Placeholder;
+}
 
 interface Particle {
   readonly view: Container;
@@ -32,16 +60,26 @@ export class BossScene {
   readonly #eyes = new Graphics();
   readonly #particles: Particle[] = [];
   readonly #calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  readonly #options: SceneOptions;
+  #sprite: Sprite | null = null;
+  #textures: Partial<Record<Pose, Texture>> = {};
   #ready = false;
   #destroyed = false;
   #shake = 0;
   #flash = 0;
+  #hurt = 0;
+  #enraged = false;
   #defeated = 0;
+
+  constructor(options: SceneOptions) {
+    this.#options = options;
+  }
 
   async mount(host: HTMLElement): Promise<void> {
     await Promise.all([
       this.#app.init({ resizeTo: host, backgroundAlpha: 0, antialias: true }),
       document.fonts.load('48px "IM Fell English SC"').catch(() => undefined),
+      this.#loadArt(),
     ]);
     if (this.#destroyed) {
       this.#app.destroy(true, { children: true });
@@ -49,15 +87,48 @@ export class BossScene {
     }
     this.#ready = true;
     host.appendChild(this.#app.canvas);
-    this.#figure.addChild(drawGolem(), this.#eyes);
-    drawEyes(this.#eyes);
+
+    const idle = this.#textures.idle;
+    if (idle) {
+      this.#sprite = new Sprite(idle);
+      this.#sprite.anchor.set(0.5);
+      this.#sprite.scale.set(FIGURE_HEIGHT / idle.height);
+      this.#figure.addChild(this.#sprite);
+    } else if (this.#options.placeholder === "deep-one") {
+      this.#figure.addChild(drawDeepOne(), this.#eyes);
+      drawDeepOneEyes(this.#eyes);
+    } else {
+      this.#figure.addChild(drawGolem(), this.#eyes);
+      drawGolemEyes(this.#eyes);
+    }
     this.#app.stage.addChild(this.#figure);
     this.#app.ticker.add(this.#tick);
+  }
+
+  /** Load every pose picture. A picture that fails to load is skipped (placeholder instead). */
+  async #loadArt(): Promise<void> {
+    const poses = this.#options.art?.poses ?? {};
+    await Promise.all(
+      POSES.map(async (pose) => {
+        const url = poses[pose];
+        if (!url) return;
+        try {
+          this.#textures[pose] = await Assets.load<Texture>(url);
+        } catch (error) {
+          console.warn(`Could not load the ${pose} picture`, error);
+        }
+      }),
+    );
   }
 
   destroy(): void {
     this.#destroyed = true;
     if (this.#ready) this.#app.destroy(true, { children: true });
+  }
+
+  /** Enraged bosses use their enraged picture and glow (rulebook p. 10). */
+  setEnraged(enraged: boolean): void {
+    this.#enraged = enraged;
   }
 
   /** Show the effects of the latest command. */
@@ -73,18 +144,14 @@ export class BossScene {
         delay += 160;
       } else if (event.type === "shieldBroken") {
         this.#burst(DAMAGE_COLOR[event.damageType], 18);
+      } else if (event.type === "bossHealed") {
+        this.#floater(`+${event.amount}`, ELDRITCH, delay, 0.9);
+        delay += 200;
       } else if (event.type === "won") {
         this.#defeated = 0.001;
-        this.#burst(STONE_LIGHT, 40);
+        this.#burst(this.#options.placeholder === "deep-one" ? ABYSS_LIGHT : STONE_LIGHT, 40);
       }
     }
-  }
-
-  /** Back to an undefeated boss, e.g. for a new fight. */
-  reset(): void {
-    this.#defeated = 0;
-    this.#figure.alpha = 1;
-    this.#figure.rotation = 0;
   }
 
   #hit(amount: number, color: number, delay: number): void {
@@ -92,6 +159,7 @@ export class BossScene {
       if (!this.#ready || this.#destroyed) return;
       this.#shake = this.#calm ? 0 : Math.min(18, 5 + amount * 2);
       this.#flash = 1;
+      this.#hurt = HURT_FRAMES;
       this.#floater(`−${amount}`, color, 0, 1);
     }, delay);
   }
@@ -136,22 +204,37 @@ export class BossScene {
     }
   }
 
+  /** The picture for the boss's current state; falls back to idle when a pose is missing. */
+  #currentTexture(): Texture | undefined {
+    const t = this.#textures;
+    if (this.#defeated > 0) return t.defeated ?? t.idle;
+    if (this.#hurt > 0 && t.hurt) return t.hurt;
+    if (this.#enraged && t.enraged) return t.enraged;
+    return t.idle;
+  }
+
   readonly #tick = (ticker: Ticker): void => {
     const { width, height } = this.#app.screen;
     const scale = Math.min(1.1, height / 300, width / 340);
     const t = ticker.lastTime / 1000;
-    const breathe = this.#calm ? 0 : Math.sin(t * 1.6) * 0.015;
+    const breathe = this.#calm || this.#defeated > 0 ? 0 : Math.sin(t * 1.6) * 0.015;
 
     const shakeX = this.#shake ? (Math.random() - 0.5) * this.#shake : 0;
     this.#shake = Math.max(0, this.#shake - ticker.deltaTime * 0.9);
+    this.#hurt = Math.max(0, this.#hurt - ticker.deltaTime);
     this.#figure.position.set(width / 2 + shakeX, height * 0.56);
     this.#figure.scale.set(scale * (1 - breathe * 0.4), scale * (1 + breathe));
 
     this.#flash = Math.max(0, this.#flash - ticker.deltaTime * 0.06);
-    this.#figure.tint = this.#flash > 0 ? 0xffc9b8 : 0xffffff;
+    const rage = this.#enraged && !this.#textures.enraged ? 0xffb0a0 : 0xffffff;
+    this.#figure.tint = this.#flash > 0 ? 0xffc9b8 : rage;
     this.#eyes.alpha = 0.75 + (this.#calm ? 0.25 : Math.sin(t * 3) * 0.25);
 
-    if (this.#defeated > 0 && this.#defeated < 1) {
+    if (this.#sprite) {
+      const texture = this.#currentTexture();
+      if (texture && this.#sprite.texture !== texture) this.#sprite.texture = texture;
+    } else if (this.#defeated > 0 && this.#defeated < 1) {
+      // Placeholder art has no defeated picture: it topples and fades instead.
       this.#defeated = Math.min(1, this.#defeated + ticker.deltaTime * 0.012);
       this.#figure.alpha = 1 - this.#defeated;
       this.#figure.rotation = this.#defeated * 0.35;
@@ -197,9 +280,54 @@ function drawGolem(): Graphics {
   return g;
 }
 
-function drawEyes(g: Graphics): void {
+function drawGolemEyes(g: Graphics): void {
   g.circle(-16, -94, 8).fill(EMBER);
   g.circle(16, -94, 8).fill(EMBER);
   g.circle(-16, -94, 16).fill({ color: EMBER, alpha: 0.18 });
   g.circle(16, -94, 16).fill({ color: EMBER, alpha: 0.18 });
+}
+
+/** A winged, tentacle-faced sea horror (original placeholder art). */
+function drawDeepOne(): Graphics {
+  const g = new Graphics();
+  // Ragged wings behind the body
+  g.poly([-40, -40, -170, -120, -150, -60, -175, -20, -130, 0, -60, 20]).fill(ABYSS_DARK);
+  g.poly([40, -40, 170, -120, 150, -60, 175, -20, 130, 0, 60, 20]).fill(ABYSS_DARK);
+  // Hunched body and arms
+  g.roundRect(-78, -40, 156, 140, 46).fill(ABYSS);
+  g.roundRect(-118, -10, 44, 100, 20).fill(ABYSS_DARK);
+  g.roundRect(74, -10, 44, 100, 20).fill(ABYSS_DARK);
+  // Clawed hands
+  for (const x of [-96, 96]) {
+    for (const dx of [-14, 0, 14]) {
+      g.moveTo(x + dx, 86)
+        .lineTo(x + dx * 1.4, 110)
+        .stroke({ width: 5, color: ABYSS_LIGHT });
+    }
+  }
+  // Domed head
+  g.ellipse(0, -84, 62, 56).fill(ABYSS_LIGHT);
+  g.ellipse(-18, -104, 22, 14).fill({ color: 0xffffff, alpha: 0.06 });
+  // Face tentacles, curling down over the chest
+  const tentacles: [number, number][] = [
+    [-34, -14],
+    [-18, 10],
+    [-4, 24],
+    [10, 22],
+    [24, 8],
+    [38, -10],
+  ];
+  for (const [x, curl] of tentacles) {
+    g.moveTo(x * 0.8, -50)
+      .bezierCurveTo(x * 1.1, 0, x + curl, 30, x + curl * 0.6, 64)
+      .stroke({ width: 10, color: ABYSS_LIGHT, cap: "round" });
+  }
+  return g;
+}
+
+function drawDeepOneEyes(g: Graphics): void {
+  g.ellipse(-24, -88, 9, 5).fill(ELDRITCH);
+  g.ellipse(24, -88, 9, 5).fill(ELDRITCH);
+  g.ellipse(-24, -88, 18, 11).fill({ color: ELDRITCH, alpha: 0.18 });
+  g.ellipse(24, -88, 18, 11).fill({ color: ELDRITCH, alpha: 0.18 });
 }

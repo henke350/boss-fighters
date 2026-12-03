@@ -30,6 +30,12 @@ export function effectSummary(effect: CardEffect): string {
       return `Lose ${effect.amount} health`;
     case "poisonBoss":
       return `Poison the boss ${effect.amount}`;
+    case "cureStatus":
+      return `Remove up to ${effect.amount} of your status tokens`;
+    case "playTopCard":
+      return "Play the top card of your draw pile";
+    case "blockReaction":
+      return "Block the boss's next reaction";
     case "note":
       return "Rule text";
   }

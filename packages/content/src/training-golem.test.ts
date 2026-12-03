@@ -42,12 +42,13 @@ describe("scripted fight: Training Golem", () => {
       createGame({ boss: golem, cards: PRACTICE_CARDS, seed: "golem-1" }),
       { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
       { type: "addHero", name: "Ben", heroCardId: CARD.gnome, classCardId: CARD.sorcerer },
-      { type: "startFight" },
+      // Advanced: factor 0.8 + 1 × 0.225 ≈ 1, so attacks and shields are as written.
+      { type: "startFight", difficulty: 1 },
     );
     expect(state.boss.life).toBe(28); // 20 + 4 per hero
 
     // Round 1: no shields yet, so all damage hits the golem directly.
-    ({ state } = run(
+    const r1 = run(
       state,
       { type: "chooseStartingHero", heroId: "hero-1" },
       play(CARD.ironClub), //   Ana: 3 -> 25
@@ -57,9 +58,14 @@ describe("scripted fight: Training Golem", () => {
       play(CARD.towerShield),
       { type: "chooseHero", heroId: "hero-2" }, // Ana protects Ben
       play(CARD.longBow), //    Ben: 3 -> 12
-    ));
+    );
+    state = r1.state;
+    const round1 = r1.events;
     expect(state.boss.life).toBe(12);
     expect(state.phase).toBe("attack");
+    // Below half life (14 of 28), Cracked Core fired once and gave every shield 1.
+    expect(round1).toContainEqual({ type: "abilityTriggered", index: 0, name: "Cracked Core" });
+    expect(state.boss.shields).toEqual({ melee: 1, ranged: 1, magic: 1 });
 
     // Attack, Status, Discard, Draw, then round 2 with shields melee 4 / ranged 3 / magic 5.
     ({ state } = run(state, confirm, confirm, confirm, confirm));

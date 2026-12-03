@@ -7,8 +7,16 @@
 export const DAMAGE_TYPES = ["melee", "ranged", "magic"] as const;
 export type DamageType = (typeof DAMAGE_TYPES)[number];
 
-/** Status tokens a hero can receive from a boss attack. Tracked on the table, not in the app. */
-export type StatusKind = "poison" | "panic" | "paralysis" | "fire" | "curse";
+/**
+ * Status tokens a hero can receive, mostly from boss attacks (rulebook p. 8, 12–15). The app
+ * counts them per hero and reminds the players when they matter.
+ */
+export const STATUS_KINDS = ["poison", "panic", "paralysis", "fire", "curse"] as const;
+export type StatusKind = (typeof STATUS_KINDS)[number];
+
+/** The 4 difficulty levels, chosen before each fight (rulebook p. 10). Index = level. */
+export const DIFFICULTY_LEVELS = ["Beginners", "Advanced", "Professionals", "Insane"] as const;
+export type DifficultyLevel = 0 | 1 | 2 | 3;
 
 /**
  * A number, or a random whole number between min and max (both included, equal chances).
@@ -35,6 +43,15 @@ export type CardEffect =
   | { readonly kind: "loseHealth"; readonly amount: number }
   /** Puts Poison on the boss: 1 damage per token in each Status phase (p. 11). */
   | { readonly kind: "poisonBoss"; readonly amount: number }
+  /** Medical Bag: remove up to this many of your own status tokens (rulebook p. 13). */
+  | { readonly kind: "cureStatus"; readonly amount: number }
+  /**
+   * Lucky Charm: play the top card of your draw pile as part of this Action. That card costs no
+   * Action, and its Lightning is ignored (rulebook p. 9, 13).
+   */
+  | { readonly kind: "playTopCard" }
+  /** Anti-Boss-3000: the boss's next reaction ability does not happen (rulebook p. 11). */
+  | { readonly kind: "blockReaction" }
   /** Special rules text for the players to resolve themselves. */
   | { readonly kind: "note"; readonly text: string };
 
@@ -56,7 +73,18 @@ export interface ActionCardDefinition extends CardBase {
   readonly effects: readonly CardEffect[];
 }
 
-export type CardDefinition = HeroCardDefinition | ActionCardDefinition;
+/**
+ * Items lie next to the device; using one is an Action (rulebook p. 9). Items are not hand
+ * cards, so Panic does not apply to them (p. 13).
+ */
+export interface ItemCardDefinition extends CardBase {
+  readonly kind: "item";
+  readonly effects: readonly CardEffect[];
+  /** How often each hero may use it per fight, e.g. 1 for the Healing Potion (p. 9). */
+  readonly usesPerHero?: number;
+}
+
+export type CardDefinition = HeroCardDefinition | ActionCardDefinition | ItemCardDefinition;
 
 /** All known cards, keyed by QR id. */
 export type CardCatalog = Readonly<Record<number, CardDefinition>>;
@@ -83,6 +111,94 @@ export interface BossShieldDefinition {
   readonly discardOverkill?: boolean;
 }
 
+/**
+ * How attack and shield values scale with the difficulty level:
+ * value × (base + level × perLevel), rounded, at least 1. Mirrors the original app's
+ * `_scaleBase` / `_scaleDifficultyFactor` fields (docs/ANALYSIS.md §5.2, §7; the formula is
+ * inferred, not confirmed). Without it, values are used as written at every level.
+ */
+export interface BossDifficultyDefinition {
+  readonly base: number;
+  readonly perLevel: number;
+}
+
+/**
+ * From a set round on, the boss is enraged and every attack gets stronger (rulebook p. 10, 13).
+ * Mirrors the original's `_enrageRound` / `_enrageGain` (docs/ANALYSIS.md §5.2).
+ */
+export interface BossEnrageDefinition {
+  readonly round: number;
+  /** Added to every planned attack while enraged. */
+  readonly attackBonus: number;
+}
+
+/**
+ * Which heroes a boss ability hits. "active": the hero whose action set it off (a random hero
+ * when no hero is acting). Abilities aimed at e.g. "the hero with the most health" (p. 9) need
+ * health the app doesn't track; describe those with a message instead.
+ */
+export type AbilityTarget = "active" | "all" | "random";
+
+/** When a boss ability goes off (rulebook p. 9: the kinds of boss abilities). */
+export type AbilityTrigger =
+  /**
+   * Each round, after the boss planned its attacks and raised its shields. Optional filters:
+   * only in round `round`, or from round `from` (default 1) every `every` rounds (default 1).
+   */
+  | {
+      readonly on: "roundStart";
+      readonly round?: number;
+      readonly from?: number;
+      readonly every?: number;
+    }
+  /** Once, when boss life drops to or below this percentage of its starting life. */
+  | { readonly on: "lifeAtMost"; readonly percent: number }
+  /**
+   * A reaction: a hero plays a card (or uses an item) with an effect of this kind and/or damage
+   * type. Fires when the card is scanned, before its effects. Anti-Boss-3000 cancels it (p. 11).
+   */
+  | {
+      readonly on: "cardPlayed";
+      readonly effect?: CardEffect["kind"];
+      readonly damageType?: DamageType;
+    }
+  /** A boss shield (of this type, or any) is broken. */
+  | { readonly on: "shieldBroken"; readonly damageType?: DamageType };
+
+/** What a boss ability does. Mirrors a subset of the original's trigger actions (ANALYSIS §5.2). */
+export type AbilityAction =
+  /** Text shown to the players, e.g. special rules they resolve on the table. */
+  | { readonly do: "message"; readonly text: string }
+  /** The boss regains life, never above its starting life. */
+  | { readonly do: "healBoss"; readonly amount: number }
+  /** Adds to a boss shield (or all three), even outside the Shield phase. */
+  | {
+      readonly do: "raiseShield";
+      readonly damageType: DamageType | "all";
+      readonly amount: number;
+    }
+  /** Adds damage to this round's planned attacks against the target heroes. */
+  | { readonly do: "strengthenAttacks"; readonly amount: number; readonly target: AbilityTarget }
+  /** Gives the target heroes status tokens. */
+  | {
+      readonly do: "giveStatus";
+      readonly status: StatusKind;
+      readonly amount: number;
+      readonly target: AbilityTarget;
+    }
+  /** The target heroes lose health right away (on the table). */
+  | { readonly do: "damageHeroes"; readonly amount: number; readonly target: AbilityTarget }
+  /** The boss becomes enraged now, even before its enrage round. */
+  | { readonly do: "enrage" };
+
+export interface BossAbilityDefinition {
+  readonly name: string;
+  readonly when: AbilityTrigger;
+  readonly then: readonly AbilityAction[];
+  /** Fires at most once per fight. `lifeAtMost` abilities always fire only once. */
+  readonly once?: boolean;
+}
+
 export interface BossDefinition {
   readonly id: string;
   readonly name: string;
@@ -95,4 +211,7 @@ export interface BossDefinition {
    */
   readonly attacks: readonly BossAttackDefinition[];
   readonly shields?: BossShieldDefinition;
+  readonly difficulty?: BossDifficultyDefinition;
+  readonly enrage?: BossEnrageDefinition;
+  readonly abilities?: readonly BossAbilityDefinition[];
 }

@@ -8,6 +8,8 @@ import type {
   CardCatalog,
   CardEffect,
   DamageType,
+  DifficultyLevel,
+  StatusKind,
 } from "./definitions";
 import type { RngState } from "./rng";
 
@@ -44,7 +46,26 @@ export interface HeroState {
   readonly actionsLeft: number;
   /** Extra actions from Lightning that this hero must take right now (p. 7). */
   readonly immediateActions: number;
+  /** Status tokens on the hero card (p. 8, 12–15). */
+  readonly statuses: Readonly<Record<StatusKind, number>>;
+  /** Cards this hero may play without spending an Action (Lucky Charm, p. 13). */
+  readonly freePlays: number;
+  /** How often this hero used each item this fight, by card id (Healing Potion limit, p. 9). */
+  readonly itemsUsed: Readonly<Record<number, number>>;
 }
+
+/** A hero's hand limit after Paralysis: −1 per token, in the Discard and Draw phases (p. 14). */
+export function effectiveHandLimit(hero: HeroState): number {
+  return Math.max(0, hero.handLimit - hero.statuses.paralysis);
+}
+
+export const NO_STATUSES: Readonly<Record<StatusKind, number>> = {
+  poison: 0,
+  panic: 0,
+  paralysis: 0,
+  fire: 0,
+  curse: 0,
+};
 
 export interface PlannedAttack {
   readonly name: string;
@@ -61,6 +82,8 @@ export interface BossState {
   readonly shields: Readonly<Record<DamageType, number>> | null;
   /** Poison tokens on the boss: 1 damage each Status phase (p. 11). */
   readonly poison: number;
+  /** Enraged bosses hit harder (p. 10, 13). */
+  readonly enraged: boolean;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
@@ -89,6 +112,8 @@ export interface GameState {
   readonly phase: RoundPhase;
   readonly prompt: Prompt;
   readonly rng: RngState;
+  /** Chosen before the fight (p. 10). Scales boss attacks and shields. */
+  readonly difficulty: DifficultyLevel;
   readonly bossDefinition: BossDefinition;
   readonly cards: CardCatalog;
   /** Heroes in clockwise seating order (turn order, p. 6). */
@@ -100,4 +125,8 @@ export interface GameState {
   /** Damage types of Attacks (not Supports) played this round, for the Support rule (p. 6). */
   readonly attackTypesPlayed: readonly DamageType[];
   readonly pendingCard: PendingCard | null;
+  /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
+  readonly reactionBlocks: number;
+  /** Indices of boss abilities that may not fire again (once-only abilities that fired). */
+  readonly abilitiesUsed: readonly number[];
 }

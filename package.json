@@ -22,11 +22,13 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
     "schema": "npm run schema -w @bfc/content",
+    "sounds": "tsx tools/sounds/generate.ts",
     "cards:names": "tsx tools/cards/card-names.ts",
     "tauri": "tauri",
     "package": "tsx tools/package/make-portable.ts"
   },
   "devDependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.81.0",
     "@eslint/js": "^10.0.1",
     "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^22.20.7",

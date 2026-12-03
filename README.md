@@ -4,7 +4,7 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M4 done, portable Windows exe**; next: M5, full mechanics)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M5 done, full mechanics, boss art and a second boss (Cthulhu)**; next: M6, juice: animation, effects and sound)
 
 ## Layout
 
@@ -43,16 +43,17 @@ The app knows the invented practice deck out of the box. For your physical cards
 
 ## Everyday commands
 
-| Command               | What it does                                                                              |
-| --------------------- | ----------------------------------------------------------------------------------------- |
-| `npm run dev`         | Start the app with live reload.                                                           |
-| `npm test`            | Run all unit tests once (`npm run test:watch` keeps them running).                        |
-| `npm run cards:names` | Write card-name hints to `work/cards/card-names.json` from the Stage 1 card table.        |
-| `npm run schema`      | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`.             |
-| `npm run check`       | Type-check, lint, format check and tests: run before every commit.                        |
-| `npm run package`     | Build the portable Windows app into `release/BossFight/` (needs Rust and VS Build Tools). |
-| `npm run build`       | Production build into `packages/app/dist`.                                                |
-| `npm run format`      | Auto-format all files with Prettier.                                                      |
+| Command               | What it does                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `npm run dev`         | Start the app with live reload.                                                             |
+| `npm test`            | Run all unit tests once (`npm run test:watch` keeps them running).                          |
+| `npm run cards:names` | Write card-name hints to `work/cards/card-names.json` from the Stage 1 card table.          |
+| `npm run sounds`      | Generate the sound effects in docs/SOUND-PROMPTS.md with ElevenLabs (`-- --dry-run` first). |
+| `npm run schema`      | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`.               |
+| `npm run check`       | Type-check, lint, format check and tests: run before every commit.                          |
+| `npm run package`     | Build the portable Windows app into `release/BossFight/` (needs Rust and VS Build Tools).   |
+| `npm run build`       | Production build into `packages/app/dist`.                                                  |
+| `npm run format`      | Auto-format all files with Prettier.                                                        |
 
 ## Ground rules
 

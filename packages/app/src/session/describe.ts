@@ -1,7 +1,15 @@
 /**
  * Plain-English text for engine events and prompts. The engine sends data; the words live here.
  */
-import type { DamageType, GameEvent, GameState, RejectReason, RoundPhase } from "@bfc/engine";
+import {
+  DIFFICULTY_LEVELS,
+  type DamageType,
+  type GameEvent,
+  type GameState,
+  type RejectReason,
+  type RoundPhase,
+  type StatusKind,
+} from "@bfc/engine";
 
 export type Tone = "info" | "boss" | "good" | "bad" | "warn";
 
@@ -11,6 +19,24 @@ export interface Line {
 }
 
 const TYPE_NAME: Record<DamageType, string> = { melee: "Melee", ranged: "Ranged", magic: "Magic" };
+
+export const STATUS_NAME: Record<StatusKind, string> = {
+  poison: "Poison",
+  panic: "Panic",
+  paralysis: "Paralysis",
+  fire: "Fire",
+  curse: "Curse",
+};
+
+/** What each status token means at the table (rulebook p. 8, 12–15). */
+export const STATUS_HELP: Record<StatusKind, string> = {
+  poison: "Lose 1 health per token in the Status phase. Kept until the end of the fight.",
+  panic: "Play hand cards at random. Discard 1 Panic after each card. Items are not affected.",
+  paralysis:
+    "Hand limit −1 per token in the Discard and Draw phases. Kept until the end of the fight.",
+  fire: "Status phase, per token: draw a card, then remove it from the fight, or discard it and lose 2 health.",
+  curse: "Drawn face-down; turn it over at the start of the next Action phase.",
+};
 
 export const PHASE_NAME: Record<RoundPhase, string> = {
   planning: "Planning",
@@ -27,8 +53,9 @@ export const PHASE_HELP: Partial<Record<RoundPhase, string>> = {
   attack:
     "Each hero takes the damage shown on their seat and any status tokens. Mark it on your counters.",
   status: "Resolve the status tokens on your heroes, such as Poison or Fire.",
-  discard: "Discard the cards you played, and any hand cards above your hand limit.",
-  draw: "Draw cards up to your hand limit.",
+  discard:
+    "Discard the cards you played, and any hand cards above your hand limit (Paralysis lowers it).",
+  draw: "Draw cards up to your hand limit (Paralysis lowers it).",
 };
 
 const REJECTED: Record<RejectReason, string> = {
@@ -41,14 +68,17 @@ const REJECTED: Record<RejectReason, string> = {
   cardAlreadyInGroup: "That card is already in the group.",
   tooManyHeroes: "A fight has at most 4 heroes.",
   notEnoughHeroes: "Add at least 2 heroes to start.",
+  itemUsedUp: "This hero has already used that item as often as allowed this fight.",
+  badDifficulty: "Pick a difficulty level.",
+  playTopCardFirst: "First play the top card of your draw pile (or pass it).",
 };
 
 export function rejectionText(reason: RejectReason): string {
   return REJECTED[reason];
 }
 
-function statusList(effects: readonly { status: string; amount: number }[]): string {
-  return effects.map((e) => `${e.amount} ${e.status}`).join(", ");
+function statusList(effects: readonly { status: StatusKind; amount: number }[]): string {
+  return effects.map((e) => `${e.amount} ${STATUS_NAME[e.status]}`).join(", ");
 }
 
 function plural(n: number, word: string): string {
@@ -80,7 +110,10 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "heroRemoved":
       return { text: `${hero(event.heroId)} left the group.`, tone: "info" };
     case "fightStarted":
-      return { text: `The fight begins. ${boss} has ${event.bossLife} life.`, tone: "boss" };
+      return {
+        text: `The fight begins on ${DIFFICULTY_LEVELS[event.difficulty]}. ${boss} has ${event.bossLife} life.`,
+        tone: "boss",
+      };
     case "roundStarted":
       return { text: `Round ${event.round}.`, tone: "info" };
     case "attackPlanned": {
@@ -137,6 +170,12 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       const who = hero(event.heroId);
       const n = event.amount;
       if (event.kind === "loseHealth") return { text: `${who} loses ${n} health.`, tone: "bad" };
+      if (event.kind === "cureStatus") {
+        return {
+          text: `${who} removes up to ${plural(n, "status token")}. Tap them on the seat to remove.`,
+          tone: "good",
+        };
+      }
       const verb = event.kind === "heal" ? `heals ${n}` : `draws ${plural(n, "card")}`;
       const verbChosen = event.kind === "heal" ? `heal ${n}` : `draw ${plural(n, "card")}`;
       if (event.target === "self") return { text: `${who} ${verb}.`, tone: "good" };
@@ -153,6 +192,59 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     }
     case "heroUnharmed":
       return { text: `${hero(event.heroId)} is unharmed.`, tone: "good" };
+    case "statusChanged": {
+      const name = STATUS_NAME[event.status];
+      return event.change > 0
+        ? {
+            text: `${hero(event.heroId)} gets ${event.change} ${name} (${event.total}).`,
+            tone: "bad",
+          }
+        : {
+            text: `${hero(event.heroId)} loses ${-event.change} ${name} (${event.total} left).`,
+            tone: "good",
+          };
+    }
+    case "statusTick":
+      return event.status === "poison"
+        ? { text: `Poison: ${hero(event.heroId)} loses ${event.amount} health.`, tone: "bad" }
+        : {
+            text: `Fire: ${hero(event.heroId)} draws ${plural(event.amount, "card")}, one at a time. Remove each from the fight, or discard it and lose 2 health.`,
+            tone: "bad",
+          };
+    case "cursesRevealed":
+      return {
+        text: `${hero(event.heroId)} turns over ${plural(event.amount, "face-down curse")}.`,
+        tone: "bad",
+      };
+    case "freePlay":
+      return {
+        text: `${hero(event.heroId)} plays the top card of their draw pile: scan it. It costs no action, and its Lightning is ignored.`,
+        tone: "good",
+      };
+    case "bossEnraged":
+      return { text: `${boss} is enraged! Its attacks get stronger.`, tone: "boss" };
+    case "abilityTriggered":
+      return { text: `${boss}: ${event.name}.`, tone: "boss" };
+    case "abilityBlocked":
+      return { text: `${event.name} is blocked and doesn't happen.`, tone: "good" };
+    case "reactionBlockAdded":
+      return { text: `The boss's next reaction will be blocked.`, tone: "good" };
+    case "bossMessage":
+      return { text: event.text, tone: "boss" };
+    case "bossHealed":
+      return { text: `${boss} heals ${event.amount}, now ${event.life} life.`, tone: "bad" };
+    case "shieldRaised":
+      return {
+        text: `${TYPE_NAME[event.damageType]} shield +${event.amount}, now ${event.value}.`,
+        tone: "boss",
+      };
+    case "attackStrengthened":
+      return {
+        text: `The attack on ${hero(event.heroId)} ${event.by > 0 ? "rises" : "drops"} to ${event.value}.`,
+        tone: event.by > 0 ? "bad" : "good",
+      };
+    case "heroDamaged":
+      return { text: `${hero(event.heroId)} loses ${event.amount} health.`, tone: "bad" };
     case "won":
       return { text: `${boss} is defeated in round ${event.round}!`, tone: "good" };
     case "lost":

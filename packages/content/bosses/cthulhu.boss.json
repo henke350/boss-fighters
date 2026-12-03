@@ -1,0 +1,93 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "cthulhu",
+  "name": "Cthulhu",
+  "life": { "base": 36, "perHero": 8 },
+  "attacks": [
+    { "name": "Tentacle Lash", "value": 5, "copies": 3 },
+    {
+      "name": "Crushing Coils",
+      "value": 6,
+      "copies": 2,
+      "effects": [{ "status": "paralysis", "amount": 1 }]
+    },
+    {
+      "name": "Whispers from the Deep",
+      "value": 3,
+      "copies": 2,
+      "effects": [{ "status": "panic", "amount": 2 }]
+    },
+    {
+      "name": "Brine Torrent",
+      "value": 4,
+      "effects": [{ "status": "poison", "amount": 1 }]
+    },
+    {
+      "name": "Gaze of the Sleeper",
+      "value": 2,
+      "effects": [{ "status": "curse", "amount": 1 }]
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": { "melee": 6, "ranged": 3, "magic": 4 }
+  },
+  "difficulty": { "base": 0.8, "perLevel": 0.225 },
+  "enrage": { "round": 7, "attackBonus": 2 },
+  "abilities": [
+    {
+      "name": "The Sleeper Stirs",
+      "when": { "on": "roundStart", "round": 1 },
+      "then": [
+        {
+          "do": "message",
+          "text": "Ph'nglui mglw'nafh Cthulhu R'lyeh wgah'nagl fhtagn. Something vast stirs beneath the waves."
+        }
+      ]
+    },
+    {
+      "name": "Dreams of R'lyeh",
+      "when": { "on": "roundStart", "from": 2, "every": 2 },
+      "then": [
+        { "do": "message", "text": "Dark dreams seep into one hero's mind." },
+        { "do": "giveStatus", "status": "panic", "amount": 1, "target": "random" }
+      ]
+    },
+    {
+      "name": "Tentacles Regrow",
+      "when": { "on": "shieldBroken", "damageType": "melee" },
+      "then": [
+        { "do": "message", "text": "Severed tentacles writhe, then grow back." },
+        { "do": "healBoss", "amount": 3 }
+      ]
+    },
+    {
+      "name": "Eldritch Backlash",
+      "when": { "on": "cardPlayed", "damageType": "magic" },
+      "then": [
+        { "do": "message", "text": "Magic draws the Old One's gaze to the caster." },
+        { "do": "giveStatus", "status": "curse", "amount": 1, "target": "active" }
+      ]
+    },
+    {
+      "name": "The Stars Are Right",
+      "when": { "on": "lifeAtMost", "percent": 50 },
+      "then": [
+        {
+          "do": "message",
+          "text": "The stars are right. Cthulhu rises in full, its hide hardening."
+        },
+        { "do": "enrage" },
+        { "do": "raiseShield", "damageType": "all", "amount": 2 }
+      ]
+    },
+    {
+      "name": "Death Throes",
+      "when": { "on": "lifeAtMost", "percent": 20 },
+      "then": [
+        { "do": "message", "text": "The Old One thrashes wildly. Its tentacles strike everyone." },
+        { "do": "damageHeroes", "amount": 2, "target": "all" }
+      ]
+    }
+  ]
+}

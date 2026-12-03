@@ -21,3 +21,5 @@ __pycache__/
 src-tauri/target/
 src-tauri/gen/
 release/
+# Local secrets written by `elevenlabs onboard`
+/.env

@@ -1,0 +1,52 @@
+{
+  "name": "Default art",
+  "sounds": {
+    "hitMelee": "sounds/hit-melee.mp3",
+    "hitRanged": "sounds/hit-ranged.mp3",
+    "hitMagic": "sounds/hit-magic.mp3",
+    "poison": "sounds/poison-tick.mp3",
+    "shieldHit": "sounds/shield-hit.mp3",
+    "shieldBreak": "sounds/shield-break.mp3",
+    "bossAttack": "sounds/boss-attack.mp3",
+    "fightLost": "sounds/defeat.mp3",
+    "roundStart": "sounds/round-start.mp3",
+    "turnChange": "sounds/turn-change.mp3",
+    "cardScan": "sounds/card-scan.mp3",
+    "click": "sounds/ui-click.mp3"
+  },
+  "bosses": {
+    "training-golem": {
+      "background": "backgrounds/training-yard.jpg",
+      "poses": {
+        "idle": "bosses/training-golem/idle.png",
+        "hurt": "bosses/training-golem/hurt.png",
+        "enraged": "bosses/training-golem/enraged.png",
+        "defeated": "bosses/training-golem/defeated.png"
+      },
+      "sounds": {
+        "bossHurt": "sounds/golem-hurt.mp3",
+        "bossEnraged": "sounds/enrage.mp3",
+        "bossDefeated": "sounds/victory.mp3",
+        "ambience": "sounds/forge-ambience.mp3"
+      }
+    },
+    "cthulhu": {
+      "background": "backgrounds/sunken-city.jpg",
+      "poses": {
+        "idle": "bosses/cthulhu/idle.png",
+        "hurt": "bosses/cthulhu/hurt.png",
+        "enraged": "bosses/cthulhu/enraged.png",
+        "defeated": "bosses/cthulhu/defeated.png"
+      },
+      "sounds": {
+        "bossAttack": "sounds/tentacle-lash.mp3",
+        "bossHurt": "sounds/cthulhu-hurt.mp3",
+        "bossAbility": "sounds/eldritch-whisper.mp3",
+        "bossHealed": "sounds/tentacle-regrow.mp3",
+        "bossEnraged": "sounds/cthulhu-rise.mp3",
+        "bossDefeated": "sounds/cthulhu-defeat.mp3",
+        "ambience": "sounds/abyss-ambience.mp3"
+      }
+    }
+  }
+}

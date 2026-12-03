@@ -2,7 +2,8 @@
 import { findHero, reject, type Ctx } from "./context";
 import { beginRound, fullAttackDeck } from "./round";
 import { shuffle } from "./rng";
-import { MAX_HEROES, MIN_HEROES } from "./state";
+import type { DifficultyLevel } from "./definitions";
+import { MAX_HEROES, MIN_HEROES, NO_STATUSES } from "./state";
 
 function requireSetup(ctx: Ctx): void {
   if (ctx.s.status !== "setup") reject("wrongTime");
@@ -35,6 +36,9 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     handLimit,
     actionsLeft: 0,
     immediateActions: 0,
+    statuses: { ...NO_STATUSES },
+    freePlays: 0,
+    itemsUsed: {},
   });
   ctx.emit({ type: "heroAdded", heroId: id, startingHealth, handLimit });
 }
@@ -46,19 +50,21 @@ export function removeHero(ctx: Ctx, heroId: string): void {
   ctx.emit({ type: "heroRemoved", heroId });
 }
 
-export function startFight(ctx: Ctx): void {
+export function startFight(ctx: Ctx, difficulty: DifficultyLevel = 0): void {
   requireSetup(ctx);
   if (ctx.s.heroes.length < MIN_HEROES) reject("notEnoughHeroes");
+  if (![0, 1, 2, 3].includes(difficulty)) reject("badDifficulty");
 
   const life = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
   const [shuffled, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss));
   ctx.s.rng = rng;
 
   ctx.s.status = "fighting";
+  ctx.s.difficulty = difficulty;
   ctx.s.boss.life = life;
   ctx.s.boss.startingLife = life;
   ctx.s.boss.attackDeck = shuffled;
   ctx.s.boss.attackDiscard = [];
-  ctx.emit({ type: "fightStarted", bossLife: life });
+  ctx.emit({ type: "fightStarted", bossLife: life, difficulty });
   beginRound(ctx, 1);
 }

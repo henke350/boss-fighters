@@ -5,7 +5,7 @@
  * Every field has a description: it shows up as a tooltip in editors that use the generated JSON
  * Schema (packages/content/schema/*.schema.json).
  */
-import { DAMAGE_TYPES } from "@bfc/engine";
+import { DAMAGE_TYPES, STATUS_KINDS } from "@bfc/engine";
 import { z } from "zod";
 
 const wholeNumber = z.number().int();
@@ -16,9 +16,7 @@ export const damageTypeSchema = z
   .enum(DAMAGE_TYPES)
   .describe("Damage type: melee, ranged or magic.");
 
-export const statusKindSchema = z
-  .enum(["poison", "panic", "paralysis", "fire", "curse"])
-  .describe("Status token a hero receives.");
+export const statusKindSchema = z.enum(STATUS_KINDS).describe("Status token a hero receives.");
 
 export const valueSchema = z
   .union([
@@ -75,11 +73,23 @@ export const cardEffectSchema = z
       .strict()
       .describe("Poison tokens on the boss: 1 damage each per Status phase."),
     z
+      .object({ kind: z.literal("cureStatus"), amount: positive })
+      .strict()
+      .describe("Remove up to this many of your own status tokens (e.g. a medical bag)."),
+    z
+      .object({ kind: z.literal("playTopCard") })
+      .strict()
+      .describe("Play the top card of your draw pile for free; its Lightning is ignored."),
+    z
+      .object({ kind: z.literal("blockReaction") })
+      .strict()
+      .describe("The boss's next reaction ability doesn't happen."),
+    z
       .object({ kind: z.literal("note"), text: z.string().min(1) })
       .strict()
       .describe("Special rules text for the players."),
   ])
-  .describe("One effect of an action card. Effects resolve in order.");
+  .describe("One effect of an action card or item. Effects resolve in order.");
 
 const cardId = positive.describe("The number in the card's QR code.");
 const cardName = z.string().min(1);
@@ -103,8 +113,19 @@ export const cardSchema = z
         effects: z.array(cardEffectSchema).min(1),
       })
       .strict(),
+    z
+      .object({
+        id: cardId,
+        name: cardName,
+        kind: z.literal("item"),
+        effects: z.array(cardEffectSchema).min(1),
+        usesPerHero: positive
+          .optional()
+          .describe("How often each hero may use it per fight. Leave out for no limit."),
+      })
+      .strict(),
   ])
-  .describe("A hero card, class card or action card.");
+  .describe("A hero card, class card, action card or item.");
 
 export const cardFileSchema = z
   .object({
@@ -155,6 +176,87 @@ export const bossShieldSchema = z
   })
   .strict();
 
+const abilityTargetSchema = z
+  .enum(["active", "all", "random"])
+  .describe(
+    "active: the hero whose action set it off (random if nobody is acting); all; random: one hero.",
+  );
+
+const effectKinds = cardEffectSchema.options.map((option) => option.shape.kind.value);
+
+export const abilityTriggerSchema = z
+  .discriminatedUnion("on", [
+    z
+      .object({
+        on: z.literal("roundStart"),
+        round: positive.optional().describe("Only in this round."),
+        from: positive.optional().describe("First round it fires. Default 1."),
+        every: positive.optional().describe("Then every this many rounds. Default 1."),
+      })
+      .strict()
+      .describe("At the start of a round, after attacks and shields are set."),
+    z
+      .object({ on: z.literal("lifeAtMost"), percent: positive.max(100) })
+      .strict()
+      .describe("Once, when boss life drops to or below this % of its starting life."),
+    z
+      .object({
+        on: z.literal("cardPlayed"),
+        effect: z.enum(effectKinds).optional().describe("Only cards with an effect of this kind."),
+        damageType: damageTypeSchema.optional().describe("Only cards with this damage type."),
+      })
+      .strict()
+      .describe("A reaction: when a card is scanned, before its effects."),
+    z
+      .object({ on: z.literal("shieldBroken"), damageType: damageTypeSchema.optional() })
+      .strict()
+      .describe("When a boss shield (of this type, or any) breaks."),
+  ])
+  .describe("When the ability goes off.");
+
+export const abilityActionSchema = z
+  .discriminatedUnion("do", [
+    z.object({ do: z.literal("message"), text: z.string().min(1) }).strict(),
+    z.object({ do: z.literal("healBoss"), amount: positive }).strict(),
+    z
+      .object({
+        do: z.literal("raiseShield"),
+        damageType: z.union([damageTypeSchema, z.literal("all")]),
+        amount: positive,
+      })
+      .strict(),
+    z
+      .object({
+        do: z.literal("strengthenAttacks"),
+        amount: wholeNumber,
+        target: abilityTargetSchema,
+      })
+      .strict()
+      .describe("Adds damage to this round's attacks against the target heroes."),
+    z
+      .object({
+        do: z.literal("giveStatus"),
+        status: statusKindSchema,
+        amount: positive,
+        target: abilityTargetSchema,
+      })
+      .strict(),
+    z
+      .object({ do: z.literal("damageHeroes"), amount: positive, target: abilityTargetSchema })
+      .strict(),
+    z.object({ do: z.literal("enrage") }).strict(),
+  ])
+  .describe("What the ability does.");
+
+export const bossAbilitySchema = z
+  .object({
+    name: z.string().min(1),
+    when: abilityTriggerSchema,
+    then: z.array(abilityActionSchema).min(1),
+    once: z.boolean().optional().describe("Fires at most once per fight."),
+  })
+  .strict();
+
 export const bossFileSchema = z
   .object({
     $schema: z.string().optional(),
@@ -174,6 +276,24 @@ export const bossFileSchema = z
       .min(1)
       .describe("The attack deck: each round every hero gets one attack drawn from it."),
     shields: bossShieldSchema.optional(),
+    difficulty: z
+      .object({
+        base: z.number().positive().describe("Factor at Beginners (level 0)."),
+        perLevel: z.number().min(0).describe("Added to the factor per level (up to 3, Insane)."),
+      })
+      .strict()
+      .optional()
+      .describe(
+        "Attack and shield values × (base + level × perLevel), rounded. Leave out: no scaling.",
+      ),
+    enrage: z
+      .object({
+        round: positive.describe("First round the boss is enraged."),
+        attackBonus: wholeNumber.describe("Added to every attack while enraged."),
+      })
+      .strict()
+      .optional(),
+    abilities: z.array(bossAbilitySchema).optional().describe("Boss abilities, checked in order."),
   })
   .strict();
 

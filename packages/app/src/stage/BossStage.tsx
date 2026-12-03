@@ -1,37 +1,54 @@
 import { DAMAGE_TYPES, type BossState, type GameEvent } from "@bfc/engine";
-import { useEffect, useRef } from "preact/hooks";
-import { BossScene } from "./BossScene";
+import { useEffect, useMemo, useRef } from "preact/hooks";
+import { bossArt } from "../assets/packs";
+import { BossScene, type Placeholder } from "./BossScene";
 
 interface Props {
+  readonly bossId: string;
   readonly boss: BossState;
   readonly events: readonly GameEvent[];
 }
 
+/** Code-drawn stand-ins for bosses that have no pictures yet. Others use the golem. */
+const PLACEHOLDER: Readonly<Record<string, Placeholder>> = { cthulhu: "deep-one" };
+
 const SHIELD_NAME = { melee: "Melee", ranged: "Ranged", magic: "Magic" } as const;
 
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
-export function BossStage({ boss, events }: Props) {
+export function BossStage({ bossId, boss, events }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<BossScene | null>(null);
+  const art = useMemo(() => bossArt(bossId), [bossId]);
 
   useEffect(() => {
-    const scene = new BossScene();
+    const scene = new BossScene({ art, placeholder: PLACEHOLDER[bossId] ?? "golem" });
     sceneRef.current = scene;
     if (hostRef.current) void scene.mount(hostRef.current);
     return () => scene.destroy();
-  }, []);
+  }, [art, bossId]);
 
   useEffect(() => {
     sceneRef.current?.play(events);
   }, [events]);
 
+  useEffect(() => {
+    sceneRef.current?.setEnraged(boss.enraged);
+  }, [boss.enraged, art]);
+
   const lifeShare = boss.startingLife > 0 ? Math.max(0, boss.life / boss.startingLife) : 0;
 
   return (
-    <section class="stage" aria-label={`${boss.name}, ${boss.life} life`}>
+    <section
+      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${art?.background ? "stage-art" : ""}`}
+      style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
+      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}`}
+    >
       <div class="stage-canvas" ref={hostRef} aria-hidden="true" />
       <header class="stage-head">
-        <h1 class="boss-name">{boss.name}</h1>
+        <h1 class="boss-name">
+          {boss.name}
+          {boss.enraged && <span class="boss-enraged">Enraged</span>}
+        </h1>
         <p class="boss-life">
           <span class="life-now">{boss.life}</span>
           <span class="life-of">of {boss.startingLife} life</span>

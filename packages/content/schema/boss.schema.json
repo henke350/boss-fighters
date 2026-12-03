@@ -121,6 +121,315 @@
       },
       "required": ["fromRound", "values"],
       "additionalProperties": false
+    },
+    "difficulty": {
+      "description": "Attack and shield values × (base + level × perLevel), rounded. Leave out: no scaling.",
+      "type": "object",
+      "properties": {
+        "base": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Factor at Beginners (level 0)."
+        },
+        "perLevel": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Added to the factor per level (up to 3, Insane)."
+        }
+      },
+      "required": ["base", "perLevel"],
+      "additionalProperties": false
+    },
+    "enrage": {
+      "type": "object",
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991,
+          "description": "First round the boss is enraged."
+        },
+        "attackBonus": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "Added to every attack while enraged."
+        }
+      },
+      "required": ["round", "attackBonus"],
+      "additionalProperties": false
+    },
+    "abilities": {
+      "description": "Boss abilities, checked in order.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "when": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "const": "roundStart"
+                  },
+                  "round": {
+                    "description": "Only in this round.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "from": {
+                    "description": "First round it fires. Default 1.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  },
+                  "every": {
+                    "description": "Then every this many rounds. Default 1.",
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": ["on"],
+                "additionalProperties": false,
+                "description": "At the start of a round, after attacks and shields are set."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "const": "lifeAtMost"
+                  },
+                  "percent": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                },
+                "required": ["on", "percent"],
+                "additionalProperties": false,
+                "description": "Once, when boss life drops to or below this % of its starting life."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "const": "cardPlayed"
+                  },
+                  "effect": {
+                    "description": "Only cards with an effect of this kind.",
+                    "type": "string",
+                    "enum": [
+                      "attack",
+                      "support",
+                      "protection",
+                      "haste",
+                      "heal",
+                      "draw",
+                      "loseHealth",
+                      "poisonBoss",
+                      "cureStatus",
+                      "playTopCard",
+                      "blockReaction",
+                      "note"
+                    ]
+                  },
+                  "damageType": {
+                    "description": "Only cards with this damage type.",
+                    "type": "string",
+                    "enum": ["melee", "ranged", "magic"]
+                  }
+                },
+                "required": ["on"],
+                "additionalProperties": false,
+                "description": "A reaction: when a card is scanned, before its effects."
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "string",
+                    "const": "shieldBroken"
+                  },
+                  "damageType": {
+                    "type": "string",
+                    "enum": ["melee", "ranged", "magic"],
+                    "description": "Damage type: melee, ranged or magic."
+                  }
+                },
+                "required": ["on"],
+                "additionalProperties": false,
+                "description": "When a boss shield (of this type, or any) breaks."
+              }
+            ],
+            "description": "When the ability goes off."
+          },
+          "then": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "message"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": ["do", "text"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "healBoss"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["do", "amount"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "raiseShield"
+                    },
+                    "damageType": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": ["melee", "ranged", "magic"],
+                          "description": "Damage type: melee, ranged or magic."
+                        },
+                        {
+                          "type": "string",
+                          "const": "all"
+                        }
+                      ]
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["do", "damageType", "amount"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "strengthenAttacks"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": ["active", "all", "random"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                    }
+                  },
+                  "required": ["do", "amount", "target"],
+                  "additionalProperties": false,
+                  "description": "Adds damage to this round's attacks against the target heroes."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "giveStatus"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": ["poison", "panic", "paralysis", "fire", "curse"],
+                      "description": "Status token a hero receives."
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": ["active", "all", "random"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                    }
+                  },
+                  "required": ["do", "status", "amount", "target"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "damageHeroes"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": ["active", "all", "random"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero."
+                    }
+                  },
+                  "required": ["do", "amount", "target"],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "enrage"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false
+                }
+              ],
+              "description": "What the ability does."
+            }
+          },
+          "once": {
+            "description": "Fires at most once per fight.",
+            "type": "boolean"
+          }
+        },
+        "required": ["name", "when", "then"],
+        "additionalProperties": false
+      }
     }
   },
   "required": ["id", "name", "life", "attacks"],

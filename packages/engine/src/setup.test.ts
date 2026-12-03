@@ -131,7 +131,7 @@ describe("setup (rulebook p. 3–5)", () => {
     });
     const { state, events } = run(game, addDwarfWarrior, addHalflingMage, { type: "startFight" });
     expect(state.boss.life).toBe(30);
-    expect(events).toContainEqual({ type: "fightStarted", bossLife: 30 });
+    expect(events).toContainEqual({ type: "fightStarted", bossLife: 30, difficulty: 0 });
   });
 
   it("createGame refuses a boss without attacks", () => {

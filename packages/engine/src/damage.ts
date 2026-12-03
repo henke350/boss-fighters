@@ -1,4 +1,5 @@
 /** Damage to the boss: shields first, then life (rulebook p. 6, 8). */
+import { checkAbilities } from "./abilities";
 import { endFight, type Ctx } from "./context";
 import type { DamageType } from "./definitions";
 
@@ -12,6 +13,7 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
     return;
   }
   let rest = amount;
+  let broken = false;
   const shields = ctx.s.boss.shields;
   const shield = shields?.[damageType] ?? 0;
 
@@ -27,6 +29,7 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
     });
     if (shields[damageType] === 0) {
       ctx.emit({ type: "shieldBroken", damageType });
+      broken = true;
       if (rest > 0 && ctx.boss.shields?.discardOverkill) {
         ctx.emit({ type: "overkillDiscarded", damageType, amount: rest });
         rest = 0;
@@ -37,6 +40,8 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
   if (rest > 0) {
     reduceBossLife(ctx, rest, damageType);
   }
+  // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
+  if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
 }
 
 /** Take life off the boss directly (shields don't apply, e.g. Poison). Wins at 0 (p. 6). */
@@ -46,5 +51,7 @@ export function reduceBossLife(ctx: Ctx, amount: number, source: DamageType | "p
   ctx.emit({ type: "bossDamaged", amount, source, life: boss.life });
   if (boss.life === 0) {
     endFight(ctx, "won");
+    return;
   }
+  checkAbilities(ctx, { on: "lifeChanged" });
 }
