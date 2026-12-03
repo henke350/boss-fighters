@@ -1,8 +1,8 @@
 /** Phase 3, the Action phase: turns, playing cards and resolving their effects (p. 6–7). */
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
-import { findHero, reject, resolveValue, type Ctx } from "./context";
-import { damageBoss, OUT_OF_REACH } from "./damage";
+import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
+import { damageBoss, OUT_OF_REACH, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroState } from "./state";
@@ -42,6 +42,8 @@ export function playCard(ctx: Ctx, cardId: number): void {
   }
 
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
+  hero.stats.cards += 1;
+  ctx.s.currentCard = { heroId: hero.id, cardId, damage: 0 };
   // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
   if (card.kind === "action" && hero.statuses.panic > 0) {
     changeStatus(ctx, hero.id, "panic", -1);
@@ -104,6 +106,15 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
       planned.value -= by;
       ctx.emit({ type: "attackReduced", heroId: targetId, by, remaining: planned.value });
     }
+  } else if (effect?.kind === "heal") {
+    ctx.emit({
+      type: "instruction",
+      heroId,
+      kind: "heal",
+      amount: effect.amount,
+      target: "chosen",
+    });
+    changeHealth(ctx, targetId, effect.amount);
   }
 
   resolveEffects(ctx, heroId, cardId, rest);
@@ -163,14 +174,20 @@ function resolveEffects(
     if (ctx.s.status !== "fighting") return;
     const effect = effects[i] as CardEffect;
 
-    if (effect.kind === "protection") {
+    if (effect.kind === "protection" || needsHealTarget(ctx, effect)) {
+      const reason = effect.kind === "protection" ? "protection" : "heal";
       ctx.s.pendingCard = { heroId, cardId, remaining: castDraft(effects.slice(i)) };
-      ctx.s.prompt = { kind: "chooseHero", heroId, reason: "protection" };
-      ctx.emit({ type: "awaitingHeroChoice", heroId, reason: "protection" });
+      ctx.s.prompt = { kind: "chooseHero", heroId, reason };
+      ctx.emit({ type: "awaitingHeroChoice", heroId, reason });
       return;
     }
     applyEffect(ctx, heroId, effect);
   }
+}
+
+/** With health in the app, a heal for a hero of choice needs to know who (our rule). */
+function needsHealTarget(ctx: Ctx, effect: CardEffect): boolean {
+  return ctx.s.rules.trackHealth && effect.kind === "heal" && effect.target === "chosen";
 }
 
 function applyEffect(
@@ -180,11 +197,16 @@ function applyEffect(
 ) {
   switch (effect.kind) {
     case "attack": {
-      const amount = resolveValue(ctx, effect.amount);
+      const amount = Math.max(
+        0,
+        resolveValue(ctx, effect.amount) +
+          bonusFor(ctx, effect.damageType) +
+          combo(ctx, heroId, effect.damageType),
+      );
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
       }
-      damageBoss(ctx, effect.damageType, amount);
+      hitBoss(ctx, heroId, effect.damageType, amount);
       return;
     }
     case "support": {
@@ -193,7 +215,11 @@ function applyEffect(
         ctx.emit({ type: "supportFailed", heroId, damageType: effect.damageType });
         return;
       }
-      damageBoss(ctx, effect.damageType, resolveValue(ctx, effect.amount));
+      const amount = Math.max(
+        0,
+        resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType),
+      );
+      hitBoss(ctx, heroId, effect.damageType, amount);
       return;
     }
     case "haste": {
@@ -212,6 +238,16 @@ function applyEffect(
         amount: effect.amount,
         target: effect.target,
       });
+      if (effect.kind === "heal") {
+        // A heal for a hero of choice is handled in chooseHero when health is in the app.
+        const healed =
+          effect.target === "all"
+            ? ctx.s.heroes.map((h) => h.id)
+            : effect.target === "self"
+              ? [heroId]
+              : [];
+        for (const id of healed) changeHealth(ctx, id, effect.amount);
+      }
       return;
     case "loseHealth":
       ctx.emit({
@@ -221,6 +257,7 @@ function applyEffect(
         amount: effect.amount,
         target: "self",
       });
+      changeHealth(ctx, heroId, -effect.amount);
       return;
     case "poisonBoss":
       ctx.s.boss.poison += effect.amount;
@@ -263,5 +300,58 @@ function cureStatus(ctx: Ctx, heroId: string, amount: number): void {
     changeStatus(ctx, heroId, present[0], -amount);
   } else {
     ctx.emit({ type: "instruction", heroId, kind: "cureStatus", amount, target: "self" });
+  }
+}
+
+/**
+ * Extra (or less) damage on one Attack or Support effect of this type (our rules): the boss's
+ * weak spot and this round's arena event.
+ */
+function bonusFor(ctx: Ctx, damageType: DamageType): number {
+  const weak = ctx.s.boss.weakSpot;
+  const weakBonus = weak && weak.type === damageType ? weak.bonus : 0;
+  return weakBonus + (ctx.s.arena?.modifiers[damageType] ?? 0);
+}
+
+/** Team combos (our rule): +1 when a different hero already attacked with this type this round. */
+function combo(ctx: Ctx, heroId: string, damageType: DamageType): number {
+  const attacks = ctx.s.attacksThisRound;
+  const partner = attacks.some((a) => a.damageType === damageType && a.heroId !== heroId);
+  attacks.push({ heroId, damageType });
+  if (!ctx.s.rules.teamCombos || !partner) return 0;
+  ctx.emit({ type: "combo", heroId, damageType, bonus: 1 });
+  return 1;
+}
+
+/**
+ * A hero's Attack or Support damage. A charmed hero's first hit heals the boss instead (our rule):
+ * never above its starting life, and it deals no damage for hunting or the recap.
+ */
+function hitBoss(ctx: Ctx, heroId: string, damageType: DamageType, amount: number): void {
+  const hero = findHero(ctx, heroId);
+  if (hero.charmed && amount > 0 && ctx.s.status === "fighting") {
+    hero.charmed = false;
+    const boss = ctx.s.boss;
+    const healed = Math.max(0, Math.min(amount, boss.startingLife - boss.life));
+    boss.life += healed;
+    ctx.emit({ type: "charmedHit", heroId, amount, healed, life: boss.life });
+    return;
+  }
+  record(ctx, heroId, damageBoss(ctx, damageType, amount));
+}
+
+/** Keep the hero's numbers for hunting and the fight recap. */
+function record(ctx: Ctx, heroId: string, hit: HitResult): void {
+  const hero = ctx.s.heroes.find((h) => h.id === heroId);
+  if (!hero) return;
+  hero.damageThisRound += hit.dealt;
+  hero.stats.damage += hit.dealt;
+  if (hit.broken) hero.stats.shieldsBroken += 1;
+  const current = ctx.s.currentCard;
+  if (!current || current.heroId !== heroId || hit.dealt === 0) return;
+  current.damage += hit.dealt;
+  const best = hero.stats.bestHit;
+  if (!best || current.damage > best.damage) {
+    hero.stats.bestHit = { cardId: current.cardId, damage: current.damage };
   }
 }

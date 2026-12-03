@@ -1,7 +1,12 @@
 import {
+  CHALLENGES,
   DIFFICULTY_LEVELS,
+  MAX_HEROES,
+  MIN_HEROES,
   type BossDefinition,
+  type Challenge,
   type DifficultyLevel,
+  type FightRules,
   type GameState,
 } from "@bfc/engine";
 import type { ComponentChildren } from "preact";
@@ -23,6 +28,8 @@ interface Props {
   readonly onBoss: (id: string) => void;
   readonly difficulty: DifficultyLevel;
   readonly onDifficulty: (level: DifficultyLevel) => void;
+  readonly rules: FightRules;
+  readonly onRules: (rules: FightRules) => void;
   readonly game: GameState;
   readonly library: CardLibrary;
   readonly draft: HeroDraft;
@@ -38,10 +45,23 @@ interface Props {
   readonly soundToggle: ComponentChildren;
 }
 
+/** The extra challenges (our rules), as the players read them. */
+const CHALLENGE_TEXT: Record<Challenge, { readonly name: string; readonly help: string }> = {
+  none: { name: "No challenge", help: "The boss as written." },
+  glassBoss: {
+    name: "Glass Boss",
+    help: "Half the life, but every attack hits 2 harder. A short, sharp fight.",
+  },
+  ironShields: { name: "Iron Shields", help: "Every shield is 2 higher." },
+  shortFuse: { name: "Short Fuse", help: "The boss is enraged from round 3." },
+};
+
+/** Boss life grows with the group, so show it for the smallest and the largest group. */
 function lifeText(boss: BossDefinition): string {
-  return boss.life.perHero
-    ? `${boss.life.base} life + ${boss.life.perHero} per hero`
-    : `${boss.life.base} life`;
+  const { base, perHero } = boss.life;
+  return perHero
+    ? `${base + MIN_HEROES * perHero} life with ${MIN_HEROES} heroes, ${base + MAX_HEROES * perHero} with ${MAX_HEROES}`
+    : `${base} life`;
 }
 
 function difficultyHint(boss: BossDefinition | undefined): string {
@@ -133,6 +153,68 @@ export function SetupScreen(props: Props) {
             ))}
           </div>
           <p class="hint">{difficultyHint(props.bosses.find((b) => b.id === props.bossId))}</p>
+        </fieldset>
+
+        <fieldset class="extra-rules">
+          <legend>Extra rules</legend>
+          <p class="hint">Our own table rules. Leave them off for the game as printed.</p>
+          <label class="rule-option">
+            <input
+              type="checkbox"
+              checked={props.rules.teamCombos}
+              onChange={(e) =>
+                props.onRules({ ...props.rules, teamCombos: e.currentTarget.checked })
+              }
+            />
+            <span class="rule-name">Team combos</span>
+            <span class="rule-help">
+              An Attack deals 1 more when another hero already attacked with the same type this
+              round.
+            </span>
+          </label>
+          <label class="rule-option">
+            <input
+              type="checkbox"
+              checked={props.rules.arenaEvents}
+              onChange={(e) =>
+                props.onRules({ ...props.rules, arenaEvents: e.currentTarget.checked })
+              }
+            />
+            <span class="rule-name">Arena events</span>
+            <span class="rule-help">
+              From round 2, each round brings fog, a tailwind, falling rocks or another twist.
+            </span>
+          </label>
+          <label class="rule-option">
+            <input
+              type="checkbox"
+              checked={props.rules.trackHealth}
+              onChange={(e) =>
+                props.onRules({ ...props.rules, trackHealth: e.currentTarget.checked })
+              }
+            />
+            <span class="rule-name">Health in the app</span>
+            <span class="rule-help">
+              The app counts every hero's health, so you need no health counters. Correct it with −
+              and + on a seat when something happens the app can't see.
+            </span>
+          </label>
+          <label class="rule-challenge">
+            <span class="rule-name">Challenge</span>
+            <select
+              value={props.rules.challenge}
+              onChange={(e) =>
+                props.onRules({ ...props.rules, challenge: e.currentTarget.value as Challenge })
+              }
+            >
+              {CHALLENGES.map((challenge) => (
+                <option key={challenge} value={challenge}>
+                  {CHALLENGE_TEXT[challenge].name}
+                </option>
+              ))}
+            </select>
+            <span class="rule-help">{CHALLENGE_TEXT[props.rules.challenge].help}</span>
+          </label>
         </fieldset>
 
         <section class="group" aria-labelledby="group-title">

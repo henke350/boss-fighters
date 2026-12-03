@@ -7,7 +7,7 @@
  * scanned, and when a shield breaks. Ability actions never damage the boss, so they can't set off
  * further abilities.
  */
-import type { Ctx } from "./context";
+import { damageHero, type Ctx } from "./context";
 import {
   DAMAGE_TYPES,
   type AbilityAction,
@@ -15,6 +15,9 @@ import {
   type BossPosition,
   type AbilityTarget,
   type AbilityTrigger,
+  type BossDefinition,
+  type DifficultyLevel,
+  type GuardsDefinition,
   type ActionCardDefinition,
   type DamageType,
   type ItemCardDefinition,
@@ -63,6 +66,13 @@ function holds(ctx: Ctx, condition: AbilityCondition): boolean {
   const boss = ctx.s.boss;
   if (condition.position !== undefined && boss.position !== condition.position) return false;
   if (condition.grounded !== undefined && boss.grounded !== condition.grounded) return false;
+  if (condition.enraged !== undefined && boss.enraged !== condition.enraged) return false;
+  if (
+    condition.lifeAtMost !== undefined &&
+    boss.life * 100 > boss.startingLife * condition.lifeAtMost
+  ) {
+    return false;
+  }
   return true;
 }
 
@@ -136,7 +146,7 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       return;
     case "damageHeroes":
       for (const heroId of targets(ctx, action.target)) {
-        ctx.emit({ type: "heroDamaged", heroId, amount: action.amount });
+        damageHero(ctx, heroId, action.amount);
       }
       return;
     case "enrage":
@@ -149,14 +159,52 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     case "dive":
       if (!leaveGround(ctx, "water")) return;
       ctx.emit({ type: "bossDived" });
-      if (action.guards) {
-        const { name, perHero } = action.guards;
-        const life = scaleByDifficulty(ctx, action.guards.life);
-        const count = perHero * ctx.s.heroes.length;
-        boss.guards = Array.from({ length: count }, () => ({ name, life, startingLife: life }));
-        ctx.emit({ type: "guardsRose", name, count, life });
+      raiseGuards(ctx, action.guards);
+      return;
+    case "burrow":
+      if (!leaveGround(ctx, "underground")) return;
+      ctx.emit({ type: "bossBurrowed" });
+      raiseGuards(ctx, action.guards);
+      return;
+    case "emerge": {
+      const standing = boss.guards.filter((guard) => guard.life > 0).length;
+      const change = returnToGround(ctx, "underground", action.forGood === true);
+      if (change === "pinned") ctx.emit({ type: "bossPinned", position: "underground" });
+      if (change !== "moved") return;
+      ctx.emit({ type: "bossEmerged", forGood: action.forGood === true });
+      if (boss.guards.length > 0) {
+        boss.guards = [];
+        ctx.emit({ type: "guardsSank", count: standing });
       }
       return;
+    }
+    case "weakSpot": {
+      const choices = DAMAGE_TYPES.filter((type) => type !== boss.weakSpot?.type);
+      const [index, rng] = nextInt(ctx.s.rng, 0, choices.length - 1);
+      ctx.s.rng = rng;
+      const type = choices[index] ?? "melee";
+      boss.weakSpot = { type, bonus: action.bonus };
+      ctx.emit({ type: "weakSpotChosen", damageType: type, bonus: action.bonus });
+      return;
+    }
+    case "charge": {
+      if (boss.charge) return;
+      const damage = scaleByDifficulty(ctx, action.damage);
+      const needed = scaleByDifficulty(ctx, action.breakAt);
+      boss.charge = { name: action.name, roundsLeft: action.rounds, damage, needed, dealt: 0 };
+      ctx.emit({ type: "chargeStarted", name: action.name, rounds: action.rounds, damage, needed });
+      return;
+    }
+    case "huntPrey":
+      huntPrey(ctx, action.amount);
+      return;
+    case "charm": {
+      const target = topDamageDealer(ctx);
+      if (!target) return;
+      for (const hero of ctx.s.heroes) hero.charmed = hero.id === target.id;
+      ctx.emit({ type: "heroCharmed", heroId: target.id });
+      return;
+    }
     case "land": {
       const change = returnToGround(ctx, "air", action.forGood === true);
       if (change === "pinned") ctx.emit({ type: "bossPinned", position: "air" });
@@ -181,6 +229,35 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       throw new Error(`Unhandled boss ability action: ${JSON.stringify(unhandled)}`);
     }
   }
+}
+
+/** The guards a diving or burrowing boss leaves behind, one set per hero. */
+function raiseGuards(ctx: Ctx, guards: GuardsDefinition | undefined): void {
+  if (!guards) return;
+  const { name, perHero } = guards;
+  const life = scaleByDifficulty(ctx, guards.life);
+  const count = perHero * ctx.s.heroes.length;
+  ctx.s.boss.guards = Array.from({ length: count }, () => ({ name, life, startingLife: life }));
+  ctx.emit({ type: "guardsRose", name, count, life });
+}
+
+/** The hero who dealt the most damage last round (ties: random), or none if nobody did. */
+function topDamageDealer(ctx: Ctx): { readonly id: string } | undefined {
+  const most = Math.max(0, ...ctx.s.heroes.map((hero) => hero.damageThisRound));
+  if (most <= 0) return undefined;
+  const top = ctx.s.heroes.filter((hero) => hero.damageThisRound === most);
+  const [index, rng] = nextInt(ctx.s.rng, 0, top.length - 1);
+  ctx.s.rng = rng;
+  return top[index];
+}
+
+/** Hunt the hero who dealt the most damage last round (ties: random). */
+function huntPrey(ctx: Ctx, amount: number): void {
+  const prey = topDamageDealer(ctx);
+  if (!prey) return;
+  for (const hero of ctx.s.heroes) hero.hunted = hero.id === prey.id;
+  ctx.emit({ type: "preyHunted", heroId: prey.id, amount });
+  strengthenAttack(ctx, prey.id, amount);
 }
 
 /** Take off or dive, if the boss is on the ground and still free to leave it. */
@@ -220,6 +297,7 @@ function targets(ctx: Ctx, target: AbilityTarget): string[] {
   const heroes = ctx.s.heroes;
   if (heroes.length === 0) return [];
   if (target === "all") return heroes.map((h) => h.id);
+  if (target === "hunted") return heroes.filter((h) => h.hunted).map((h) => h.id);
   const active = target === "active" ? activeHeroId(ctx) : null;
   if (active) return [active];
   const [index, rng] = nextInt(ctx.s.rng, 0, heroes.length - 1);
@@ -254,9 +332,14 @@ export function enrage(ctx: Ctx): void {
  * (no scaling) are documented on BossDifficultyDefinition.
  */
 export function scaleByDifficulty(ctx: Ctx, value: number): number {
-  const scaling = ctx.boss.difficulty;
+  return scaleValue(ctx.boss, ctx.s.difficulty, value);
+}
+
+/** The same scaling without a running command, e.g. for the next-attack preview. */
+export function scaleValue(boss: BossDefinition, difficulty: DifficultyLevel, value: number) {
+  const scaling = boss.difficulty;
   if (!scaling || value <= 0) return value;
-  const factor = scaling.base + ctx.s.difficulty * scaling.perLevel;
+  const factor = scaling.base + difficulty * scaling.perLevel;
   return Math.max(1, Math.round(value * factor));
 }
 

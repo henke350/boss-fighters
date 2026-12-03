@@ -219,10 +219,124 @@ slightly blurred in the distance, so text and numbers on top stay readable. No p
 creatures.
 ```
 
-## 7. More bosses later
+## 7. Old Starnose (fourth boss, burrows), 1024 × 1024
+
+Our own design: a colossal star-nosed mole. It burrows in some rounds, so it has a fifth pose,
+**burrowed**, shown while ranged can't reach it (without it, the app sinks the idle picture into a
+drawn earth mound). Made with Codex; the manifest names them under `bosses.old-starnose`.
+
+**`bosses/old-starnose/idle.png`**
+
+```text
+A colossal star-nosed mole, as big as a hay cart, hunched low on a mound of fresh dark soil. Thick
+velvety fur of deep charcoal and plum, with soil clinging to it. Two enormous spade-shaped front
+paws turned outward, pink-grey skin with long pale curved claws. Its memorable detail: on the end
+of its snout, a fleshy pink star of 22 finger-like feelers spread in a ring around the nostrils,
+twitching. Tiny, almost hidden black eyes. Stubby tail. Sniffing the air, menacing and strange
+rather than cute.
+```
+
+**`bosses/old-starnose/burrowed.png`** (edit of idle)
+
+```text
+Same creature, same design and colours, now almost fully dug into the mound: only the top of its
+head, the pink star nose and the tips of the front claws stick out of churned soil, clods of earth
+thrown up around it. Same framing.
+```
+
+**`bosses/old-starnose/hurt.png`** (edit of idle)
+
+```text
+Same creature, same framing. It recoils: head jerked back, the star feelers clenched tight, front
+paws raised, a spray of dirt and fur flying from its flank.
+```
+
+**`bosses/old-starnose/enraged.png`** (edit of idle)
+
+```text
+Same creature, same framing. Frenzied: reared up on its hind legs, claws spread wide, the star
+nose flared open and flushed deep red, fur bristling, dirt flying in all directions.
+```
+
+**`bosses/old-starnose/defeated.png`** (edit of idle)
+
+```text
+Same creature slumped on its side on the mound: claws limp, the star nose curled shut, half
+covered by loose soil sliding down over it. Same framing and palette.
+```
+
+**`backgrounds/tunnel-meadow.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+A wild meadow at dusk, churned up by giant tunnels: long grass, wildflowers, mounds of dark fresh
+earth and gaping burrow holes, a broken wooden fence, a hazy violet and amber sky. The centre is
+an open patch of trampled ground, darker and calm, so a creature can stand or dig there. Low
+contrast and slightly blurred in the distance, so text and numbers on top stay readable. No
+people, no creatures.
+```
+
+## 8. Succubus (fifth boss, charms and flies), 1024 × 1024
+
+Our own design: a teasing demoness with a sly smile. She flies when hurt, so she has a fifth pose,
+**flying**. Made with Codex; the owner changed the first brief (black hair, plum gown) to the look
+below, which the idle prompt now describes. The manifest names them under `bosses.succubus`.
+
+**`bosses/succubus/idle.png`**
+
+```text
+A demoness, tall and poised, standing on a low cracked marble step. Long wavy golden hair, two
+curled dark horns, large red bat-like wings half open behind her, and a slender red tail ending in
+a heart-shaped tip. A red jewelled top and a long flowing red skirt slit at the front, long red
+gloves and knee-high red boots. One hand on her hip, the other raised to her lips as if about to
+blow a kiss. Glowing pink eyes and a sly, teasing smile. Playful and dangerous.
+```
+
+**`bosses/succubus/hurt.png`** (edit of idle)
+
+```text
+Same character, same design, colours and framing. She recoils, offended: head turned away, one
+hand pressed to her cheek, wings jolted open, a few rose petals and sparks flying off her.
+```
+
+**`bosses/succubus/enraged.png`** (edit of idle)
+
+```text
+Same character, same framing. Furious: wings flared wide, hair whipping up, eyes blazing hot pink,
+the smile turned into a snarl, claws spread, a ring of pink-violet flame around her feet and
+thorny vines curling up from the step.
+```
+
+**`bosses/succubus/defeated.png`** (edit of idle)
+
+```text
+Same character slumped on her knees on the step, wings drooping, head bowed, one hand on the
+floor. Her outline is dissolving into drifting rose petals and pale sparks. Same framing and
+palette.
+```
+
+**`bosses/succubus/flying.png`** (edit of idle)
+
+```text
+Same character, same design and colours, now hovering in the air above the step: wings spread
+wide in a strong beat, skirt and hair flowing below her, one hand waving mockingly, the teasing
+smile back. Same framing, the whole figure still visible.
+```
+
+**`backgrounds/rose-garden.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+An overgrown midnight rose garden behind an old manor: climbing dark-red roses on crumbling marble
+arches, a dry fountain, a small domed pavilion, a few pink lanterns glowing among the hedges, a
+full moon behind thin violet clouds. The centre is an open, darker patch of moonlit flagstones,
+calm, so a figure can stand there. Low contrast and slightly blurred in the distance, so text and
+numbers on top stay readable. No people, no creatures.
+```
+
+## 9. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
-edits of idle (plus flying for a boss that flies), and an optional background. Describe the boss's **shape, material, colours and
+edits of idle (plus flying, submerged or burrowed for a boss that moves), and an optional
+background. Describe the boss's **shape, material, colours and
 one memorable detail**. Never refer to an existing creature from another game.
 
 ## Checklist before using an image

@@ -21,8 +21,18 @@ export const SOUND_CUES = [
   "bossSurface",
   "guardCut",
   "heroGrabbed",
+  "bossBurrow",
+  "bossEmerge",
+  "weakSpot",
+  "chargeStart",
+  "chargeBroken",
+  "chargeUnleash",
+  "combo",
+  "arenaEvent",
   "bossAbility",
   "bossHealed",
+  "kiss",
+  "charmedHit",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -37,6 +47,8 @@ export type SoundCue = (typeof SOUND_CUES)[number];
 export interface TimedCue {
   readonly cue: SoundCue;
   readonly at: number;
+  /** For bossAttack: the attack card, whose own sound wins over the boss's general one. */
+  readonly attack?: string;
 }
 
 const HIT: Record<"melee" | "ranged" | "magic", SoundCue> = {
@@ -48,17 +60,21 @@ const HIT: Record<"melee" | "ranged" | "magic", SoundCue> = {
 /** Gap between hits, the same rhythm as the damage numbers on the boss stage (BossScene). */
 const HIT_GAP = 220;
 const SHIELD_GAP = 160;
+/** Gap between the boss's attacks on each hero, so each card's sound is heard. */
+const ATTACK_GAP = 420;
 /** The boss groans a moment after the blow lands. */
 const HURT_DELAY = 120;
 
 /**
  * The sounds for the events of one command, in order. Each cue plays at most once per command,
- * except hits and shield knocks, which follow the damage numbers one by one.
+ * except hits and shield knocks, which follow the damage numbers one by one, and the boss's
+ * attacks, one per hero hit.
  */
 export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
   const cues: TimedCue[] = [];
   const once = new Set<SoundCue>();
   let at = 0;
+  let attackAt = 0;
 
   const add = (cue: SoundCue, delay = at, repeat = false) => {
     if (!repeat && once.has(cue)) return;
@@ -99,7 +115,8 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         at += HIT_GAP;
         break;
       case "heroHit":
-        add("bossAttack");
+        cues.push({ cue: "bossAttack", at: attackAt, attack: event.attack });
+        attackAt += ATTACK_GAP;
         break;
       case "bossEnraged":
         add("bossEnraged");
@@ -116,6 +133,30 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
       case "bossSurfaced":
         add("bossSurface");
         break;
+      case "bossBurrowed":
+        add("bossBurrow");
+        break;
+      case "bossEmerged":
+        add("bossEmerge");
+        break;
+      case "weakSpotChosen":
+        add("weakSpot");
+        break;
+      case "chargeStarted":
+        add("chargeStart");
+        break;
+      case "chargeBroken":
+        add("chargeBroken", at);
+        break;
+      case "chargeUnleashed":
+        add("chargeUnleash");
+        break;
+      case "combo":
+        add("combo", at);
+        break;
+      case "arenaEvent":
+        add("arenaEvent");
+        break;
       case "guardDamaged":
         add(HIT[event.damageType]);
         break;
@@ -130,6 +171,13 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         break;
       case "bossHealed":
         add("bossHealed");
+        break;
+      case "heroCharmed":
+        add("kiss");
+        break;
+      case "charmedHit":
+        add("charmedHit", at);
+        at += HIT_GAP;
         break;
       case "won":
         add("bossDefeated", at);

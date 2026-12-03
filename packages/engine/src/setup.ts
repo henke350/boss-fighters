@@ -3,7 +3,15 @@ import { findHero, reject, type Ctx } from "./context";
 import { beginRound, fullAttackDeck } from "./round";
 import { shuffle } from "./rng";
 import type { DifficultyLevel } from "./definitions";
-import { MAX_HEROES, MIN_HEROES, NO_STATUSES } from "./state";
+import {
+  CHALLENGES,
+  DEFAULT_RULES,
+  MAX_HEROES,
+  MIN_HEROES,
+  NO_STATS,
+  NO_STATUSES,
+  type FightRules,
+} from "./state";
 
 function requireSetup(ctx: Ctx): void {
   if (ctx.s.status !== "setup") reject("wrongTime");
@@ -33,6 +41,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     heroCardId,
     classCardId,
     startingHealth,
+    health: startingHealth,
     handLimit,
     actionsLeft: 0,
     immediateActions: 0,
@@ -40,6 +49,10 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     freePlays: 0,
     itemsUsed: {},
     grabbed: false,
+    hunted: false,
+    charmed: false,
+    damageThisRound: 0,
+    stats: { ...NO_STATS },
   });
   ctx.emit({ type: "heroAdded", heroId: id, startingHealth, handLimit });
 }
@@ -51,12 +64,26 @@ export function removeHero(ctx: Ctx, heroId: string): void {
   ctx.emit({ type: "heroRemoved", heroId });
 }
 
-export function startFight(ctx: Ctx, difficulty: DifficultyLevel = 0): void {
+export function startFight(
+  ctx: Ctx,
+  difficulty: DifficultyLevel = 0,
+  rules: Partial<FightRules> = {},
+): void {
   requireSetup(ctx);
   if (ctx.s.heroes.length < MIN_HEROES) reject("notEnoughHeroes");
   if (![0, 1, 2, 3].includes(difficulty)) reject("badDifficulty");
+  const chosen: FightRules = {
+    teamCombos: rules.teamCombos === true,
+    arenaEvents: rules.arenaEvents === true,
+    challenge: rules.challenge ?? DEFAULT_RULES.challenge,
+    trackHealth: rules.trackHealth === true,
+  };
+  if (!CHALLENGES.includes(chosen.challenge)) reject("badRules");
+  ctx.s.rules = chosen;
 
-  const life = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
+  const full = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
+  // Glass Boss (our challenge): half life, rounded up.
+  const life = chosen.challenge === "glassBoss" ? Math.ceil(full / 2) : full;
   const [shuffled, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss));
   ctx.s.rng = rng;
 

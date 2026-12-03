@@ -1,7 +1,8 @@
 /**
  * The animated part of the boss stage (PixiJS). Uses the boss's pictures from the asset pack
  * (idle, hurt, enraged, defeated) when there are any; otherwise placeholder art drawn in code,
- * so nothing from the original app is ever needed.
+ * so nothing from the original app is ever needed. Our position rules show here too: flying,
+ * diving (water and tentacles) and burrowing (an earth mound and tunnel ticks).
  */
 import type { BossPosition, DamageType, GameEvent } from "@bfc/engine";
 import {
@@ -38,6 +39,24 @@ const RAGE = 0xe2553a;
 const ASH = 0x77706a;
 const ASH_DARK = 0x4d4743;
 const ASH_LIGHT = 0x9c9189;
+const SOIL = 0x5a3f2b;
+const SOIL_DARK = 0x33251a;
+const SOIL_LIGHT = 0x8a6a4a;
+const MOLE = 0x3a3233;
+const MOLE_DARK = 0x262021;
+const MOLE_LIGHT = 0x5b5052;
+const NOSE = 0xe7909a;
+const NOSE_DARK = 0xb85d6c;
+const CLAW = 0xe2d6bd;
+const TICK = 0x6b2e28;
+const TICK_LIGHT = 0x9a4a3c;
+const KISS = 0xf29bc4;
+const VELVET = 0x4a1f3d;
+const VELVET_DARK = 0x2e1226;
+const VELVET_LIGHT = 0x7a3563;
+const SKIN = 0xc98a8f;
+const HAIR = 0x1d1420;
+const HORN = 0x2a2226;
 /** How high a flying boss hovers, in scene units, and how far below its middle its feet are. */
 const FLIGHT_HEIGHT = 36;
 const FEET = 140;
@@ -57,19 +76,23 @@ const FIGURE_HEIGHT = 300;
 const HURT_FRAMES = 40;
 
 /** Which code-drawn figure stands in for a boss without pictures. */
-export type Placeholder = "golem" | "deep-one" | "wyvern";
+export type Placeholder = "golem" | "deep-one" | "wyvern" | "mole" | "succubus";
 
 export interface SceneOptions {
   readonly art: BossArt | null;
   readonly placeholder: Placeholder;
 }
 
-/** One guard (tentacle) drawn around a diving boss. */
-interface Tentacle {
+/** Where a sunk boss is: under water (tentacles) or underground (tunnel ticks). */
+type Below = "water" | "underground";
+
+/** One guard drawn around a sunk boss: a tentacle in the water, a tick on the earth. */
+interface Guard {
   readonly view: Graphics;
+  readonly kind: Below;
   readonly spot: number;
   readonly phase: number;
-  /** 0 → 1 as it rises out of the water. */
+  /** 0 → 1 as it rises out of the water or crawls out of its hole. */
   rise: number;
   /** 0 while standing; 0 → 1 as it drops back after being cut or sinking. */
   drop: number;
@@ -91,14 +114,18 @@ export class BossScene {
   /** Shadow on the ground under a flying boss. */
   readonly #shadow = new Graphics().ellipse(0, 0, 110, 18).fill({ color: 0x000000, alpha: 1 });
   readonly #particles: Particle[] = [];
-  /** Under-water layers: the figure is masked at the water line, tentacles and waves on top. */
+  /** Sunk layers: the figure is masked at the water (or earth) line, guards and surface on top. */
   readonly #mask = new Graphics();
-  readonly #tentacleLayer = new Container();
+  readonly #guardLayer = new Container();
   readonly #water = new Graphics();
-  #tentacles: Tentacle[] = [];
-  #underwater = false;
-  /** 0 above water, 1 fully sunk; eases between the two. */
+  #guards: Guard[] = [];
+  /** Where the boss is sunk now, if anywhere; `#below` remembers the last place for the way up. */
+  #sunk: Below | null = null;
+  #below: Below = "water";
+  /** 0 above water or ground, 1 fully sunk; eases between the two. */
   #sink = 0;
+  /** A charged attack under way: the figure glows and sparks. */
+  #charging = false;
   readonly #calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   readonly #options: SceneOptions;
   #sprite: Sprite | null = null;
@@ -141,6 +168,12 @@ export class BossScene {
     } else if (this.#options.placeholder === "wyvern") {
       this.#figure.addChild(drawWyvern(), this.#eyes);
       drawWyvernEyes(this.#eyes);
+    } else if (this.#options.placeholder === "mole") {
+      this.#figure.addChild(drawMole(), this.#eyes);
+      drawMoleEyes(this.#eyes);
+    } else if (this.#options.placeholder === "succubus") {
+      this.#figure.addChild(drawSuccubus(), this.#eyes);
+      drawSuccubusEyes(this.#eyes);
     } else if (this.#options.placeholder === "deep-one") {
       this.#figure.addChild(drawDeepOne(), this.#eyes);
       drawDeepOneEyes(this.#eyes);
@@ -149,7 +182,7 @@ export class BossScene {
       drawGolemEyes(this.#eyes);
     }
     this.#shadow.alpha = 0;
-    this.#app.stage.addChild(this.#shadow, this.#figure, this.#tentacleLayer, this.#water);
+    this.#app.stage.addChild(this.#shadow, this.#figure, this.#water, this.#guardLayer);
     this.#app.stage.addChild(this.#mask);
     this.#figure.mask = this.#mask;
     this.#app.ticker.add(this.#tick);
@@ -183,31 +216,51 @@ export class BossScene {
 
   /**
    * Our rules: a flying boss hovers above its shadow and landing shakes the stage; a diving boss
-   * sinks below the water line, unless it has a picture of itself under water.
+   * sinks below the water line and a burrowing one into an earth mound, unless it has a picture
+   * of itself there.
    */
   setPosition(position: BossPosition): void {
     const flying = position === "air";
     if (this.#flying && !flying && !this.#calm) this.#shake = 12;
+    if (this.#sunk === "underground" && position !== "underground" && !this.#calm && this.#ready) {
+      this.#shake = 14;
+      this.#splash(0, SOIL_LIGHT, 40);
+    }
     this.#flying = flying;
-    this.#underwater = position === "water";
+    this.#sunk = position === "water" || position === "underground" ? position : null;
+    if (this.#sunk) this.#below = this.#sunk;
+  }
+
+  /** A charged attack is under way (our rule): the boss glows until it goes off or breaks. */
+  setCharging(charging: boolean): void {
+    this.#charging = charging;
   }
 
   /** The guards' life, in order: new ones rise, cut ones (life 0) or missing ones drop. */
   setGuards(lives: readonly number[]): void {
-    if (lives.length > 0 && this.#tentacles.every((t) => t.drop > 0)) {
-      for (const tentacle of this.#tentacles) tentacle.view.destroy();
-      this.#tentacles = lives.map((_, index) => {
+    if (lives.length > 0 && this.#guards.every((g) => g.drop > 0)) {
+      for (const guard of this.#guards) guard.view.destroy();
+      this.#guards = lives.map((_, index) => {
         const view = new Graphics();
-        this.#tentacleLayer.addChild(view);
+        this.#guardLayer.addChild(view);
         const spot = GUARD_SPOTS[index % GUARD_SPOTS.length] ?? 0;
-        return { view, spot, phase: index * 1.7, rise: this.#calm ? 1 : 0, drop: 0 };
+        return {
+          view,
+          kind: this.#below,
+          spot,
+          phase: index * 1.7,
+          rise: this.#calm ? 1 : 0,
+          drop: 0,
+        };
       });
     }
-    this.#tentacles.forEach((tentacle, index) => {
+    this.#guards.forEach((guard, index) => {
       const life = lives[index] ?? 0;
-      if (life <= 0 && tentacle.drop === 0) {
-        tentacle.drop = 0.001;
-        if (!this.#calm) this.#splash(tentacle.spot);
+      if (life <= 0 && guard.drop === 0) {
+        guard.drop = 0.001;
+        if (!this.#calm && this.#ready) {
+          this.#splash(guard.spot, guard.kind === "water" ? FOAM : SOIL_LIGHT);
+        }
       }
     });
   }
@@ -224,17 +277,22 @@ export class BossScene {
         this.#floater(`−${event.amount}`, DAMAGE_COLOR[event.damageType], delay, 0.7);
         delay += 160;
       } else if (event.type === "guardDamaged") {
-        const spot = this.#tentacles[event.index]?.spot ?? 0;
+        const spot = this.#guards[event.index]?.spot ?? 0;
         this.#floater(`−${event.amount}`, FOAM, delay, 0.8, spot);
         delay += 160;
       } else if (event.type === "bossEnraged") {
         this.#rage(delay);
+      } else if (event.type === "charmedHit") {
+        this.#floater(event.healed > 0 ? `+${event.healed} ♥` : "♥", KISS, delay, 0.9);
+        delay += 200;
       } else if (event.type === "bossHealed") {
         this.#floater(`+${event.amount}`, ELDRITCH, delay, 0.9);
         delay += 200;
+      } else if (event.type === "chargeUnleashed") {
+        this.#rage(delay);
       } else if (event.type === "won") {
         this.#defeated = 0.001;
-        this.#burst(this.#options.placeholder === "deep-one" ? ABYSS_LIGHT : STONE_LIGHT, 40);
+        this.#burst(BURST_COLOR[this.#options.placeholder], 40);
       }
     }
   }
@@ -276,15 +334,16 @@ export class BossScene {
     }, delay);
   }
 
-  /** Spray where a tentacle falls back into the water. */
-  #splash(spot: number): void {
+  /** Spray where a tentacle falls back into the water, or dirt where a tick is squashed. */
+  #splash(spot: number, color = FOAM, count = 18): void {
     const { width, height } = this.#app.screen;
     const scale = this.#scale();
     const x = width / 2 + spot * scale;
     const y = height * 0.56 + WATER_LINE * scale;
-    for (let i = 0; i < 18; i++) {
-      const drop = new Graphics().circle(0, 0, 2 + Math.random() * 3).fill(FOAM);
-      drop.position.set(x + (Math.random() - 0.5) * 30, y);
+    const spread = count > 20 ? 160 : 30;
+    for (let i = 0; i < count; i++) {
+      const drop = new Graphics().circle(0, 0, 2 + Math.random() * 3).fill(color);
+      drop.position.set(x + (Math.random() - 0.5) * spread, y);
       this.#app.stage.addChild(drop);
       this.#particles.push({
         view: drop,
@@ -354,7 +413,8 @@ export class BossScene {
     if (this.#defeated > 0) return t.defeated ?? t.idle;
     if (this.#hurt > 0 && t.hurt) return t.hurt;
     if (this.#flying && t.flying) return t.flying;
-    if (this.#underwater && t.submerged) return t.submerged;
+    if (this.#sunk === "water" && t.submerged) return t.submerged;
+    if (this.#sunk === "underground" && t.burrowed) return t.burrowed;
     if (this.#enraged && t.enraged) return t.enraged;
     return t.idle;
   }
@@ -376,9 +436,9 @@ export class BossScene {
     const bob = this.#calm ? 0 : Math.sin(t * 2.2) * 8 * lift;
     const flap = this.#calm ? 0 : Math.sin(t * 6) * 0.035 * lift;
     const ground = height * 0.56;
-    // Under water: sink below the water line (a picture of it under water stays in place).
-    const sinkTarget =
-      this.#underwater && this.#defeated === 0 && !this.#textures.submerged ? 1 : 0;
+    // Under water or underground: sink below the line (a picture of it there stays in place).
+    const ownPicture = this.#sunk === "water" ? this.#textures.submerged : this.#textures.burrowed;
+    const sinkTarget = this.#sunk && this.#defeated === 0 && !ownPicture ? 1 : 0;
     this.#sink = this.#calm
       ? sinkTarget
       : this.#sink + (sinkTarget - this.#sink) * Math.min(1, ticker.deltaTime * 0.05);
@@ -395,7 +455,10 @@ export class BossScene {
 
     this.#flash = Math.max(0, this.#flash - ticker.deltaTime * 0.06);
     const rage = this.#enraged && !this.#textures.enraged ? 0xffb0a0 : 0xffffff;
-    this.#figure.tint = this.#flash > 0 ? this.#flashColor : rage;
+    // Charging: a slow ember pulse, with sparks drifting up.
+    const glow = this.#charging && !this.#calm && Math.sin(t * 4) > 0.2;
+    this.#figure.tint = this.#flash > 0 ? this.#flashColor : glow ? 0xffd9a0 : rage;
+    if (this.#charging && !this.#calm && Math.random() < 0.25 * ticker.deltaTime) this.#spark();
     this.#eyes.alpha = 0.75 + (this.#calm ? 0.25 : Math.sin(t * 3) * 0.25);
 
     if (this.#sprite) {
@@ -409,7 +472,7 @@ export class BossScene {
       this.#figure.y += this.#defeated * 40;
     }
 
-    this.#drawTentacles(width, ground + WATER_LINE * scale, scale, t, ticker.deltaTime);
+    this.#drawGuards(width, ground + WATER_LINE * scale, scale, t, ticker.deltaTime);
 
     for (let i = this.#particles.length - 1; i >= 0; i--) {
       const p = this.#particles[i]!;
@@ -425,10 +488,27 @@ export class BossScene {
     }
   };
 
-  /** The mask that hides the sunk part of the figure, and the water surface over it. */
+  /** One ember drifting up from a charging boss. */
+  #spark(): void {
+    const { x, y } = this.#figure.position;
+    const ember = new Graphics().circle(0, 0, 1.5 + Math.random() * 2.5).fill(EMBER);
+    ember.position.set(x + (Math.random() - 0.5) * 200, y + (Math.random() - 0.3) * 120);
+    this.#app.stage.addChild(ember);
+    const life = 50 + Math.random() * 40;
+    this.#particles.push({
+      view: ember,
+      vx: 0,
+      vy: -1 - Math.random(),
+      life,
+      maxLife: life,
+      gravity: 0,
+    });
+  }
+
+  /** The mask that hides the sunk part of the figure, and the surface (water or earth) over it. */
   #drawWater(width: number, line: number, scale: number, t: number): void {
     const { height } = this.#app.screen;
-    // A picture of the boss under water brings its own water: no mask, nothing drawn over it.
+    // A picture of the boss down there brings its own surface: no mask, nothing drawn over it.
     const shown = this.#sink > 0.01;
     this.#mask
       .clear()
@@ -437,6 +517,10 @@ export class BossScene {
     this.#water.clear();
     if (!shown) return;
     const alpha = Math.min(1, this.#sink * 1.4);
+    if (this.#below === "underground") {
+      this.#drawMound(width, line, scale, alpha);
+      return;
+    }
     const wave = this.#calm ? 0 : Math.sin(t * 1.3) * 3;
     this.#water
       .rect(0, line + wave * scale, width, height - line)
@@ -454,36 +538,247 @@ export class BossScene {
     }
   }
 
-  /** Tentacles: rise, sway, and drop back into the water when cut. */
-  #drawTentacles(width: number, line: number, scale: number, t: number, dt: number): void {
-    for (const tentacle of this.#tentacles) {
-      const g = tentacle.view.clear();
-      if (tentacle.drop >= 1) continue;
-      tentacle.rise = Math.min(1, tentacle.rise + dt * 0.03);
-      if (tentacle.drop > 0)
-        tentacle.drop = this.#calm ? 1 : Math.min(1, tentacle.drop + dt * 0.04);
-      const length = 120 * scale * tentacle.rise * (1 - tentacle.drop);
-      const baseX = width / 2 + tentacle.spot * scale;
-      const side = tentacle.spot < 0 ? -1 : 1;
-      const sway = this.#calm ? 0 : 1;
-      const steps = 14;
-      for (let k = 0; k <= steps; k++) {
-        const f = k / steps;
-        const curl = Math.sin(t * 1.8 + tentacle.phase + f * 3.2) * 22 * f * sway;
-        const x = baseX + (curl + side * f * f * 26) * scale;
-        const y = line - length * f;
-        const radius = Math.max(2, (18 - 13 * f) * scale);
-        g.circle(x, y, radius).fill(k % 2 ? ABYSS : ABYSS_LIGHT);
-        if (k > 2 && k < steps - 2 && k % 3 === 0) {
-          g.circle(x - side * radius * 0.45, y, radius * 0.28).fill({
-            color: ELDRITCH,
-            alpha: 0.5,
-          });
-        }
-      }
-      g.alpha = 1 - tentacle.drop * 0.6;
+  /** Churned earth over a burrowed boss, with a hole for each tunnel tick. */
+  #drawMound(width: number, line: number, scale: number, alpha: number): void {
+    const { height } = this.#app.screen;
+    const g = this.#water;
+    g.rect(0, line, width, height - line).fill({ color: SOIL_DARK, alpha: 0.7 * alpha });
+    g.ellipse(width / 2, line + 6 * scale, 210 * scale, 40 * scale).fill({ color: SOIL, alpha });
+    for (const [dx, dy, r] of MOUND_CLODS) {
+      g.circle(width / 2 + dx * scale, line + dy * scale, r * scale).fill({
+        color: dx % 20 === 0 ? SOIL_LIGHT : SOIL,
+        alpha,
+      });
+    }
+    for (const guard of this.#guards) {
+      if (guard.kind !== "underground") continue;
+      g.ellipse(width / 2 + guard.spot * scale, line + 4 * scale, 22 * scale, 7 * scale).fill({
+        color: SOIL_DARK,
+        alpha,
+      });
     }
   }
+
+  #drawGuards(width: number, line: number, scale: number, t: number, dt: number): void {
+    for (const guard of this.#guards) {
+      guard.view.clear();
+      if (guard.drop >= 1) continue;
+      guard.rise = Math.min(1, guard.rise + dt * 0.03);
+      if (guard.drop > 0) guard.drop = this.#calm ? 1 : Math.min(1, guard.drop + dt * 0.04);
+      if (guard.kind === "underground") this.#drawTick(guard, width, line, scale, t);
+      else this.#drawTentacle(guard, width, line, scale, t);
+    }
+  }
+
+  /** A tunnel tick: scuttles by its hole, and is squashed flat when it's down. */
+  #drawTick(tick: Guard, width: number, line: number, scale: number, t: number): void {
+    const g = tick.view;
+    const scuttle = this.#calm ? 0 : Math.sin(t * 2.4 + tick.phase) * 14 * (1 - tick.drop);
+    const x = width / 2 + (tick.spot + scuttle) * scale;
+    const size = scale * (0.4 + 0.6 * tick.rise);
+    const squash = 1 - tick.drop * 0.75;
+    const y = line - 12 * size * squash;
+    const step = this.#calm ? 0 : Math.sin(t * 14 + tick.phase) * 3;
+    for (const side of [-1, 1]) {
+      for (let leg = 0; leg < 4; leg++) {
+        const lx = x + (leg - 1.5) * 7 * size;
+        const kick = (leg % 2 ? step : -step) * size;
+        g.moveTo(lx, y)
+          .lineTo(lx + side * 4 * size + kick, y + side * 13 * size * squash)
+          .stroke({ width: 2.5 * size, color: TICK, cap: "round" });
+      }
+    }
+    g.ellipse(x, y, 20 * size, 13 * size * squash).fill(TICK);
+    g.ellipse(x - 5 * size, y - 4 * size * squash, 9 * size, 5 * size * squash).fill(TICK_LIGHT);
+    const face = tick.spot < 0 ? 1 : -1;
+    g.circle(x + face * 20 * size, y, 6 * size * squash).fill(TICK);
+    g.circle(x + face * 22 * size, y - 2 * size, 1.6 * size).fill(EMBER);
+    g.alpha = 1 - tick.drop * 0.5;
+  }
+
+  /** A tentacle: rises, sways, and drops back into the water when cut. */
+  #drawTentacle(tentacle: Guard, width: number, line: number, scale: number, t: number): void {
+    const g = tentacle.view;
+    const length = 120 * scale * tentacle.rise * (1 - tentacle.drop);
+    const baseX = width / 2 + tentacle.spot * scale;
+    const side = tentacle.spot < 0 ? -1 : 1;
+    const sway = this.#calm ? 0 : 1;
+    const steps = 14;
+    for (let k = 0; k <= steps; k++) {
+      const f = k / steps;
+      const curl = Math.sin(t * 1.8 + tentacle.phase + f * 3.2) * 22 * f * sway;
+      const x = baseX + (curl + side * f * f * 26) * scale;
+      const y = line - length * f;
+      const radius = Math.max(2, (18 - 13 * f) * scale);
+      g.circle(x, y, radius).fill(k % 2 ? ABYSS : ABYSS_LIGHT);
+      if (k > 2 && k < steps - 2 && k % 3 === 0) {
+        g.circle(x - side * radius * 0.45, y, radius * 0.28).fill({
+          color: ELDRITCH,
+          alpha: 0.5,
+        });
+      }
+    }
+    g.alpha = 1 - tentacle.drop * 0.6;
+  }
+}
+
+/** Earth clods around the burrow: x, y from the middle of the mound, radius. */
+const MOUND_CLODS = [
+  [-200, 4, 12],
+  [-150, -14, 16],
+  [-95, -26, 13],
+  [-40, -32, 18],
+  [25, -30, 15],
+  [85, -24, 17],
+  [140, -12, 13],
+  [195, 2, 14],
+] as const;
+
+const BURST_COLOR: Record<Placeholder, number> = {
+  golem: STONE_LIGHT,
+  "deep-one": ABYSS_LIGHT,
+  wyvern: ASH_LIGHT,
+  mole: SOIL_LIGHT,
+  succubus: KISS,
+};
+
+/**
+ * The Succubus: bat wings, curled horns, long dark hair and a floor-length velvet gown, with a
+ * heart-tipped tail (original placeholder art).
+ */
+function drawSuccubus(): Graphics {
+  const g = new Graphics();
+  // Bat wings behind her: bony fingers with membranes between them
+  for (const side of [-1, 1]) {
+    const s = side;
+    g.poly([
+      s * 20,
+      -60,
+      s * 190,
+      -150,
+      s * 175,
+      -95,
+      s * 205,
+      -60,
+      s * 160,
+      -40,
+      s * 175,
+      5,
+      s * 110,
+      -10,
+      s * 60,
+      20,
+    ]).fill(VELVET_DARK);
+    for (const [x, y] of [
+      [190, -150],
+      [205, -60],
+      [175, 5],
+    ] as const) {
+      g.moveTo(s * 20, -60)
+        .lineTo(s * x, y)
+        .stroke({ width: 4, color: VELVET_LIGHT });
+    }
+  }
+  // Tail curling out to one side, heart-tipped
+  g.moveTo(30, 90)
+    .bezierCurveTo(110, 140, 170, 90, 150, 40)
+    .stroke({ width: 7, color: VELVET_DARK, cap: "round" });
+  g.circle(144, 30, 9).fill(KISS);
+  g.circle(158, 30, 9).fill(KISS);
+  g.poly([135, 34, 167, 34, 151, 54]).fill(KISS);
+  // Floor-length gown, flaring at the hem
+  g.poly([-34, -30, 34, -30, 70, 130, -70, 130]).fill(VELVET);
+  g.poly([-10, -30, 10, -30, 26, 130, -6, 130]).fill({ color: VELVET_LIGHT, alpha: 0.4 });
+  g.ellipse(0, 130, 72, 12).fill(VELVET_DARK);
+  // Shoulders, arms on her hips, neck
+  g.roundRect(-40, -56, 80, 34, 14).fill(VELVET);
+  for (const side of [-1, 1]) {
+    g.moveTo(side * 38, -44)
+      .lineTo(side * 62, -8)
+      .lineTo(side * 30, 10)
+      .stroke({ width: 11, color: SKIN, cap: "round", join: "round" });
+  }
+  g.roundRect(-9, -76, 18, 24, 6).fill(SKIN);
+  // Long hair behind the head, then the face
+  g.ellipse(0, -96, 40, 34).fill(HAIR);
+  g.roundRect(-38, -100, 22, 74, 10).fill(HAIR);
+  g.roundRect(16, -100, 22, 74, 10).fill(HAIR);
+  g.ellipse(0, -96, 25, 30).fill(SKIN);
+  g.ellipse(0, -122, 30, 14).fill(HAIR);
+  // Curled horns
+  for (const side of [-1, 1]) {
+    g.moveTo(side * 16, -120)
+      .bezierCurveTo(side * 30, -150, side * 56, -146, side * 50, -124)
+      .stroke({ width: 12, color: HORN, cap: "round" });
+  }
+  // A small smile
+  g.moveTo(-8, -80)
+    .quadraticCurveTo(0, -74, 8, -80)
+    .stroke({ width: 3, color: KISS, cap: "round" });
+  return g;
+}
+
+/** Dark almond eyes with a pink glow, a little narrowed. */
+function drawSuccubusEyes(g: Graphics): void {
+  for (const x of [-10, 10]) {
+    g.circle(x, -99, 10).fill({ color: KISS, alpha: 0.25 });
+    g.ellipse(x, -99, 6, 3.5).fill(HAIR);
+    g.circle(x, -99, 2).fill(KISS);
+  }
+}
+
+/**
+ * Old Starnose: a colossal star-nosed mole, hunched over huge digging claws, with the fleshy
+ * star of 22 feelers on its snout (original placeholder art).
+ */
+function drawMole(): Graphics {
+  const g = new Graphics();
+  // Stubby tail and hind feet
+  g.moveTo(80, 100)
+    .bezierCurveTo(140, 120, 160, 90, 170, 60)
+    .stroke({ width: 12, color: MOLE_LIGHT, cap: "round" });
+  g.ellipse(-60, 128, 30, 14).fill(MOLE_DARK);
+  g.ellipse(60, 128, 30, 14).fill(MOLE_DARK);
+  // Velvet body, round and low
+  g.ellipse(0, 40, 128, 98).fill(MOLE);
+  g.ellipse(-36, 6, 64, 40).fill({ color: MOLE_LIGHT, alpha: 0.45 });
+  // Huge spade forepaws, turned out, with pale claws
+  for (const side of [-1, 1]) {
+    const x = side * 122;
+    g.ellipse(x, 78, 50, 32).fill(NOSE_DARK);
+    g.ellipse(x - side * 6, 72, 40, 22).fill({ color: NOSE, alpha: 0.55 });
+    for (let c = 0; c < 5; c++) {
+      const cx = x + side * (c * 9 - 16);
+      g.moveTo(cx, 98)
+        .lineTo(cx + side * (10 + c * 3), 128 - c * 2)
+        .stroke({ width: 7, color: CLAW, cap: "round" });
+    }
+  }
+  // Head, sloping into the body
+  g.ellipse(0, -62, 74, 60).fill(MOLE);
+  g.ellipse(0, -96, 50, 26).fill({ color: MOLE_LIGHT, alpha: 0.35 });
+  // The star: 22 fleshy rays around the nostrils, the two lowest ones short
+  const cy = -66;
+  for (let i = 0; i < 22; i++) {
+    const angle = (i / 22) * Math.PI * 2 + Math.PI / 22;
+    const low = Math.sin(angle) > 0.95;
+    const reach = low ? 30 : 44;
+    g.moveTo(Math.cos(angle) * 14, cy + Math.sin(angle) * 14)
+      .lineTo(Math.cos(angle) * reach, cy + Math.sin(angle) * reach)
+      .stroke({ width: 10, color: i % 2 ? NOSE : NOSE_DARK, cap: "round" });
+  }
+  g.circle(0, cy, 17).fill(NOSE_DARK);
+  g.circle(-6, cy + 2, 3.5).fill(MOLE_DARK);
+  g.circle(6, cy + 2, 3.5).fill(MOLE_DARK);
+  return g;
+}
+
+/** Tiny, nearly blind eyes above the star. */
+function drawMoleEyes(g: Graphics): void {
+  g.circle(-54, -100, 4).fill(EMBER);
+  g.circle(54, -100, 4).fill(EMBER);
+  g.circle(-54, -100, 10).fill({ color: EMBER, alpha: 0.2 });
+  g.circle(54, -100, 10).fill({ color: EMBER, alpha: 0.2 });
 }
 
 /** A wyvern of ash and embers, wings spread (original placeholder art). */
