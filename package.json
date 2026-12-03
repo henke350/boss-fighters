@@ -24,6 +24,7 @@
     "schema": "npm run schema -w @bfc/content",
     "sounds": "tsx tools/sounds/generate.ts",
     "voices": "tsx tools/sounds/voices.ts",
+    "balance": "tsx tools/balance/simulate.ts",
     "cards:names": "tsx tools/cards/card-names.ts",
     "tauri": "tauri",
     "package": "tsx tools/package/make-portable.ts"

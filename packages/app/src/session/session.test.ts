@@ -50,7 +50,7 @@ describe("Session", () => {
     const session = twoHeroFight();
     const texts = session.log.map((l) => l.text);
     expect(texts.some((t) => /^Ana joins: \d+ health, hand of \d+\.$/.test(t))).toBe(true);
-    expect(texts).toContain("The fight begins on Beginners. Training Golem has 28 life.");
+    expect(texts).toContain("The fight begins on Beginners. Training Golem has 48 life.");
     expect(texts.some((t) => /^Training Golem aims .+ at Ana\.$/.test(t))).toBe(true);
   });
 
@@ -73,8 +73,25 @@ describe("Session", () => {
       effects: [{ kind: "attack", damageType: "melee", amount: 5 }],
     });
     session.send({ type: "playCard", cardId: 500 });
-    expect(session.game.boss.life).toBe(23);
+    expect(session.game.boss.life).toBe(43);
     expect(session.log.map((l) => l.text)).toContain("Ana plays Big Rock.");
+  });
+
+  it("with health in the app, logs corrections by hand and a hero at 0", () => {
+    const session = new Session(golem, PRACTICE_CARDS, "app-test");
+    session.send({ type: "addHero", name: "Ana", heroCardId: ORC, classCardId: GUARDIAN });
+    session.send({ type: "addHero", name: "Ben", heroCardId: GNOME, classCardId: SORCERER });
+    session.send({ type: "startFight", rules: { trackHealth: true } });
+    session.send({ type: "adjustHealth", heroId: "hero-1", change: -2 });
+    expect(session.log.at(-1)?.text).toBe("Ana's health changed by hand: −2, now 24.");
+    // A heal of choice names who got it: Healing Herbs (3) on Ana, who is 2 down.
+    session.send({ type: "chooseStartingHero", heroId: "hero-1" });
+    session.send({ type: "playCard", cardId: 9109 });
+    session.send({ type: "chooseHero", heroId: "hero-1" });
+    expect(session.log.at(-1)?.text).toBe("Ana regains 2 health, now 26.");
+    session.send({ type: "adjustHealth", heroId: "hero-2", change: -19 });
+    expect(session.log.at(-1)).toMatchObject({ text: "Ben is at 0 health!", tone: "bad" });
+    expect(session.game.status).toBe("fighting");
   });
 
   it("notifies subscribers after every change", () => {

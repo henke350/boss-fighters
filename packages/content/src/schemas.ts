@@ -169,6 +169,9 @@ export const bossShieldSchema = z
       .object({ melee: nonNegative, ranged: nonNegative, magic: nonNegative })
       .strict()
       .describe("Shield strength per damage type, renewed every round."),
+    perExtraHero: nonNegative
+      .optional()
+      .describe("Added to every shield for each hero above two. Default 0."),
     discardOverkill: z
       .boolean()
       .optional()

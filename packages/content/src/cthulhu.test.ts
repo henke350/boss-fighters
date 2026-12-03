@@ -26,6 +26,7 @@ const CARD = {
   ironClub: 9101, // melee attack 3
   longBow: 9103, //  ranged attack 3
   fireBolt: 9105, // magic attack 4
+  arcaneEcho: 9106, // magic support 3
 };
 
 function run(state: GameState, ...commands: Command[]) {
@@ -67,9 +68,9 @@ function fight(boss = cthulhu, difficulty: 0 | 1 = 1): GameState {
 }
 
 describe("scripted fight: Cthulhu dives", () => {
-  it("dives in round 3, tentacles take the blows and grab, and he surfaces with a surge", () => {
-    let state = nextRound(nextRound(fight()).state).state;
-    expect(state.round).toBe(3);
+  it("dives in round 2, tentacles take the blows and grab, and he surfaces with a surge", () => {
+    let state = nextRound(fight()).state;
+    expect(state.round).toBe(2);
     expect(state.boss.position).toBe("water");
     expect(state.boss.guards.map((g) => g.life)).toEqual([4, 4]);
 
@@ -81,27 +82,28 @@ describe("scripted fight: Cthulhu dives", () => {
     expect(state.boss.shields?.melee).toBe(6);
 
     // The one tentacle left grabs a hero at the Attack phase.
-    const round4 = nextRound(state);
-    expect(round4.events.filter((e) => e.type === "heroGrabbed")).toHaveLength(1);
-    expect(round4.state.boss.position).toBe("ground");
-    expect(round4.events).toContainEqual({ type: "guardsSank", count: 1 });
-    expect(round4.events.filter((e) => e.type === "attackStrengthened")).toHaveLength(2);
-    expect(round4.state.heroes.map((h) => h.actionsLeft).sort()).toEqual([2, 3]);
+    const round3 = nextRound(state);
+    expect(round3.events.filter((e) => e.type === "heroGrabbed")).toHaveLength(1);
+    expect(round3.state.boss.position).toBe("ground");
+    expect(round3.events).toContainEqual({ type: "guardsSank", count: 1 });
+    expect(round3.events.filter((e) => e.type === "attackStrengthened")).toHaveLength(2);
+    expect(round3.state.heroes.map((h) => h.actionsLeft).sort()).toEqual([2, 3]);
   });
 
   it("rises for good when the stars are right, even from under water", () => {
-    // Life 2: one point through the magic shield (3 at Beginners) brings him to 50%.
-    let state = nextRound(nextRound(fight({ ...cthulhu, life: { base: 2 } }, 0)).state).state;
+    // Life 6: a fire bolt breaks the magic shield (3 at Beginners) and takes 1; the support's 3
+    // bring him to 2 of 6, below 35%.
+    let state = nextRound(fight({ ...cthulhu, life: { base: 6 } }, 0)).state;
     expect(state.boss.position).toBe("water");
-    const hit = run(state, play(CARD.fireBolt));
-    expect(hit.state.boss.life).toBe(1);
+    const hit = run(state, play(CARD.fireBolt), play(CARD.arcaneEcho));
+    expect(hit.state.boss.life).toBe(2);
     expect(hit.state.boss.position).toBe("ground");
     expect(hit.state.boss.grounded).toBe(true);
     expect(hit.state.boss.guards).toEqual([]);
 
     state = hit.state;
-    for (let round = 4; round <= 6; round++) state = nextRound(state).state;
-    expect(state.round).toBe(6);
+    for (let round = 3; round <= 5; round++) state = nextRound(state).state;
+    expect(state.round).toBe(5);
     expect(state.boss.position).toBe("ground");
   });
 });

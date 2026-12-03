@@ -112,6 +112,11 @@ export interface BossShieldDefinition {
   readonly fromRound: number;
   readonly values: Readonly<Record<DamageType, number>>;
   /**
+   * Added to every shield for each hero above two, before difficulty scaling (our rule): a bigger
+   * group deals more damage per round, so the shields grow with it. Default 0.
+   */
+  readonly perExtraHero?: number;
+  /**
    * What happens to damage beyond what breaks a shield. false (default): it carries on to the
    * boss. true: it is lost. Matches the original app's `BossShield._discardOverkill` flag; the
    * original default is not yet confirmed (docs/ANALYSIS.md §9).

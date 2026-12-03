@@ -100,6 +100,16 @@ describe("round sequence (rulebook p. 6–8)", () => {
     expect(round2.boss.shields).toEqual({ melee: 3, ranged: 5, magic: 7 });
   });
 
+  it("shields can grow with the group: perExtraHero for each hero above two (our rule)", () => {
+    const boss = bossWith({
+      shields: { fromRound: 2, values: { melee: 3, ranged: 5, magic: 7 }, perExtraHero: 2 },
+    });
+    const pair = toNextRound(fightInActionPhase(boss).state).state;
+    expect(pair.boss.shields).toEqual({ melee: 3, ranged: 5, magic: 7 });
+    const trio = toNextRound(fightInActionPhase(boss, [addTrollRogue]).state).state;
+    expect(trio.boss.shields).toEqual({ melee: 5, ranged: 7, magic: 9 });
+  });
+
   it("after the Action phase: attack, status, discard and draw each wait for the check mark", () => {
     const { state } = fightInActionPhase();
     const atAttack = passUntilAttackPhase(state).state;

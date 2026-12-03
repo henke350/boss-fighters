@@ -27,7 +27,7 @@ export function SoundToggle({ on, onToggle }: Props) {
           />
         )}
       </svg>
-      {on ? "Sound on" : "Sound off"}
+      <span class="sound-toggle-label">{on ? "Sound on" : "Sound off"}</span>
     </button>
   );
 }

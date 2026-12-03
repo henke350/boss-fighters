@@ -7,7 +7,7 @@
  * scanned, and when a shield breaks. Ability actions never damage the boss, so they can't set off
  * further abilities.
  */
-import type { Ctx } from "./context";
+import { damageHero, type Ctx } from "./context";
 import {
   DAMAGE_TYPES,
   type AbilityAction,
@@ -146,7 +146,7 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       return;
     case "damageHeroes":
       for (const heroId of targets(ctx, action.target)) {
-        ctx.emit({ type: "heroDamaged", heroId, amount: action.amount });
+        damageHero(ctx, heroId, action.amount);
       }
       return;
     case "enrage":
