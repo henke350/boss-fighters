@@ -72,6 +72,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   for (const hero of ctx.s.heroes) {
     hero.actionsLeft = ACTIONS_PER_ROUND;
     hero.hunted = false;
+    hero.charmed = false;
     // Grabbed by a guard last round (our rule): one action fewer.
     if (hero.grabbed) {
       hero.actionsLeft -= 1;

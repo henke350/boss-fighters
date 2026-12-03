@@ -181,6 +181,15 @@ export type GameEvent =
   | { readonly type: "chargeBroken"; readonly name: string }
   | { readonly type: "chargeUnleashed"; readonly name: string; readonly damage: number }
   | { readonly type: "preyHunted"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "heroCharmed"; readonly heroId: string }
+  /** A charmed hero's hit healed the boss by `healed` (of `amount`) instead of hurting it. */
+  | {
+      readonly type: "charmedHit";
+      readonly heroId: string;
+      readonly amount: number;
+      readonly healed: number;
+      readonly life: number;
+    }
   | { readonly type: "arenaEvent"; readonly name: string }
   | {
       readonly type: "combo";

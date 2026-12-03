@@ -80,6 +80,8 @@ export interface HeroState {
   readonly grabbed: boolean;
   /** Hunted by the boss this round (our rule): its attack on this hero is stronger. */
   readonly hunted: boolean;
+  /** Charmed by the boss this round (our rule): this hero's next hit heals the boss instead. */
+  readonly charmed: boolean;
   /** Damage this hero dealt this round, for hunting (boss, shields and guards). */
   readonly damageThisRound: number;
   /** For the fight recap. */

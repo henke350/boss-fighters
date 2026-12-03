@@ -49,6 +49,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     itemsUsed: {},
     grabbed: false,
     hunted: false,
+    charmed: false,
     damageThisRound: 0,
     stats: { ...NO_STATS },
   });

@@ -1,0 +1,146 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "succubus",
+  "name": "Succubus",
+  "life": {
+    "base": 32,
+    "perHero": 7
+  },
+  "attacks": [
+    {
+      "name": "Tail Flick",
+      "value": 4,
+      "copies": 2
+    },
+    {
+      "name": "Thorned Whip",
+      "value": 5,
+      "copies": 2
+    },
+    {
+      "name": "Velvet Slap",
+      "value": 3,
+      "copies": 2
+    },
+    {
+      "name": "Sweet Nothings",
+      "value": 2,
+      "effects": [
+        {
+          "status": "panic",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Lingering Kiss",
+      "value": 4,
+      "effects": [
+        {
+          "status": "curse",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Heartbreaker",
+      "value": 6
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": {
+      "melee": 4,
+      "ranged": 5,
+      "magic": 5
+    }
+  },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.225
+  },
+  "enrage": {
+    "round": 7,
+    "attackBonus": 2
+  },
+  "abilities": [
+    {
+      "name": "Blown Kiss",
+      "when": {
+        "on": "roundStart",
+        "from": 2,
+        "every": 2
+      },
+      "if": {
+        "enraged": false
+      },
+      "then": [
+        {
+          "do": "charm"
+        }
+      ]
+    },
+    {
+      "name": "Hard to Get",
+      "when": {
+        "on": "roundStart",
+        "from": 2,
+        "every": 2
+      },
+      "if": {
+        "position": "ground",
+        "grounded": false,
+        "lifeAtMost": 50
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Succubus flutters up out of reach, laughing. Melee can't reach her this round: use ranged or magic."
+        },
+        {
+          "do": "takeOff"
+        }
+      ]
+    },
+    {
+      "name": "Swoop Down",
+      "when": {
+        "on": "roundStart",
+        "from": 3,
+        "every": 2
+      },
+      "if": {
+        "position": "air"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Succubus swoops back down, close enough to touch. Melee can reach her this round."
+        },
+        {
+          "do": "land"
+        }
+      ]
+    },
+    {
+      "name": "Heartbroken",
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 25
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The smile is gone. Heartbroken and furious, the Succubus stops playing and fights on the ground."
+        },
+        {
+          "do": "land",
+          "forGood": true
+        },
+        {
+          "do": "enrage"
+        }
+      ]
+    }
+  ]
+}

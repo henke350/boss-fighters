@@ -66,6 +66,13 @@ function holds(ctx: Ctx, condition: AbilityCondition): boolean {
   const boss = ctx.s.boss;
   if (condition.position !== undefined && boss.position !== condition.position) return false;
   if (condition.grounded !== undefined && boss.grounded !== condition.grounded) return false;
+  if (condition.enraged !== undefined && boss.enraged !== condition.enraged) return false;
+  if (
+    condition.lifeAtMost !== undefined &&
+    boss.life * 100 > boss.startingLife * condition.lifeAtMost
+  ) {
+    return false;
+  }
   return true;
 }
 
@@ -191,6 +198,13 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     case "huntPrey":
       huntPrey(ctx, action.amount);
       return;
+    case "charm": {
+      const target = topDamageDealer(ctx);
+      if (!target) return;
+      for (const hero of ctx.s.heroes) hero.charmed = hero.id === target.id;
+      ctx.emit({ type: "heroCharmed", heroId: target.id });
+      return;
+    }
     case "land": {
       const change = returnToGround(ctx, "air", action.forGood === true);
       if (change === "pinned") ctx.emit({ type: "bossPinned", position: "air" });
@@ -227,14 +241,19 @@ function raiseGuards(ctx: Ctx, guards: GuardsDefinition | undefined): void {
   ctx.emit({ type: "guardsRose", name, count, life });
 }
 
-/** Hunt the hero who dealt the most damage last round (ties: random). */
-function huntPrey(ctx: Ctx, amount: number): void {
+/** The hero who dealt the most damage last round (ties: random), or none if nobody did. */
+function topDamageDealer(ctx: Ctx): { readonly id: string } | undefined {
   const most = Math.max(0, ...ctx.s.heroes.map((hero) => hero.damageThisRound));
-  if (most <= 0) return;
+  if (most <= 0) return undefined;
   const top = ctx.s.heroes.filter((hero) => hero.damageThisRound === most);
   const [index, rng] = nextInt(ctx.s.rng, 0, top.length - 1);
   ctx.s.rng = rng;
-  const prey = top[index];
+  return top[index];
+}
+
+/** Hunt the hero who dealt the most damage last round (ties: random). */
+function huntPrey(ctx: Ctx, amount: number): void {
+  const prey = topDamageDealer(ctx);
   if (!prey) return;
   for (const hero of ctx.s.heroes) hero.hunted = hero.id === prey.id;
   ctx.emit({ type: "preyHunted", heroId: prey.id, amount });

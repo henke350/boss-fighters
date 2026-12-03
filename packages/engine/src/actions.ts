@@ -191,7 +191,7 @@ function applyEffect(
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
       }
-      record(ctx, heroId, damageBoss(ctx, effect.damageType, amount));
+      hitBoss(ctx, heroId, effect.damageType, amount);
       return;
     }
     case "support": {
@@ -204,7 +204,7 @@ function applyEffect(
         0,
         resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType),
       );
-      record(ctx, heroId, damageBoss(ctx, effect.damageType, amount));
+      hitBoss(ctx, heroId, effect.damageType, amount);
       return;
     }
     case "haste": {
@@ -295,6 +295,23 @@ function combo(ctx: Ctx, heroId: string, damageType: DamageType): number {
   if (!ctx.s.rules.teamCombos || !partner) return 0;
   ctx.emit({ type: "combo", heroId, damageType, bonus: 1 });
   return 1;
+}
+
+/**
+ * A hero's Attack or Support damage. A charmed hero's first hit heals the boss instead (our rule):
+ * never above its starting life, and it deals no damage for hunting or the recap.
+ */
+function hitBoss(ctx: Ctx, heroId: string, damageType: DamageType, amount: number): void {
+  const hero = findHero(ctx, heroId);
+  if (hero.charmed && amount > 0 && ctx.s.status === "fighting") {
+    hero.charmed = false;
+    const boss = ctx.s.boss;
+    const healed = Math.max(0, Math.min(amount, boss.startingLife - boss.life));
+    boss.life += healed;
+    ctx.emit({ type: "charmedHit", heroId, amount, healed, life: boss.life });
+    return;
+  }
+  record(ctx, heroId, damageBoss(ctx, damageType, amount));
 }
 
 /** Keep the hero's numbers for hunting and the fight recap. */

@@ -284,6 +284,16 @@
               "grounded": {
                 "description": "true: down for good; false: can still move.",
                 "type": "boolean"
+              },
+              "lifeAtMost": {
+                "description": "Only while boss life is at or below this % of its starting life.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "enraged": {
+                "description": "true: only while enraged; false: only before.",
+                "type": "boolean"
               }
             },
             "additionalProperties": false
@@ -632,6 +642,18 @@
                   "required": ["do", "amount"],
                   "additionalProperties": false,
                   "description": "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "charm"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead."
                 }
               ],
               "description": "What the ability does."
