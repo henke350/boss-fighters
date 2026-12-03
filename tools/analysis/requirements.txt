@@ -1,0 +1,3 @@
+opencv-python-headless
+zxing-cpp
+UnityPy

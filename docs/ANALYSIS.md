@@ -1,0 +1,357 @@
+# Stage 1 analysis: the Boss Fighters QR companion app
+
+Date: 2026-12-03 · Sources: `manual/boss-fighters-qr-rules.pdf` (16 pages, v1.0, © 2025 Pegasus
+Spiele), `cards/*.jpg` (4 photos), `apk/Boss Fighters QR.apk` (app data version `2.0.1213`).
+Scripts that reproduce every result are in [`tools/analysis/`](../tools/analysis/README.md).
+Unpacked and extracted files live in the gitignored `work/` folder.
+
+Confidence labels used below:
+
+- **confirmed**: read directly from the data, or cross-checked against a photo or the rulebook.
+- **inferred**: the most likely reading of the data, not yet proven.
+- **unknown**: could not be determined.
+
+---
+
+## 1. What's in the repo
+
+| Path                                | What it is                                          | Notes                                                                                                     |
+| ----------------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `apk/Boss Fighters QR.apk`          | 83 MB Android app, package `de.pegasus.KilltheBoss` | **Only the base part of a split APK.** No `lib/` folder, so the compiled game code is missing (see §5.1). |
+| `cards/20261203_104523.jpg`         | Fronts of 8 action cards                            |                                                                                                           |
+| `cards/20261203_104553.jpg`         | Backs (QR side) of the same 8 cards                 | 8 QR codes decoded                                                                                        |
+| `cards/20261203_104613.jpg`         | Fronts of 2 hero + 2 class cards                    |                                                                                                           |
+| `cards/20261203_104629.jpg`         | Backs of those 4 cards                              | 4 QR codes decoded, **photographed in reverse order** (see §3)                                            |
+| `manual/boss-fighters-qr-rules.pdf` | Rulebook, 16 pages                                  | Text is extractable (no OCR needed)                                                                       |
+
+There was no git repository yet. I created one on branch `analysis/stage-1` with a `.gitignore`
+that keeps `work/`, `assets-original/`, the APK and the PDF out of git.
+
+---
+
+## 2. Game loop (from the rulebook)
+
+**Setup** (manual p. 3–5)
+
+- 2–4 players. Each player picks 1 **Hero deck** (Troll, Halfling, Dwarf, Elf) and 1 **Class deck**
+  (Warrior, Mage, Rogue, Druid). Each deck has 1 Hero/Class card and 6 Action cards, so each player
+  starts with a 12-card deck.
+- **Starting health** = Hero health + Class health. **Hand limit** = Hero hand value + Class hand
+  value. Example in the manual: Dwarf Warrior = 14 + 10 = 24 health, 5 + 1 = 6 cards (p. 4, 6).
+- Health is tracked on **physical counters, not in the app** (p. 10, "Why are the health points not
+  displayed").
+- In the app, each player scans their Hero and Class card, types a name and picks a seat around the
+  screen edge (p. 5).
+
+**Round: 7 phases** (p. 6). The app runs phases 1, 2 and 4. The players run the rest.
+
+| #   | Phase    | Who     | What happens                                                                                                                                                                                                      |
+| --- | -------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Planning | App     | The boss plans one **boss attack per hero**: a value shown next to each hero portrait, sometimes with an **additional effect** such as 2 Poison (p. 6, 8).                                                        |
+| 2   | Shield   | App     | The boss gets **shields**, one each for Melee, Ranged and Magic. Damage of a type goes into that shield first, and only hurts the boss once that shield is broken. The app skips this phase in round 1 (p. 6, 8). |
+| 3   | Action   | Players | In clockwise order, each hero gets **3 Actions**, one per turn. An Action = play 1 hand card (scan it) or use 1 Item (scan it). The app tracks remaining actions (white dots) (p. 6, 9).                          |
+| 4   | Attack   | App     | Each hero takes their remaining boss attack as damage. If it was reduced to 0 they take neither damage nor the additional effect (p. 7–8).                                                                        |
+| 5   | Status   | Players | Poison: 1 damage per token. Fire: draw a card and either remove it from the fight or discard it and lose 2 health (p. 8, 15).                                                                                     |
+| 6   | Discard  | Players | Discard played cards, then hand cards down to the hand limit (p. 7).                                                                                                                                              |
+| 7   | Draw     | Players | Draw up to the hand limit. When the draw pile is empty, reshuffle the discard pile (p. 8).                                                                                                                        |
+
+**Card effects** (p. 6–7, 11)
+
+- **Attack** (Melee/Ranged/Magic): deals damage.
+- **Support**: deals damage only if an Attack of the same type was already played this round by
+  anyone.
+- **Protection**: reduces one hero's planned boss attack.
+- **Lightning (Haste)**: gives 1 extra Action.
+- **Heal**: restores health, never above starting health.
+- **Draw**: draws cards.
+- **Special**: text on the card. Some are random, e.g. Meteor Shower deals 1–3 per type with equal
+  chances (p. 11).
+
+**Boss abilities**, shown with 5 symbols (p. 9):
+
+1. Boss attacks.
+2. Abilities triggered when the boss's life drops below a threshold.
+3. Reactions to player actions.
+4. Recurring abilities (every round, every 2nd round, …).
+5. Shield effects.
+
+Bosses also **enrage** at a set round (shown on the boss info screen), and their attacks get stronger
+after that (p. 10, 13; app text `Ingame_MrPuppet_Rage1`).
+
+**Win/lose**: you win when boss life reaches 0. You lose when **any one** hero reaches 0 health; the
+players then press the skull to give up (p. 6, 10).
+
+**Campaign** (p. 9–15): a training fight (Mr. Puppet), then 10 bosses. Each one unlocks new rules
+and tokens: Items, Loot cards, Panic, Paralysis, Hero level 2/3, Fire, Curses, Slime/Lost pile,
+Ticking Bomb, Voodoo doll. There are 4 difficulty levels (Beginners, Advanced, Professionals,
+Insane) (p. 10). The app data also has 5 bosses in an expansion, Elite variants and event bosses (§5.4).
+
+---
+
+## 3. QR codes
+
+### 3.1 Format: confirmed
+
+Every QR code holds **4 bytes, Base64-encoded**. The 4 bytes are a **little-endian 32-bit integer:
+the card id**. Example: `SQAAAA==` → `49 00 00 00` → **73** (Déjà-Vu).
+
+The QR code itself carries nothing else: no type, boss or deck information. The app looks the id up
+in its card database (`DeckCard._id`, §5.3). Card ids run from 1 to 480. The data has **229 unique
+ids** across 234 card records. The QR codes are printed **light-on-dark (inverted)**, so the
+scanner must support inverted codes (zxing does).
+
+### 3.2 Decoded cards
+
+All 12 visible codes decoded (`tools/analysis/decode_qr.py`). Names come from the card fronts and
+were cross-checked against the app's card database.
+
+| Photo position  | Card                     | Raw QR     | Id  | Card database says           |
+| --------------- | ------------------------ | ---------- | --- | ---------------------------- |
+| 104553 top 1    | Meteor Shower            | `WQEAAA==` | 345 | Meteor Shower, values 1–3 ×3 |
+| 104553 top 2    | Demonic Pact             | `AQEAAA==` | 257 | Demonic Pact, value 5        |
+| 104553 top 3    | Déjà-Vu                  | `SQAAAA==` | 73  | Déjà-Vu                      |
+| 104553 top 4    | Arcane Overload          | `SAAAAA==` | 72  | Arcane Overload, value 2     |
+| 104553 bottom 1 | Magic Arrow Flurry       | `IwAAAA==` | 35  | Magic Arrow Flurry, value 3  |
+| 104553 bottom 2 | Ritual Dagger            | `RAAAAA==` | 68  | Ritual Dagger, value 3       |
+| 104553 bottom 3 | Arrow Volley             | `IQAAAA==` | 33  | Arrow Volley, value 4        |
+| 104553 bottom 4 | Star Blade               | `HwAAAA==` | 31  | Star Blade, value 3          |
+| 104629 pos 1    | **Mage** (class)         | `cQAAAA==` | 113 | Mage                         |
+| 104629 pos 2    | **Wood Elf** (hero)      | `bAAAAA==` | 108 | Wood Elf                     |
+| 104629 pos 3    | **Rogue** (class)        | `cgAAAA==` | 114 | Rogue                        |
+| 104629 pos 4    | **Hill Halfling** (hero) | `bQAAAA==` | 109 | Hill Halfling                |
+
+The hero/class backs were photographed in the **reverse** order of the fronts (Hill Halfling, Rogue,
+Wood Elf, Mage). The card database settles which is which. The 8 action cards are in the same order
+on both photos. Photos `104523` and `104613` are the fronts, so they have no QR codes.
+
+### 3.3 Full card table
+
+`tools/analysis/extract_cards.py` produces `work/apk/cards.json` with, for every card: id, English
+name, effect description, numeric values, and the text keys it uses. It finds the card id from a
+fixed record tail (`id:int32 | price:byte | 00 00 01 00 00 00 | 3 flags`); all 12 photographed
+cards check out. Known limitations:
+
+- 4 location/special cards (Altar, Gallery, Stairs, Slime) have no id found.
+- The Healing Potion item reads as id 1, which clashes with Bone Club, so its real id is **unknown**.
+- Card effect _types_ are read from type GUIDs (§5.3), and that mapping is only partly resolved.
+- Values stored as integers rather than decimals (e.g. Demonic Pact "lose 2 health") are not
+  extracted yet.
+
+This table is original game content. It stays in `work/` and is not committed.
+
+---
+
+## 4. How the original app is built
+
+| Aspect                 | Finding                                                                                                                                                             | Confidence                                |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Engine                 | **Unity, IL2CPP backend**: `global-metadata.dat` v31 (Unity 2022.3 / 6 era), no `Assembly-CSharp.dll`                                                               | confirmed                                 |
+| Native code            | `libil2cpp.so` is **not in this APK**. The manifest declares `requiredSplitTypes = base__abi`, so it lives in the ABI split APK (e.g. `split_config.arm64_v8a.apk`) | confirmed                                 |
+| Developer              | Brave Squire GmbH. Assemblies `BraveSquire.KillTheBoss.Public/Unity`, `BraveSquire.Tools.*`, `BraveSquire.ZxingTools.Internal` (manual p. 16)                       | confirmed                                 |
+| Libraries              | Zenject (dependency injection), zxing.unity (QR), Coffee.UIParticle, CFXR (particle effects), NativeShare, TextMeshPro                                              | confirmed                                 |
+| Obfuscation/encryption | **None.** Metadata has normal magic bytes and readable names; the data file is only compressed                                                                      | confirmed                                 |
+| QR scanning            | zxing via `BraveSquire.ZxingTools`, front camera. The payload is decoded to an int id (§3)                                                                          | confirmed (format) / inferred (code path) |
+
+---
+
+## 5. Where the game logic lives
+
+### 5.1 Code vs data
+
+The logic is mostly **data-driven**. The C# code holds a generic engine plus a **trigger language**:
+the class names in the metadata include Triggers, Conditions, Actions and DynamicValues. All bosses
+and cards are **data** in a single TextAsset called `GameData`. Some boss-specific logic is still
+hard-coded, e.g. `BaronResolveMinionsAction`, `BattleRoarFlagCondition`, `BombossRoundCounter`.
+
+Without `libil2cpp.so` I can recover class names, field names and their order, but **not method
+bodies**. That means not exactly how phases are sequenced, how attacks are drawn, or the difficulty
+formula. If you can get the ABI split APK from your phone (§9, Q1), the methods can be recovered too.
+Even with it, they would be ARM64 machine code that needs Ghidra to read, which is a lot of work.
+
+### 5.2 The GameData file: confirmed
+
+- It is a Unity TextAsset named `GameData` (84 KB). Its 12-byte header is `"BrvSqDef"` followed by
+  the uncompressed size (838,020 bytes, little-endian). After that comes **raw DEFLATE** data.
+- The decompressed payload uses a **custom binary serializer** (Brave Squire). Each class writes its
+  own fields, so the format is not self-describing. Tokens identified:
+  - `BB` + 16-byte GUID: a polymorphic object's type, first use.
+  - `B*` + uint16: a later reference to a type by index.
+  - `"` + int32 v + int32 v: an object header (class version, written twice).
+  - `"` + int32 n: a list of n items.
+  - `0x01` + int32 length + UTF-8: a string. `0x00` means null.
+  - 16-byte .NET `decimal` in memory layout (flags, hi, lo, mid): **all game numbers are decimals**.
+  - Raw int32/bytes for ids, enums and booleans.
+- **Type GUIDs**: 106 distinct ones. They appear in the metadata as `"{GUID}"` string literals, but
+  linking a literal to its class needs the native code. So types are identified by content for now
+  (§5.3). Type-reference indices drift by 4 from the definition order after offset ≈10,700 (some
+  types are registered by a marker I haven't identified). **Open question.**
+- The **localisation** (`MainLoca`, 3 MB CSV, `;`-separated, `'`-quoted) has 1,561 keys in 14
+  languages. GameData stores only keys like `Card_Name_Sternenklinge`, which `MainLoca` turns into
+  "Star Blade".
+
+### 5.3 Data model (class and field names from IL2CPP metadata)
+
+Field lists are in declaration order, from `tools/analysis/il2cpp_meta.py`. Runtime-only fields
+(factories, `PropertyChanged`, `_children`) are left out.
+
+```
+GameData            _campaigns[], _decks[], _globalTriggers[], _challenges[], _changelog
+Campaign            _id, _nameLocaKey, _captionLocaKey, _variants[] (BossVariant), _baseVictoryPoints
+BossVariant (v25)   _id (GUID), _nameLocaKey, _baseLifePoints, _lifePointsPerPlayer,
+                    _difficultyMultiplier, _difficultyMultiplierOffset, _enrageRound, _enrageGain,
+                    _roundCountDownStart, _attacks[], _shields[], _triggers[],
+                    _hasPoison/_hasFear/_hasParalysis/_hasFire/_hasCurses/_hasVines,
+                    _legendTextKey, _strategyTextKey, _tipsTextKey, _specialRulesLocaKey,
+                    _minStars, _numStarsWhenDefeated, _type, _isEvent, _eventStartDate, ...
+BossAttack (v9)     _id (GUID), _nameLocaKey, _kind, _valueSlot (IValue), _effects[],
+                    _enabled, _secret, _nullAttack, _scaleBase, _scaleDifficultyFactor
+BossAttackEffectGeneral  _effect (BossAttackEffectKeys), _valueSlot (IValue), _hidden
+  BossAttackEffectKeys = Poison, Fear(=Panic), Paralysis, Curse, Fire, Explosion, Slime,
+                         ImmediateCurse, StealPlayerAction, HealBoss, ColorSplash, Vines,
+                         DrawCards, DropTokens, Heal, ShotgunPellets
+BossShield (v11)    _id, _valueSlot (IValue), _validAttackKinds, _visualKey, _persistent,
+                    _discardOverkill, _hidden, _scaleBase, _scaleDifficultyFactor, ...
+Deck                _nameLocaKey, _deckCards[], _associatedHeroes, _showQrCode, ...
+DeckCard (v9)       _id (= QR id), _nameLocaKey, _elements[] (DeckCardElement), _goldPrice,
+                    _numberOfCardsInDeck, _allowConsecutiveScans, icon rows
+DeckCardElement subclasses (card effects):
+  PlainAttack(_kind, _value) · SupportAttack(_kind, _valueSlot) · Defense(_value) = Protection
+  Haste(_value) = Lightning · Heal(_value, _allHeroes) · DrawCards(_number, _allHeroes)
+  GetDamage(_amount) · ShieldIgnoringDamage · DestroyOneKindOfShield · RemoveState
+  RemoveBossAttackEffect · ApplyWeakeningState · RepeatCard (Déjà-Vu) · SkipBossAbility
+  (Anti-Boss-3000) · Taunt (Chivalrous Assistance) · PushOtherPlayer · HiddenEffect · BonusCard
+  (Loot stars) · CustomTag · GeneralEffectOrDescription · TriggerActionEffect
+  HeroRace / HeroClass(_id, _nameLocaKey, _life, _cardsDrawn = hand value, _triggers)
+Trigger language:
+  Triggers   RoundPhase, TurnStarted, CardPlayed, CardElementExecuted, BossLifeChanged,
+             ShieldAttacked, ShieldOverkill, BossAttackResolved, Win, Lose
+  Conditions ValueCompare, HasFlag, NamedListContainsElement, ContextCardHasTag,
+             ContextCardHasCardElement, CurrentPlayerIsRaceOrClass, IsShieldDrawn, Not, Const, ...
+  Actions    Message, SetFlag, ModifyEnrage, ModifyShieldValue, RedrawAttacks, RedrawShields,
+             ModifyPlayersBossAttackValue, CurrentPlayerGetsDamage/Effect, DenyCard,
+             AddPlayerTurnsThisRound, SetBossImmunity, SetBossLifeToValue, ForEach,
+             Conditional, Composite, Lose, ...
+  Values     ConstDecimal, RandomDecimalRange, Context, ContextCardId, ConditionalValue,
+             Binary/Unary operators, PlayerTurns, NamedListCount, TruncateDecimalPrecision
+```
+
+Type GUIDs identified by content (**inferred**, from what the records contain):
+
+| GUID (prefix) | Class                      | Evidence                                            |
+| ------------- | -------------------------- | --------------------------------------------------- |
+| `F41017CA`    | ConstDecimalValue          | holds one decimal; used everywhere a number appears |
+| `7D987E3E`    | PlainAttack                | wraps one value; Star Blade = 3, Bone Club = 4      |
+| `EF1CCF82`    | SupportAttack              | Arrow Volley = 4, Magic Arrow Flurry = 3            |
+| `E62DA4D1`    | GeneralEffectOrDescription | description key + icon key                          |
+| `F7EEFDAF`    | CustomTag                  | `Card_Tag_Heal`                                     |
+| `11A3C7C5`    | MessageAction              | shows an `Ingame_*` text                            |
+| `006C3439`    | BossVariant                | starts with `BossName_*`                            |
+| `00DED0BD`    | BossAttack                 | starts with `Attack_*`                              |
+| `D891AA02`    | BossAttackEffectGeneral    | value 2 on Toxic Spin = 2 Poison (manual p. 8)      |
+| `605FA41B`    | BossShield                 | 6 per boss, with scale factors                      |
+| `E881F5EF`    | Trigger (named)            | editor names like `Init`, `Wütend` (enraged)        |
+
+### 5.4 Bosses in the data: confirmed (names from `MainLoca`)
+
+- **Base campaign**: Mr. Puppet (training), The Prince, Soul Huntress, Aether Dragon, Stone Golem,
+  Three-Headed Ogre, Tentacolossus, Magmaros, Bombossa, Jelly, Madame Voodoo. Plus Elite variants of
+  bosses 1–5.
+- **Expansion**: Monstrosia, Crabantula, Magosaurus Hex, Wood Muncher, Lava Phoenix (3 phases).
+- **Events**: Grumpybeard (Christmas), The Eggsecutor (Easter).
+
+### 5.5 Example: Mr. Puppet, the training boss, written out
+
+Byte offsets refer to `GameData.decompressed.bin`. Displayed texts come from `MainLoca` (English).
+
+| Item            | Value                                                                                                                                                                                                                                                                                                                                                                                                       | Confidence                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| Record          | `BossVariant` v25 at 106811, campaign `CampaignName_BaseGame`                                                                                                                                                                                                                                                                                                                                               | confirmed                                           |
+| Name            | `BossName_MrPuppet` → "Mr. Puppet"                                                                                                                                                                                                                                                                                                                                                                          | confirmed                                           |
+| Base life       | **24** (decimal at 106880)                                                                                                                                                                                                                                                                                                                                                                                  | confirmed value, inferred field (`_baseLifePoints`) |
+| Next number     | 1.0 (106912), probably `_lifePointsPerPlayer` or a difficulty multiplier                                                                                                                                                                                                                                                                                                                                    | unknown                                             |
+| Attacks (8)     | **Sweeping Attack** ×4 with values **4, 5, 5, 6**, no effect                                                                                                                                                                                                                                                                                                                                                | confirmed                                           |
+|                 | **Toxic Spin** ×4 with values **4, 5, 5, 6**, each with effect **+2 Poison**                                                                                                                                                                                                                                                                                                                                | confirmed; matches manual p. 8                      |
+|                 | Every attack has its own GUID and `_scaleBase` = 1.0                                                                                                                                                                                                                                                                                                                                                        | confirmed                                           |
+| Shields (6)     | 3 with values **3, 5, 7** and scale 1.0; 3 more whose value is computed (not a constant) with scale 0.8 / 0.225 per difficulty step                                                                                                                                                                                                                                                                         | values confirmed, meaning inferred                  |
+| Attack schedule | A list of 14 entries, each pointing to one attack GUID plus a flag. Probably the **scripted attack order** for this tutorial boss (Sweeping first, Toxic Spin from round 2, matching manual p. 8)                                                                                                                                                                                                           | inferred                                            |
+| Triggers        | `Init` (sets `Flag_Internal_SkipPoisonPhase`, since the manual skips phase 5 in round 1), `SwapAttacksandShields`, `Erschöpft` ("Exhausted": _"Mr. Puppet is exhausted from these efforts. Defeat him now!"_), `Weiterlesen` (_"Now continue reading the rulebook."_), `Wütend` (enraged: two messages explaining enrage). Each is a round-phase trigger with a round-number condition (constants 1–4 seen) | names/messages confirmed, conditions inferred       |
+| Win text        | `Ingame_WinScreen_Text_First_Puppet`                                                                                                                                                                                                                                                                                                                                                                        | confirmed                                           |
+
+The same information, written in the proposed JSON boss format (see PLAN.md):
+
+```json
+{
+  "id": "mr-puppet",
+  "name": "Mr. Puppet",
+  "life": { "base": 24 },
+  "attackDeck": [
+    { "name": "Sweeping Attack", "values": [4, 5, 5, 6] },
+    { "name": "Toxic Spin", "values": [4, 5, 5, 6], "effects": [{ "type": "poison", "amount": 2 }] }
+  ],
+  "shields": [3, 5, 7],
+  "triggers": [
+    { "on": "roundStart", "if": "round == 1", "do": [{ "setFlag": "skipStatusPhase" }] },
+    { "on": "roundStart", "if": "round == ?", "do": [{ "message": "Mr. Puppet is exhausted…" }] }
+  ]
+}
+```
+
+---
+
+## 6. QR scan → game event (inferred from class names)
+
+1. zxing decodes the frame, giving Base64 text, which becomes an int id.
+2. The id is looked up in `DeckCard._id` across all decks (hero, class, action, loot, item, curse,
+   slime). Repeated scans of the same card are blocked unless `_allowConsecutiveScans` is set.
+3. Depending on game state: in setup, a Hero/Class card registers a player. In the Action phase, the
+   card is played by the current player.
+4. Each `DeckCardElement` runs in order through a matching `…Processor` class
+   (`PlainAttackProcessor`, `DefenseProcessor`, …). Some ask the user to tap a target hero
+   (`_lastCardTargetedPlayer`, `DefaultTapContext`).
+5. Boss triggers listen for events (`CardPlayed`, `CardElementExecuted`, `ShieldAttacked`, …) and can
+   modify or deny the card (`DenyCardAction`, `ModifyContextCardValue`). These are the "reaction"
+   abilities.
+
+---
+
+## 7. Randomness
+
+| Where                           | Mechanism                                                                                      | Confidence       |
+| ------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------- |
+| Boss attacks per hero (phase 1) | Drawn from the boss's attack list (`RedrawAttacksAction`). The tutorial uses a scripted order  | inferred         |
+| Shields (phase 2)               | `RedrawShieldsAction`, `IsShieldDrawnCondition`: shields are drawn from the shield list        | inferred         |
+| Card values                     | `RandomDecimalRange`, e.g. Meteor Shower 1–3, equal chances (manual p. 11)                     | confirmed        |
+| Targets                         | `RandomPlayerDisplay`, `ApplyWeakeningState._randomizeEach/_rng`                               | inferred         |
+| Difficulty                      | `_scaleBase + difficulty × _scaleDifficultyFactor` on attacks and shields (e.g. 0.8 + 0.225·d) | inferred formula |
+
+Physical randomness (shuffling, Curse pile, Panic random card) is handled by the players, not the app.
+
+---
+
+## 8. Original assets (inventory only, nothing extracted)
+
+From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed):
+
+| Type                             | Count          | Notes                                                                                                                                                                                             |
+| -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AudioClip                        | 488            | ~22 per boss (`boss_01_drohtext_*` taunts, `schadenwenig/viel_*` hurt sounds, menu, intro), card-scan sounds per hero/class, item sounds, shield hits. Mostly in `sharedassets0.resource` (27 MB) |
+| Sprite / Texture2D / SpriteAtlas | 583 / 181 / 20 | UI, boss art and icons, mostly packed into atlases                                                                                                                                                |
+| AnimationClip / Animator         | 180 / 341      | Unity Animator, UI tweens, per-boss intros (`StoneGolemIn`, `TentacolusIn`), enrage (`UnEnrage`), win screen                                                                                      |
+| ParticleSystem                   | 55             | CFXR effect pack                                                                                                                                                                                  |
+| Font                             | 10             | Baloo, Jua, Source Han Sans (CJK), Liberation Sans                                                                                                                                                |
+| TextAsset                        | 5              | `GameData`, `MainLoca`, `Version` (= `2.0.1213`), 2 line-breaking tables                                                                                                                          |
+
+---
+
+## 9. Open questions
+
+1. **Native code.** Can you export the full app from your phone? With USB debugging:
+   `adb shell pm path de.pegasus.KilltheBoss` lists the base APK and the split APKs. Pulling
+   `split_config.arm64_v8a.apk` gives us `libil2cpp.so`. With it, Il2CppDumper/Cpp2IL can map every
+   GUID to its class and show the phase/difficulty code. **Not required** for the recommended plan.
+2. **Type-index drift** in the GameData format (§5.2): 4 type slots are registered by an unknown
+   marker. This needs fixing before a complete, typed decode of the trigger language.
+3. **Difficulty formula** and `_lifePointsPerPlayer`: does boss life scale with player count?
+4. **How attacks are assigned to heroes** each round: random from the full list, a shuffled deck, or
+   weighted? This can be checked by watching the original app over a few rounds.
+5. Healing Potion id and the 4 cards with no id (§3.3).

@@ -1,0 +1,18 @@
+# Unpacked APK, extracted data and Python venv (never commit original app contents)
+work/
+assets-original/
+
+# Original app binary and rulebook: large, third-party, kept locally only
+apk/*.apk
+manual/*.pdf
+
+# Tooling
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# Card photos show the publisher's artwork: local reference only
+cards/
