@@ -709,7 +709,7 @@ function drawSuccubus(): Graphics {
   for (const side of [-1, 1]) {
     g.moveTo(side * 16, -120)
       .bezierCurveTo(side * 30, -150, side * 56, -146, side * 50, -124)
-      .stroke({ width: 8, color: HORN, cap: "round" });
+      .stroke({ width: 12, color: HORN, cap: "round" });
   }
   // A small smile
   g.moveTo(-8, -80)
@@ -718,12 +718,13 @@ function drawSuccubus(): Graphics {
   return g;
 }
 
-/** Glowing pink eyes, a little narrowed. */
+/** Dark almond eyes with a pink glow, a little narrowed. */
 function drawSuccubusEyes(g: Graphics): void {
-  g.ellipse(-10, -98, 5, 3).fill(KISS);
-  g.ellipse(10, -98, 5, 3).fill(KISS);
-  g.circle(-10, -98, 10).fill({ color: KISS, alpha: 0.2 });
-  g.circle(10, -98, 10).fill({ color: KISS, alpha: 0.2 });
+  for (const x of [-10, 10]) {
+    g.circle(x, -99, 10).fill({ color: KISS, alpha: 0.25 });
+    g.ellipse(x, -99, 6, 3.5).fill(HAIR);
+    g.circle(x, -99, 2).fill(KISS);
+  }
 }
 
 /**

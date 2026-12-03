@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseLines } from "./voices";
+import { parseLines, VOICES } from "./voices";
 
 const ROOT = join(import.meta.dirname, "../..");
 const lines = parseLines(readFileSync(join(ROOT, "docs/VOICE-LINES.md"), "utf8"));
@@ -17,6 +17,7 @@ const BOSS_ID: Record<string, string> = {
   "Ash Wyvern": "ash-wyvern",
   Cthulhu: "cthulhu",
   "Training Golem": "training-golem",
+  Succubus: "succubus",
 };
 
 describe("narrator voice lines", () => {
@@ -26,7 +27,15 @@ describe("narrator voice lines", () => {
     expect(lines.find((l) => l.line === "Dig Down")).toMatchObject({
       file: "starnose-dig-down.mp3",
       boss: "Old Starnose",
+      voice: "George",
     });
+  });
+
+  it("lets a line name its own voice, e.g. the Succubus speaking for herself", () => {
+    const own = lines.filter((l) => l.boss === "Succubus");
+    expect(own.length).toBeGreaterThanOrEqual(6);
+    expect(own.every((l) => l.voice === "Lily")).toBe(true);
+    for (const l of lines) expect(Object.keys(VOICES)).toContain(l.voice);
   });
 
   it("are all in the default pack's manifest, under the right boss and line name", () => {

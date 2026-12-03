@@ -348,3 +348,18 @@ default, so the printed game is unchanged.
 | Challenges     | Extra rule, one at a time: Glass Boss (half life, attacks +2), Iron Shields (shields +2), Short Fuse (enraged from round 3).                                                                                              | Our rule        |
 | Narrator       | Spoken lines for abilities, the enrage, the end of the fight and arena events (docs/VOICE-LINES.md, `npm run voices`), one per command, most important first.                                                             | Our assets      |
 | Art and sound  | Five Codex poses (idle, hurt, enraged, defeated, burrowed) and a meadow background (ART-PROMPTS §7), code-drawn tunnel ticks; 15 ElevenLabs sounds (SOUND-PROMPTS) and 18 narrator lines.                                 | Our assets      |
+
+---
+
+## 16. The Succubus (fifth boss, our design)
+
+Design: `docs/superpowers/specs/2026-12-03-succubus-design.md`. A flirty, teasing boss: her trick
+turns the strongest hero's damage into healing, and she speaks her own lines.
+
+| Topic         | Decision                                                                                                                                             | Source / status |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Charm         | `charm`: the hero who dealt the most damage last round (as for hunting) is charmed; their first Attack or Support damage this round heals her.       | Our design      |
+| Conditions    | Abilities can also wait for low life (`if.lifeAtMost`, %) or rage (`if.enraged`).                                                                    | Our design      |
+| Succubus      | `succubus.boss.json`: Blown Kiss (charm) in even rounds until enraged; Hard to Get (flies) in even rounds below 50%; Swoop Down; Heartbroken at 25%. | Our design      |
+| Her voice     | VOICE-LINES.md has a Voice column; she speaks with the premade voice Lily, the narrator stays George. New line key `charmedHit`.                     | Our assets      |
+| Art and sound | Code-drawn placeholder until the pictures in ART-PROMPTS §8 exist; 9 ElevenLabs sounds (SOUND-PROMPTS) and 7 lines of her own.                       | Our assets      |

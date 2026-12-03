@@ -275,7 +275,66 @@ contrast and slightly blurred in the distance, so text and numbers on top stay r
 people, no creatures.
 ```
 
-## 8. More bosses later
+## 8. Succubus (fifth boss, charms and flies), 1024 × 1024
+
+Our own design: an elegant, teasing demoness. Cheeky, never explicit: a high-collared,
+floor-length gown, a sly smile. She flies when hurt, so she has a fifth pose, **flying**. Until
+these pictures exist, the app draws a placeholder in code. The manifest already names them under
+`bosses.succubus`.
+
+**`bosses/succubus/idle.png`**
+
+```text
+An elegant demoness, tall and poised, standing on a low cracked marble step. Pale lavender-grey
+skin, long glossy black hair, two curled black horns, large bat-like wings folded half open behind
+her, membranes of deep plum, and a slender tail ending in a small heart-shaped tip. She wears a
+high-collared, long-sleeved, floor-length gown of dark plum velvet with rose-pink trim and thorny
+silver embroidery. One hand on her hip, the other raised to her lips as if about to blow a kiss.
+Narrowed glowing rose-pink eyes and a sly, teasing smile. Playful and dangerous, never revealing.
+```
+
+**`bosses/succubus/hurt.png`** (edit of idle)
+
+```text
+Same character, same design, colours and framing. She recoils, offended: head turned away, one
+hand pressed to her cheek, wings jolted open, a few rose petals and sparks flying off her.
+```
+
+**`bosses/succubus/enraged.png`** (edit of idle)
+
+```text
+Same character, same framing. Furious: wings flared wide, hair whipping up, eyes blazing hot pink,
+the smile turned into a snarl, claws spread, a ring of pink-violet flame around her feet and
+thorny vines curling up from the step.
+```
+
+**`bosses/succubus/defeated.png`** (edit of idle)
+
+```text
+Same character slumped on her knees on the step, wings drooping, head bowed, one hand on the
+floor. Her outline is dissolving into drifting rose petals and pale sparks. Same framing and
+palette.
+```
+
+**`bosses/succubus/flying.png`** (edit of idle)
+
+```text
+Same character, same design and colours, now hovering in the air above the step: wings spread
+wide in a strong beat, gown and hair flowing below her, one hand waving mockingly, the teasing
+smile back. Same framing, the whole figure still visible.
+```
+
+**`backgrounds/rose-garden.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+An overgrown midnight rose garden behind an old manor: climbing dark-red roses on crumbling marble
+arches, a dry fountain, a small domed pavilion, a few pink lanterns glowing among the hedges, a
+full moon behind thin violet clouds. The centre is an open, darker patch of moonlit flagstones,
+calm, so a figure can stand there. Low contrast and slightly blurred in the distance, so text and
+numbers on top stay readable. No people, no creatures.
+```
+
+## 9. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
 edits of idle (plus flying, submerged or burrowed for a boss that moves), and an optional

@@ -4,7 +4,7 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M6 done, juice**, plus our own **flying bosses** (Ash Wyvern), **diving bosses** (Cthulhu and his tentacles) and **more mechanics** (Old Starnose the burrowing mole, weak spots, charged attacks, extra table rules, a fight recap and a narrator); next: M7, boss editor)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M6 done, juice**, plus our own **flying bosses** (Ash Wyvern), **diving bosses** (Cthulhu and his tentacles), **more mechanics** (Old Starnose the burrowing mole, weak spots, charged attacks, extra table rules, a fight recap and a narrator) and the **Succubus**, who charms the hero who hurt her most; next: M7, boss editor)
 
 ## Layout
 

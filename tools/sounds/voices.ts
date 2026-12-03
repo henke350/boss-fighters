@@ -1,5 +1,6 @@
 /**
- * Generate the narrator's voice lines with ElevenLabs and save them as files (npm run voices).
+ * Generate the spoken lines (the narrator, and bosses who speak for themselves) with ElevenLabs
+ * and save them as files (npm run voices).
  *
  * This runs on your own PC, once. The game only plays the saved files; it never calls ElevenLabs
  * and never sees the API key. Texts and file names come from docs/VOICE-LINES.md (the table there
@@ -19,12 +20,22 @@ import { readAll } from "./generate";
 const ROOT = join(import.meta.dirname, "..", "..");
 const LINES_FILE = join(ROOT, "docs", "VOICE-LINES.md");
 const OUT_DIR = join(ROOT, "asset-packs", "default", "voice");
-/** George, a premade narrator voice every plan can use (ElevenLabs text-to-speech skill). */
-const VOICE_ID = "JBFqnCBsd6RMkjVDRZzb";
 const MODEL_ID = "eleven_v4";
-/** A little below the middle: some drama, still steady from line to line. */
-const STABILITY = 0.45;
 const SIMILARITY_BOOST = 0.75;
+
+/**
+ * Premade ElevenLabs voices every plan can use, by the name the Voice column gives. Stability a
+ * little below the middle gives some drama and still sounds steady from line to line.
+ */
+export const VOICES: Readonly<Record<string, { readonly id: string; readonly stability: number }>> =
+  {
+    /** The narrator: a warm, deep storyteller. */
+    George: { id: "JBFqnCBsd6RMkjVDRZzb", stability: 0.45 },
+    /** The Succubus: "Velvety Actress", British and confident; looser for more play. */
+    Lily: { id: "pFZP5JQG7iQjIQuC4Bku", stability: 0.35 },
+  };
+/** Used when a line's Voice column is empty. */
+const NARRATOR = "George";
 
 export interface VoiceLine {
   readonly file: string;
@@ -33,17 +44,20 @@ export interface VoiceLine {
   /** The line's name in the manifest, e.g. "Dig Down" or "arena:Fog". */
   readonly line: string;
   readonly text: string;
+  /** A name from VOICES. */
+  readonly voice: string;
 }
 
 /** Read every line from the table in the voice lines document. */
 export function parseLines(markdown: string): VoiceLine[] {
-  const row = /^\|\s*`([\w-]+\.mp3)`\s*\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|\s*(.+?)\s*\|\s*$/;
+  const row =
+    /^\|\s*`([\w-]+\.mp3)`\s*\|\s*([^|]+?)\s*\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|(?:\s*([^|]*?)\s*\|)?\s*$/;
   const lines: VoiceLine[] = [];
   for (const text of markdown.split(/\r?\n/)) {
     const match = row.exec(text);
     if (!match) continue;
-    const [, file = "", boss = "", line = "", spoken = ""] = match;
-    lines.push({ file, boss, line, text: spoken });
+    const [, file = "", boss = "", line = "", spoken = "", voice = ""] = match;
+    lines.push({ file, boss, line, text: spoken, voice: voice || NARRATOR });
   }
   return lines;
 }
@@ -57,6 +71,10 @@ async function main(): Promise<void> {
   const lines = parseLines(readFileSync(LINES_FILE, "utf8"));
   const unknown = wanted.filter((w) => !lines.some((l) => l.file === `${w}.mp3`));
   if (unknown.length > 0) throw new Error(`Not in docs/VOICE-LINES.md: ${unknown.join(", ")}`);
+  const noVoice = lines.filter((l) => !VOICES[l.voice]);
+  if (noVoice.length > 0) {
+    throw new Error(`Unknown voice: ${noVoice.map((l) => `${l.file} (${l.voice})`).join(", ")}`);
+  }
   const chosen = lines.filter(
     (l) =>
       (wanted.length === 0 || wanted.includes(l.file.replace(/\.mp3$/, ""))) &&
@@ -69,7 +87,7 @@ async function main(): Promise<void> {
   }
   const characters = chosen.reduce((sum, l) => sum + l.text.length, 0);
   console.log(`${chosen.length} line(s), ${characters} characters in total:`);
-  for (const l of chosen) console.log(`  ${l.file.padEnd(28)} ${l.text}`);
+  for (const l of chosen) console.log(`  ${l.file.padEnd(28)} ${l.voice.padEnd(7)} ${l.text}`);
   if (dryRun) return;
 
   if (existsSync(join(ROOT, ".env"))) process.loadEnvFile(join(ROOT, ".env"));
@@ -85,10 +103,12 @@ async function main(): Promise<void> {
 
   for (const l of chosen) {
     try {
-      const audio = await client.textToSpeech.convert(VOICE_ID, {
+      const voice = VOICES[l.voice] ?? VOICES[NARRATOR];
+      if (!voice) throw new Error(`Unknown voice ${l.voice}`);
+      const audio = await client.textToSpeech.convert(voice.id, {
         text: l.text,
         modelId: MODEL_ID,
-        voiceSettings: { stability: STABILITY, similarityBoost: SIMILARITY_BOOST },
+        voiceSettings: { stability: voice.stability, similarityBoost: SIMILARITY_BOOST },
       });
       const bytes = await readAll(audio);
       writeFileSync(join(OUT_DIR, l.file), bytes);
