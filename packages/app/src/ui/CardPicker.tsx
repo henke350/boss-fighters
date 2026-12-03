@@ -12,7 +12,8 @@ interface Props {
   readonly onPick: (cardId: number) => void;
   readonly onClose: () => void;
   /** Cards that can't be played right now (melee while the boss flies); shown greyed out. */
-  readonly outOfReach?: (card: CardDefinition) => boolean;
+  /** Where a card would land right now; blocked cards can't be picked (flying, diving). */
+  readonly note?: (card: CardDefinition) => { text: string; blocked: boolean } | undefined;
 }
 
 function summary(card: CardDefinition): string {
@@ -22,7 +23,7 @@ function summary(card: CardDefinition): string {
 }
 
 /** Choose a card by hand: search by name, or type the number of any card. */
-export function CardPicker({ title, kinds, cards, onPick, onClose, outOfReach }: Props) {
+export function CardPicker({ title, kinds, cards, onPick, onClose, note }: Props) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const typedId = /^\d+$/.test(q) ? Number(q) : null;
@@ -68,15 +69,16 @@ export function CardPicker({ title, kinds, cards, onPick, onClose, outOfReach }:
       </form>
       <ul class="picker-list">
         {matches.map((card) => {
-          const blocked = outOfReach?.(card) ?? false;
+          const reach = note?.(card);
+          const blocked = reach?.blocked ?? false;
           return (
             <li key={card.id}>
               <button type="button" disabled={blocked} onClick={() => pick(card.id)}>
                 <span class="picker-name">{card.name}</span>
                 <span class="picker-detail">
                   {summary(card)} · {card.id}
-                  {blocked && (
-                    <span class="picker-blocked"> · Out of reach: the boss is flying</span>
+                  {reach && (
+                    <span class={blocked ? "picker-blocked" : "picker-guard"}> · {reach.text}</span>
                   )}
                 </span>
               </button>

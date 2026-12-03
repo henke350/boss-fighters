@@ -119,7 +119,7 @@
       "then": [
         {
           "do": "message",
-          "text": "Cthulhu sinks beneath the waves. Only magic reaches him; melee and ranged hit his tentacles. Every tentacle still standing at the Attack phase grabs a hero."
+          "text": "Cthulhu sinks beneath the black waves, and his tentacles rise around the heroes."
         },
         {
           "do": "dive",
@@ -148,7 +148,7 @@
       "then": [
         {
           "do": "message",
-          "text": "Cthulhu bursts from the sea. A wall of water crashes over the heroes: every attack this round is 1 stronger."
+          "text": "Cthulhu bursts from the sea, and a wall of water crashes over the heroes."
         },
         {
           "do": "surface"

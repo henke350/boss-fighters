@@ -23,7 +23,7 @@
  */
 import { SOUND_CUES, type SoundCue } from "../sound/cues";
 
-export const POSES = ["idle", "hurt", "enraged", "defeated", "flying"] as const;
+export const POSES = ["idle", "hurt", "enraged", "defeated", "flying", "submerged"] as const;
 export type Pose = (typeof POSES)[number];
 
 export interface BossArt {

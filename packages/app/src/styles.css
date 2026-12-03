@@ -1593,7 +1593,7 @@ button.seat-choose:hover {
 
 /* Flying bosses (our rule): melee can't reach them, and the screen says so where players look. */
 
-.boss-flying {
+.boss-where {
   margin-left: 0.6rem;
   padding: 0.05rem 0.5rem;
   border: 1px solid var(--ranged);
@@ -1621,4 +1621,71 @@ button.seat-choose:hover {
 
 .picker-blocked {
   color: var(--hurt);
+}
+
+/* Diving bosses (our rule): under water only magic reaches them; tentacles take the rest. */
+
+.where-water {
+  border-color: var(--magic);
+  color: var(--magic);
+}
+
+.guards {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.9rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guard {
+  display: grid;
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-small);
+  background: rgba(16, 22, 24, 0.82);
+  font-size: var(--step--1);
+}
+
+.guard-name {
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.guard-life {
+  color: var(--bone-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.guard-cut {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.guard-hit {
+  animation: shield-wobble 0.45s ease-out;
+}
+
+.picker-guard {
+  color: var(--magic);
+}
+
+.seat-grabbed {
+  justify-self: start;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--hurt);
+  border-radius: var(--radius-small);
+  color: var(--hurt);
+  font-size: var(--step--1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guard-hit {
+    animation: none;
+  }
 }

@@ -59,13 +59,13 @@ export function playCard(ctx: Ctx, cardId: number): void {
  */
 export type Reach = "boss" | "guard" | "blocked";
 
-export function reachOf(state: GameState, damageType: DamageType): Reach {
+export function reachOf(state: Pick<GameState, "boss">, damageType: DamageType): Reach {
   if (!OUT_OF_REACH[state.boss.position].includes(damageType)) return "boss";
   return state.boss.guards.some((guard) => guard.life > 0) ? "guard" : "blocked";
 }
 
 /** The worst reach among a card's Attacks and Supports; "boss" for cards without damage. */
-export function cardReach(state: GameState, card: CardDefinition): Reach {
+export function cardReach(state: Pick<GameState, "boss">, card: CardDefinition): Reach {
   if (card.kind !== "action" && card.kind !== "item") return "boss";
   let worst: Reach = "boss";
   for (const effect of card.effects) {

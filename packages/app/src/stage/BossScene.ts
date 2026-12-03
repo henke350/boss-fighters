@@ -3,7 +3,7 @@
  * (idle, hurt, enraged, defeated) when there are any; otherwise placeholder art drawn in code,
  * so nothing from the original app is ever needed.
  */
-import type { DamageType, GameEvent } from "@bfc/engine";
+import type { BossPosition, DamageType, GameEvent } from "@bfc/engine";
 import {
   Application,
   Assets,
@@ -41,6 +41,13 @@ const ASH_LIGHT = 0x9c9189;
 /** How high a flying boss hovers, in scene units, and how far below its middle its feet are. */
 const FLIGHT_HEIGHT = 36;
 const FEET = 140;
+/** How far an underwater boss sinks, and where the water line is, below its middle. */
+const SINK_DEPTH = 95;
+const WATER_LINE = 70;
+const WATER = 0x0f3a3c;
+const FOAM = 0xbfe9dd;
+/** Where guards (tentacles) rise around the boss, in scene units from its middle. */
+const GUARD_SPOTS = [-170, 175, -235, 240, -110, 115] as const;
 /** Tints for the moment the boss is hit or enrages. */
 const HIT_FLASH = 0xffc9b8;
 
@@ -55,6 +62,17 @@ export type Placeholder = "golem" | "deep-one" | "wyvern";
 export interface SceneOptions {
   readonly art: BossArt | null;
   readonly placeholder: Placeholder;
+}
+
+/** One guard (tentacle) drawn around a diving boss. */
+interface Tentacle {
+  readonly view: Graphics;
+  readonly spot: number;
+  readonly phase: number;
+  /** 0 → 1 as it rises out of the water. */
+  rise: number;
+  /** 0 while standing; 0 → 1 as it drops back after being cut or sinking. */
+  drop: number;
 }
 
 interface Particle {
@@ -73,6 +91,14 @@ export class BossScene {
   /** Shadow on the ground under a flying boss. */
   readonly #shadow = new Graphics().ellipse(0, 0, 110, 18).fill({ color: 0x000000, alpha: 1 });
   readonly #particles: Particle[] = [];
+  /** Under-water layers: the figure is masked at the water line, tentacles and waves on top. */
+  readonly #mask = new Graphics();
+  readonly #tentacleLayer = new Container();
+  readonly #water = new Graphics();
+  #tentacles: Tentacle[] = [];
+  #underwater = false;
+  /** 0 above water, 1 fully sunk; eases between the two. */
+  #sink = 0;
   readonly #calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   readonly #options: SceneOptions;
   #sprite: Sprite | null = null;
@@ -123,7 +149,9 @@ export class BossScene {
       drawGolemEyes(this.#eyes);
     }
     this.#shadow.alpha = 0;
-    this.#app.stage.addChild(this.#shadow, this.#figure);
+    this.#app.stage.addChild(this.#shadow, this.#figure, this.#tentacleLayer, this.#water);
+    this.#app.stage.addChild(this.#mask);
+    this.#figure.mask = this.#mask;
     this.#app.ticker.add(this.#tick);
   }
 
@@ -153,10 +181,35 @@ export class BossScene {
     this.#enraged = enraged;
   }
 
-  /** A flying boss hovers above its shadow; landing shakes the stage (our flying rule). */
-  setFlying(flying: boolean): void {
+  /**
+   * Our rules: a flying boss hovers above its shadow and landing shakes the stage; a diving boss
+   * sinks below the water line, unless it has a picture of itself under water.
+   */
+  setPosition(position: BossPosition): void {
+    const flying = position === "air";
     if (this.#flying && !flying && !this.#calm) this.#shake = 12;
     this.#flying = flying;
+    this.#underwater = position === "water";
+  }
+
+  /** The guards' life, in order: new ones rise, cut ones (life 0) or missing ones drop. */
+  setGuards(lives: readonly number[]): void {
+    if (lives.length > 0 && this.#tentacles.every((t) => t.drop > 0)) {
+      for (const tentacle of this.#tentacles) tentacle.view.destroy();
+      this.#tentacles = lives.map((_, index) => {
+        const view = new Graphics();
+        this.#tentacleLayer.addChild(view);
+        const spot = GUARD_SPOTS[index % GUARD_SPOTS.length] ?? 0;
+        return { view, spot, phase: index * 1.7, rise: this.#calm ? 1 : 0, drop: 0 };
+      });
+    }
+    this.#tentacles.forEach((tentacle, index) => {
+      const life = lives[index] ?? 0;
+      if (life <= 0 && tentacle.drop === 0) {
+        tentacle.drop = 0.001;
+        if (!this.#calm) this.#splash(tentacle.spot);
+      }
+    });
   }
 
   /** Show the effects of the latest command. */
@@ -169,6 +222,10 @@ export class BossScene {
         delay += 220;
       } else if (event.type === "shieldDamaged") {
         this.#floater(`−${event.amount}`, DAMAGE_COLOR[event.damageType], delay, 0.7);
+        delay += 160;
+      } else if (event.type === "guardDamaged") {
+        const spot = this.#tentacles[event.index]?.spot ?? 0;
+        this.#floater(`−${event.amount}`, FOAM, delay, 0.8, spot);
         delay += 160;
       } else if (event.type === "bossEnraged") {
         this.#rage(delay);
@@ -219,7 +276,33 @@ export class BossScene {
     }, delay);
   }
 
-  #floater(text: string, color: number, delay: number, size: number): void {
+  /** Spray where a tentacle falls back into the water. */
+  #splash(spot: number): void {
+    const { width, height } = this.#app.screen;
+    const scale = this.#scale();
+    const x = width / 2 + spot * scale;
+    const y = height * 0.56 + WATER_LINE * scale;
+    for (let i = 0; i < 18; i++) {
+      const drop = new Graphics().circle(0, 0, 2 + Math.random() * 3).fill(FOAM);
+      drop.position.set(x + (Math.random() - 0.5) * 30, y);
+      this.#app.stage.addChild(drop);
+      this.#particles.push({
+        view: drop,
+        vx: (Math.random() - 0.5) * 3,
+        vy: -2 - Math.random() * 3,
+        life: 40,
+        maxLife: 40,
+        gravity: 0.18,
+      });
+    }
+  }
+
+  #scale(): number {
+    const { width, height } = this.#app.screen;
+    return Math.min(1.1, height / 300, width / 340);
+  }
+
+  #floater(text: string, color: number, delay: number, size: number, spot?: number): void {
     window.setTimeout(() => {
       if (!this.#ready || this.#destroyed) return;
       const label = new Text({
@@ -233,7 +316,13 @@ export class BossScene {
       });
       label.anchor.set(0.5);
       const { x, y } = this.#figure.position;
-      label.position.set(x + (Math.random() - 0.5) * 120, y - 60 * this.#figure.scale.y);
+      if (spot === undefined) {
+        label.position.set(x + (Math.random() - 0.5) * 120, y - 60 * this.#figure.scale.y);
+      } else {
+        const { width, height } = this.#app.screen;
+        const scale = this.#scale();
+        label.position.set(width / 2 + spot * scale, height * 0.56 - 60 * scale);
+      }
       this.#app.stage.addChild(label);
       this.#particles.push({ view: label, vx: 0, vy: -1.2, life: 70, maxLife: 70, gravity: 0 });
     }, delay);
@@ -265,13 +354,14 @@ export class BossScene {
     if (this.#defeated > 0) return t.defeated ?? t.idle;
     if (this.#hurt > 0 && t.hurt) return t.hurt;
     if (this.#flying && t.flying) return t.flying;
+    if (this.#underwater && t.submerged) return t.submerged;
     if (this.#enraged && t.enraged) return t.enraged;
     return t.idle;
   }
 
   readonly #tick = (ticker: Ticker): void => {
     const { width, height } = this.#app.screen;
-    const scale = Math.min(1.1, height / 300, width / 340);
+    const scale = this.#scale();
     const t = ticker.lastTime / 1000;
     const breathe = this.#calm || this.#defeated > 0 ? 0 : Math.sin(t * 1.6) * 0.015;
 
@@ -279,13 +369,25 @@ export class BossScene {
     this.#shake = Math.max(0, this.#shake - ticker.deltaTime * 0.9);
     this.#hurt = Math.max(0, this.#hurt - ticker.deltaTime);
     // Flying: rise, bob and beat the wings; the shadow stays on the ground and shrinks.
-    const target = this.#flying && this.#defeated === 0 ? 1 : 0;
+    // A picture of the boss in the air already shows it flying, so only drawn figures rise.
+    const target = this.#flying && this.#defeated === 0 && !this.#textures.flying ? 1 : 0;
     this.#lift += (target - this.#lift) * Math.min(1, ticker.deltaTime * (target ? 0.04 : 0.12));
     const lift = this.#lift;
     const bob = this.#calm ? 0 : Math.sin(t * 2.2) * 8 * lift;
     const flap = this.#calm ? 0 : Math.sin(t * 6) * 0.035 * lift;
     const ground = height * 0.56;
-    this.#figure.position.set(width / 2 + shakeX, ground - (FLIGHT_HEIGHT * lift + bob) * scale);
+    // Under water: sink below the water line (a picture of it under water stays in place).
+    const sinkTarget =
+      this.#underwater && this.#defeated === 0 && !this.#textures.submerged ? 1 : 0;
+    this.#sink = this.#calm
+      ? sinkTarget
+      : this.#sink + (sinkTarget - this.#sink) * Math.min(1, ticker.deltaTime * 0.05);
+    const sinkY = SINK_DEPTH * this.#sink * scale;
+    this.#figure.position.set(
+      width / 2 + shakeX,
+      ground - (FLIGHT_HEIGHT * lift + bob) * scale + sinkY,
+    );
+    this.#drawWater(width, ground + WATER_LINE * scale, scale, t);
     this.#figure.scale.set(scale * (1 - breathe * 0.4 + flap), scale * (1 + breathe - flap * 0.5));
     this.#shadow.position.set(width / 2, ground + FEET * scale);
     this.#shadow.scale.set(scale * (1 - lift * 0.35), scale * (1 - lift * 0.35));
@@ -307,6 +409,8 @@ export class BossScene {
       this.#figure.y += this.#defeated * 40;
     }
 
+    this.#drawTentacles(width, ground + WATER_LINE * scale, scale, t, ticker.deltaTime);
+
     for (let i = this.#particles.length - 1; i >= 0; i--) {
       const p = this.#particles[i]!;
       p.vy += p.gravity * ticker.deltaTime;
@@ -320,6 +424,65 @@ export class BossScene {
       }
     }
   };
+
+  /** The mask that hides the sunk part of the figure, and the water surface over it. */
+  #drawWater(width: number, line: number, scale: number, t: number): void {
+    const { height } = this.#app.screen;
+    const shown = this.#sink > 0.01 || this.#underwater;
+    this.#mask
+      .clear()
+      .rect(0, 0, width, shown ? line : height)
+      .fill(0xffffff);
+    this.#water.clear();
+    if (!shown) return;
+    const alpha = Math.min(1, this.#sink * 1.4);
+    const wave = this.#calm ? 0 : Math.sin(t * 1.3) * 3;
+    this.#water
+      .rect(0, line + wave * scale, width, height - line)
+      .fill({ color: WATER, alpha: 0.55 * alpha });
+    this.#water
+      .moveTo(0, line + wave * scale)
+      .lineTo(width, line + wave * scale)
+      .stroke({ width: 2, color: FOAM, alpha: 0.5 * alpha });
+    // Rings spreading from where the boss went under.
+    for (let i = 0; i < (this.#calm ? 1 : 3); i++) {
+      const grow = this.#calm ? 0.5 : (t * 0.35 + i / 3) % 1;
+      this.#water
+        .ellipse(width / 2, line + wave * scale, (60 + grow * 170) * scale, (8 + grow * 18) * scale)
+        .stroke({ width: 2, color: FOAM, alpha: 0.4 * (1 - grow) * alpha });
+    }
+  }
+
+  /** Tentacles: rise, sway, and drop back into the water when cut. */
+  #drawTentacles(width: number, line: number, scale: number, t: number, dt: number): void {
+    for (const tentacle of this.#tentacles) {
+      const g = tentacle.view.clear();
+      if (tentacle.drop >= 1) continue;
+      tentacle.rise = Math.min(1, tentacle.rise + dt * 0.03);
+      if (tentacle.drop > 0)
+        tentacle.drop = this.#calm ? 1 : Math.min(1, tentacle.drop + dt * 0.04);
+      const length = 120 * scale * tentacle.rise * (1 - tentacle.drop);
+      const baseX = width / 2 + tentacle.spot * scale;
+      const side = tentacle.spot < 0 ? -1 : 1;
+      const sway = this.#calm ? 0 : 1;
+      const steps = 14;
+      for (let k = 0; k <= steps; k++) {
+        const f = k / steps;
+        const curl = Math.sin(t * 1.8 + tentacle.phase + f * 3.2) * 22 * f * sway;
+        const x = baseX + (curl + side * f * f * 26) * scale;
+        const y = line - length * f;
+        const radius = Math.max(2, (18 - 13 * f) * scale);
+        g.circle(x, y, radius).fill(k % 2 ? ABYSS : ABYSS_LIGHT);
+        if (k > 2 && k < steps - 2 && k % 3 === 0) {
+          g.circle(x - side * radius * 0.45, y, radius * 0.28).fill({
+            color: ELDRITCH,
+            alpha: 0.5,
+          });
+        }
+      }
+      g.alpha = 1 - tentacle.drop * 0.6;
+    }
+  }
 }
 
 /** A wyvern of ash and embers, wings spread (original placeholder art). */

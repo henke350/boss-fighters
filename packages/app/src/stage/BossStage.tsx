@@ -1,4 +1,11 @@
-import { DAMAGE_TYPES, type BossState, type DamageType, type GameEvent } from "@bfc/engine";
+import {
+  DAMAGE_TYPES,
+  reachOf,
+  type BossState,
+  type DamageType,
+  type GameEvent,
+  type Reach,
+} from "@bfc/engine";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
 import { BossScene, type Placeholder } from "./BossScene";
@@ -27,6 +34,13 @@ const CRACKS = [
   "M5 12 L11 16 L9 22 L14 27",
   "M35 14 L29 20 L31 27 L25 33 L27 39",
 ] as const;
+
+/** Badge text for a boss that isn't on the ground. */
+const POSITION_LABEL: Readonly<Record<BossState["position"], string | null>> = {
+  ground: null,
+  air: "Flying",
+  water: "Under water",
+};
 
 /** Seconds between banners: each one (1.6 s, see .stage-banner) has faded before the next. */
 const BANNER_GAP = 1.5;
@@ -63,8 +77,12 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
   }, [boss.enraged, art]);
 
   useEffect(() => {
-    sceneRef.current?.setFlying(boss.flying);
-  }, [boss.flying, art]);
+    sceneRef.current?.setPosition(boss.position);
+  }, [boss.position, art]);
+
+  useEffect(() => {
+    sceneRef.current?.setGuards(boss.guards.map((guard) => guard.life));
+  }, [boss.guards, art]);
 
   const fullRef = useRef<ShieldValues | null>(null);
   const full = useMemo(() => {
@@ -72,21 +90,27 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
     return fullRef.current;
   }, [boss.shields, events]);
 
+  const guardsHit = new Set(
+    events.flatMap((event) => (event.type === "guardDamaged" ? [event.index] : [])),
+  );
+  const where = POSITION_LABEL[boss.position];
+  const guardName = boss.guards[0]?.name.toLowerCase() ?? "guard";
+
   const lifeShare = boss.startingLife > 0 ? Math.max(0, boss.life / boss.startingLife) : 0;
   const lifeHit = moments.bossDamage > 0;
 
   return (
     <section
-      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${boss.flying ? "stage-flying" : ""} ${art?.background ? "stage-art" : ""}`}
+      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""}`}
       style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
-      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}${boss.flying ? ", flying" : ""}`}
+      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}${where ? `, ${where.toLowerCase()}` : ""}`}
     >
       <div class="stage-canvas" ref={hostRef} aria-hidden="true" />
       <header class="stage-head">
         <h1 class="boss-name">
           {boss.name}
           {boss.enraged && <span class="boss-enraged">Enraged</span>}
-          {boss.flying && <span class="boss-flying">Flying</span>}
+          {where && <span class={`boss-where where-${boss.position}`}>{where}</span>}
         </h1>
         <p class="boss-life">
           <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
@@ -110,10 +134,31 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
             hit={moments.shieldsHit.includes(type)}
             shattered={moments.shieldsBroken.includes(type)}
             beat={beat}
-            outOfReach={type === "melee" && boss.flying}
+            reach={reachOf({ boss }, type)}
+            guardName={guardName}
           />
         ))}
       </ul>
+      {boss.guards.length > 0 && (
+        <ul class="guards" aria-label={`${boss.guards[0]?.name ?? "Guard"}s`}>
+          {boss.guards.map((guard, index) => {
+            const hit = guardsHit.has(index);
+            return (
+              <li
+                key={hit ? `${index}-${beat}` : index}
+                class={`guard ${guard.life === 0 ? "guard-cut" : ""} ${hit ? "guard-hit" : ""}`}
+              >
+                <span class="guard-name">
+                  {guard.name} {index + 1}
+                </span>
+                <span class="guard-life">
+                  {guard.life === 0 ? "Cut" : `${guard.life} of ${guard.startingLife}`}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div class="stage-banners" aria-hidden="true">
         {moments.banners.map((banner, index) => (
           <p
@@ -136,11 +181,13 @@ interface ShieldProps {
   readonly hit: boolean;
   readonly shattered: boolean;
   readonly beat: number;
-  /** Melee while the boss flies: nothing can hit this shield right now. */
-  readonly outOfReach: boolean;
+  /** Where damage of this type lands now: the boss, its guards, or nowhere (our rules). */
+  readonly reach: Reach;
+  readonly guardName: string;
 }
 
-function Shield({ type, value, full, hit, shattered, beat, outOfReach }: ShieldProps) {
+function Shield({ type, value, full, hit, shattered, beat, reach, guardName }: ShieldProps) {
+  const outOfReach = reach !== "boss";
   const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
   const cracks = value === undefined ? 0 : crackLevel(value, full ?? value);
   const moving = hit || shattered;
@@ -171,7 +218,8 @@ function Shield({ type, value, full, hit, shattered, beat, outOfReach }: ShieldP
       </span>
       <span class="shield-value">{state === "up" ? value : state === "broken" ? "✕" : "–"}</span>
       <span class="shield-name">
-        {outOfReach && <span class="shield-reach">Out of reach · </span>}
+        {reach === "blocked" && <span class="shield-reach">Out of reach · </span>}
+        {reach === "guard" && <span class="shield-reach">Hits the {guardName}s · </span>}
         {SHIELD_NAME[type]}
         {state === "broken" ? " broken" : state === "none" ? "" : " shield"}
         {cracks > 0 && full !== undefined && <span class="shield-of"> of {full}</span>}

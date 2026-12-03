@@ -303,6 +303,11 @@ function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: Sea
           hero.handLimit
         )}
       </span>
+      {hero.grabbed && (
+        <span class="seat-grabbed">
+          Grabbed: 1 action fewer {game.phase === "action" ? "this round" : "next round"}
+        </span>
+      )}
       <span class="pips" aria-label={`${hero.actionsLeft} actions left`}>
         {pips.map((full, i) => (
           <span key={i} class={full ? "pip pip-full" : "pip"} />

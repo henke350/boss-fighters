@@ -4,7 +4,6 @@
  */
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
 import {
-  strikesInMelee,
   type BossDefinition,
   type CardDefinition,
   type DifficultyLevel,
@@ -25,6 +24,7 @@ import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
 import { FightScreen } from "./screens/FightScreen";
 import { EMPTY_DRAFT, SetupScreen, type HeroDraft } from "./screens/SetupScreen";
+import { reachNote } from "./session/describe";
 import { routeScan, Session } from "./session/session";
 import { cuesFor } from "./sound/cues";
 import { SoundPlayer } from "./sound/player";
@@ -287,7 +287,7 @@ export function App({ exeCards }: AppProps) {
           cards={library.cards}
           onPick={handleCard}
           onClose={() => setPicker(null)}
-          outOfReach={game.status === "fighting" && game.boss.flying ? strikesInMelee : undefined}
+          note={(card) => reachNote(game, card)}
         />
       )}
       {teach && <TeachCard {...teach} onSave={saveTaughtCard} onClose={() => setTeach(null)} />}

@@ -2,7 +2,9 @@
  * Plain-English text for engine events and prompts. The engine sends data; the words live here.
  */
 import {
+  cardReach,
   DIFFICULTY_LEVELS,
+  type CardDefinition,
   type DamageType,
   type GameEvent,
   type GameState,
@@ -71,12 +73,43 @@ const REJECTED: Record<RejectReason, string> = {
   itemUsedUp: "This hero has already used that item as often as allowed this fight.",
   badDifficulty: "Pick a difficulty level.",
   playTopCardFirst: "First play the top card of your draw pile (or pass it).",
-  outOfReach:
-    "Out of reach: the boss is flying, so melee can't hit it. Keep the card and use ranged or magic.",
+  outOfReach: "Out of reach. Keep the card.",
 };
 
-export function rejectionText(reason: RejectReason): string {
+export function rejectionText(reason: RejectReason, game?: GameState): string {
+  if (reason === "outOfReach" && game) return outOfReachText(game);
   return REJECTED[reason];
+}
+
+/** Why a card can't reach the boss right now (our flying and diving rules). */
+function outOfReachText(game: GameState): string {
+  if (game.boss.position === "air") {
+    return "Out of reach: the boss is flying, so melee can't hit it. Keep the card and use ranged or magic.";
+  }
+  const guard = guardName(game, true);
+  return `Out of reach: ${game.boss.name} is under water and every ${guard} is cut, so only magic reaches it. Keep the card.`;
+}
+
+/** The name of the boss's guards, e.g. "tentacle". */
+function guardName(game: GameState, lower = false): string {
+  const name = game.boss.guards[0]?.name ?? "Guard";
+  return lower ? name.toLowerCase() : name;
+}
+
+/**
+ * A short note for the card picker: where a card's damage would land right now, or why it can't
+ * be played. Nothing for cards that simply hit the boss.
+ */
+export function reachNote(
+  game: GameState,
+  card: CardDefinition,
+): { readonly text: string; readonly blocked: boolean } | undefined {
+  if (game.status !== "fighting") return undefined;
+  const reach = cardReach(game, card);
+  if (reach === "boss") return undefined;
+  if (reach === "guard") return { text: `Hits a ${guardName(game, true)}`, blocked: false };
+  const where = game.boss.position === "air" ? "flying" : "under water";
+  return { text: `Out of reach: the boss is ${where}`, blocked: true };
 }
 
 function statusList(effects: readonly { status: StatusKind; amount: number }[]): string {
@@ -101,7 +134,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
 
   switch (event.type) {
     case "rejected":
-      return { text: REJECTED[event.reason], tone: "warn" };
+      return { text: rejectionText(event.reason, game), tone: "warn" };
     case "cardDefined":
       return { text: `Learned ${card(event.cardId)}.`, tone: "info" };
     case "heroAdded":
@@ -232,6 +265,48 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text: event.forGood
           ? `${boss} can't fly any more. Melee can reach it for the rest of the fight.`
           : `${boss} lands. Melee can reach it.`,
+        tone: "good",
+      };
+    case "bossDived":
+      return {
+        text: `${boss} dives under water. Only magic reaches it; melee and ranged hit what's left above the surface.`,
+        tone: "boss",
+      };
+    case "bossSurfaced":
+      return {
+        text: event.forGood
+          ? `${boss} surfaces for good. Every damage type reaches it for the rest of the fight.`
+          : `${boss} surfaces. Every damage type reaches it again.`,
+        tone: "good",
+      };
+    case "guardsRose": {
+      const token = event.name.toLowerCase();
+      return {
+        text: `${plural(event.count, event.name)} rise from the water, ${event.life} life each. Every ${token} still standing at the Attack phase grabs a hero: keep ${plural(event.count, `${token} token`)} ready.`,
+        tone: "boss",
+      };
+    }
+    case "guardDamaged":
+      return {
+        text: `${guardName(before)} ${event.index + 1} takes ${event.amount}${event.life > 0 ? `: ${event.life} left` : ""}.`,
+        tone: "good",
+      };
+    case "guardCut":
+      return { text: `${guardName(before)} ${event.index + 1} is cut!`, tone: "good" };
+    case "guardsSank":
+      return event.count > 0
+        ? { text: `The ${guardName(before, true)}s still standing sink with it.`, tone: "info" }
+        : null;
+    case "heroGrabbed":
+      return {
+        text: `A ${guardName(game, true)} grabs ${hero(event.heroId)}! Put a ${guardName(game, true)} token by their seat: 1 action fewer next round.`,
+        tone: "bad",
+      };
+    case "heroHeld":
+      return { text: `${hero(event.heroId)} is held: 1 action fewer this round.`, tone: "bad" };
+    case "heroReleased":
+      return {
+        text: `${hero(event.heroId)} breaks free. Put the token back.`,
         tone: "good",
       };
     case "abilityTriggered":
