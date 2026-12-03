@@ -4,7 +4,7 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M2 done, boss files**; next: M3, playable on screen)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M3 done, playable on screen**; next: M4, portable Windows exe)
 
 ## Layout
 
@@ -31,16 +31,26 @@ npm run dev
 
 Then open http://localhost:5173.
 
+## Your own cards
+
+The app knows the invented practice deck out of the box. For your physical cards:
+
+- Scan a card it doesn't know, and it asks what the card shows. It remembers the answer in this
+  browser. **Save taught cards to a file** on the setup screen exports them.
+- Card files in `work/cards/*.cards.json` (gitignored) are loaded on top. Put exported files there
+  to keep them for good. The format is checked against `packages/content/schema/cards.schema.json`.
+
 ## Everyday commands
 
-| Command          | What it does                                                                  |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `npm run dev`    | Start the app with live reload.                                               |
-| `npm test`       | Run all unit tests once (`npm run test:watch` keeps them running).            |
-| `npm run schema` | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`. |
-| `npm run check`  | Type-check, lint, format check and tests: run before every commit.            |
-| `npm run build`  | Production build into `packages/app/dist`.                                    |
-| `npm run format` | Auto-format all files with Prettier.                                          |
+| Command               | What it does                                                                       |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`         | Start the app with live reload.                                                    |
+| `npm test`            | Run all unit tests once (`npm run test:watch` keeps them running).                 |
+| `npm run cards:names` | Write card-name hints to `work/cards/card-names.json` from the Stage 1 card table. |
+| `npm run schema`      | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`.      |
+| `npm run check`       | Type-check, lint, format check and tests: run before every commit.                 |
+| `npm run build`       | Production build into `packages/app/dist`.                                         |
+| `npm run format`      | Auto-format all files with Prettier.                                               |
 
 ## Ground rules
 

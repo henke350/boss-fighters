@@ -194,3 +194,22 @@ you edit.
 | Practice cards       | Invented heroes, classes and actions with ids 9001–9113, so tests and demos never need the publisher's card data.                  | Original design |
 | Your physical cards  | Their definitions will be generated into gitignored `work/` from the extracted card table and loaded on top with `mergeCards`.     | M3              |
 | Not yet in the files | Enrage, triggers, difficulty levels, items.                                                                                        | M5              |
+
+---
+
+## 9. M3 notes: playable on screen
+
+App code: `packages/app/src` (`App.tsx` wires everything together). Try it with `npm run dev`.
+
+| Topic              | Decision                                                                                                                                                                                     | Source / status                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| UI technology      | Preact (small, JSX) for screens and controls; PixiJS only for the animated boss figure. Numbers stay HTML, so they are sharp and readable by screen readers.                                 | Our choice                           |
+| QR scanning        | zxing-wasm in a Web Worker, about 100 ms per frame. Reads the inverted codes; all 8 codes on the card photos decode. The `.wasm` file is bundled, so scanning works offline.                 | ANALYSIS.md §3.1, tested             |
+| Same card twice    | A card in view counts once; it counts again after 3 seconds out of view.                                                                                                                     | Our choice                           |
+| Manual picker      | Search by name or type a card number. Works for every step a scan works for.                                                                                                                 | Brief                                |
+| Unknown cards      | The first time a card is seen, the app asks what it shows (kind, health and hand, or effects) and remembers it in the browser. "Save taught cards to a file" exports them for `work/cards/`. | Our choice, instead of more APK work |
+| Your card files    | `work/cards/*.cards.json` (gitignored) load on top of the practice deck. `work/cards/my.cards.json` holds the 12 photographed cards, values read from the card fronts.                       | Card photos 104523, 104613           |
+| Name hints         | `npm run cards:names` writes `work/cards/card-names.json` (229 names) from the Stage 1 card table, so a new card's name is filled in.                                                        | `work/apk/cards.json`                |
+| Déjà-Vu            | Rule text plus 1 extra action, so the replayed card can be scanned straight away.                                                                                                            | Card text, our modelling             |
+| New engine command | `defineCard` adds or replaces a card definition during setup or a fight.                                                                                                                     | Our choice                           |
+| Not yet built      | Sounds, richer animation (M6), boss art from asset packs (M6), saving a fight in progress, a camera-less "scan from photo" option.                                                           | Later                                |

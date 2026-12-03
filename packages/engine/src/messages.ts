@@ -2,7 +2,7 @@
  * Commands go into the engine; events come out. Events are facts for the UI to show and
  * animate. They carry data, not display text, so the UI can translate and style them.
  */
-import type { DamageType, HeroTarget, StatusKind } from "./definitions";
+import type { CardDefinition, DamageType, HeroTarget, StatusKind } from "./definitions";
 import type { RoundPhase } from "./state";
 
 export type Command =
@@ -29,7 +29,12 @@ export type Command =
   /** The check mark: players are done with the current phase (p. 6). */
   | { readonly type: "confirm" }
   /** The skull: a hero reached 0 health, the fight is lost (p. 10). */
-  | { readonly type: "giveUp" };
+  | { readonly type: "giveUp" }
+  /**
+   * Teach the engine a card it doesn't know (or correct one), at any time before the fight ends.
+   * The app sends this when the players describe a newly scanned card.
+   */
+  | { readonly type: "defineCard"; readonly card: CardDefinition };
 
 export type RejectReason =
   | "wrongTime"
@@ -51,6 +56,7 @@ export type GameEvent =
       readonly handLimit: number;
     }
   | { readonly type: "heroRemoved"; readonly heroId: string }
+  | { readonly type: "cardDefined"; readonly cardId: number }
   | { readonly type: "fightStarted"; readonly bossLife: number }
   | { readonly type: "roundStarted"; readonly round: number }
   | { readonly type: "phaseStarted"; readonly round: number; readonly phase: RoundPhase }

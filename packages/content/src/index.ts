@@ -1,13 +1,13 @@
 /**
  * Built-in content: our own bosses and the practice card set, validated when this module loads.
- * Card definitions for your physical cards are generated locally (gitignored) in M3.
+ * Definitions of your physical cards live in gitignored `work/cards/` (see the app's card library).
  */
 import type { BossDefinition, CardCatalog } from "@bfc/engine";
 import trainingGolem from "../bosses/training-golem.boss.json";
 import practiceCards from "../cards/practice.cards.json";
 import { loadBoss, loadCards } from "./load";
 
-export { ContentError, loadBoss, loadCards, mergeCards } from "./load";
+export { ContentError, loadBoss, loadCard, loadCards, mergeCards } from "./load";
 export * from "./schemas";
 
 export const BUILT_IN_BOSSES: readonly BossDefinition[] = [

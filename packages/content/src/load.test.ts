@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "./index";
 import { jsonSchemas } from "./json-schema";
-import { ContentError, loadBoss, loadCards, mergeCards } from "./load";
+import { ContentError, loadBoss, loadCard, loadCards, mergeCards } from "./load";
 
 const validBoss = {
   id: "test-boss",
@@ -110,5 +110,13 @@ describe("card file validation", () => {
     const a = loadCards(file([{ id: 1, name: "Old", kind: "hero", health: 5, handSize: 5 }]));
     const b = loadCards(file([{ id: 1, name: "New", kind: "hero", health: 6, handSize: 5 }]));
     expect(mergeCards(a, b)[1]?.name).toBe("New");
+  });
+});
+
+describe("single card validation", () => {
+  it("loadCard accepts a card typed in at the table and explains mistakes", () => {
+    const card = { id: 7, name: "Club", kind: "action", effects: [{ kind: "haste", actions: 1 }] };
+    expect(loadCard(card)).toEqual(card);
+    expect(errorOf(() => loadCard({ ...card, name: "" }, "This card"))).toContain("This card");
   });
 });

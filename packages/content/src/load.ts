@@ -2,9 +2,9 @@
  * Turn parsed JSON into engine definitions, with readable error messages.
  * Works in the browser and in Node: callers read the file, this only validates.
  */
-import type { BossDefinition, CardCatalog } from "@bfc/engine";
+import type { BossDefinition, CardCatalog, CardDefinition } from "@bfc/engine";
 import { z } from "zod";
-import { bossFileSchema, cardFileSchema } from "./schemas";
+import { bossFileSchema, cardFileSchema, cardSchema } from "./schemas";
 
 export class ContentError extends Error {
   constructor(source: string, details: string) {
@@ -30,6 +30,15 @@ export function loadCards(json: unknown, source = "card file"): CardCatalog {
     throw new ContentError(source, z.prettifyError(result.error));
   }
   return Object.fromEntries(result.data.cards.map((card) => [card.id, card]));
+}
+
+/** Validate a single card, e.g. one described by the players at the table. */
+export function loadCard(json: unknown, source = "card"): CardDefinition {
+  const result = cardSchema.safeParse(json);
+  if (!result.success) {
+    throw new ContentError(source, z.prettifyError(result.error));
+  }
+  return result.data;
 }
 
 /** Combine card sets. Later sets win on duplicate ids (e.g. a personal set over a test set). */

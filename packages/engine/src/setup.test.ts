@@ -138,3 +138,30 @@ describe("setup (rulebook p. 3–5)", () => {
     expect(() => createGame({ boss: bossWith({ attacks: [] }), cards: CARDS, seed: 1 })).toThrow();
   });
 });
+
+describe("defineCard (teaching the app a new card)", () => {
+  const newCard = { id: 777, name: "New Club", kind: "action", effects: [] } as const;
+
+  it("adds the card, so it can be used afterwards", () => {
+    const { state, events } = run(newGame(), { type: "defineCard", card: newCard });
+    expect(state.cards[777]).toEqual(newCard);
+    expect(events).toEqual([{ type: "cardDefined", cardId: 777 }]);
+  });
+
+  it("replaces an existing definition", () => {
+    const fixed = { ...newCard, id: CARD.warrior, name: "Warrior (fixed)" };
+    const { state } = run(newGame(), { type: "defineCard", card: fixed });
+    expect(state.cards[CARD.warrior]?.name).toBe("Warrior (fixed)");
+  });
+
+  it("is refused after the fight ended", () => {
+    const { state } = run(
+      newGame(),
+      addDwarfWarrior,
+      addHalflingMage,
+      { type: "startFight" },
+      { type: "giveUp" },
+    );
+    expect(rejectionOf(state, { type: "defineCard", card: newCard })).toBe("wrongTime");
+  });
+});

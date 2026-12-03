@@ -7,7 +7,7 @@
  * returned events as animations and sounds. A refused command returns the unchanged state and a
  * single `rejected` event. The engine never touches the screen, the clock or Math.random.
  */
-import { produce } from "immer";
+import { castDraft, produce } from "immer";
 import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
 import { endFight, reject, Rejection, type Ctx } from "./context";
 import type { BossDefinition, CardCatalog } from "./definitions";
@@ -99,6 +99,11 @@ function handle(ctx: Ctx, command: Command): void {
       return chooseHero(ctx, command.heroId);
     case "confirm":
       return confirm(ctx);
+    case "defineCard":
+      if (ctx.s.status === "won" || ctx.s.status === "lost") reject("wrongTime");
+      ctx.s.cards = castDraft({ ...ctx.cards, [command.card.id]: command.card });
+      ctx.emit({ type: "cardDefined", cardId: command.card.id });
+      return;
     case "giveUp":
       if (ctx.s.status !== "fighting") reject("wrongTime");
       return endFight(ctx, "lost");
