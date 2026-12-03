@@ -139,6 +139,8 @@ export type GameEvent =
   | {
       readonly type: "heroHit";
       readonly heroId: string;
+      /** The boss attack card that hit, e.g. "Tail Flick". */
+      readonly attack: string;
       readonly damage: number;
       readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
     }

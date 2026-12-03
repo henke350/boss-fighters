@@ -48,6 +48,11 @@
       },
       "voice": {
         "Cracked Core": "voice/golem-cracked-core.mp3"
+      },
+      "attacks": {
+        "Stone Fist": "sounds/boss-attack.mp3",
+        "Boulder Toss": "sounds/golem-boulder-toss.mp3",
+        "Mud Spit": "sounds/golem-mud-spit.mp3"
       }
     },
     "cthulhu": {
@@ -74,6 +79,13 @@
       },
       "voice": {
         "Into the Deep": "voice/cthulhu-into-the-deep.mp3"
+      },
+      "attacks": {
+        "Tentacle Lash": "sounds/tentacle-lash.mp3",
+        "Crushing Coils": "sounds/cthulhu-crushing-coils.mp3",
+        "Whispers from the Deep": "sounds/cthulhu-whispers.mp3",
+        "Brine Torrent": "sounds/cthulhu-brine-torrent.mp3",
+        "Gaze of the Sleeper": "sounds/cthulhu-gaze.mp3"
       }
     },
     "ash-wyvern": {
@@ -97,6 +109,13 @@
       "voice": {
         "Inferno": "voice/wyvern-inferno.mp3",
         "Broken Wings": "voice/wyvern-broken-wings.mp3"
+      },
+      "attacks": {
+        "Talon Rake": "sounds/wyvern-talon-rake.mp3",
+        "Fire Breath": "sounds/fire-breath.mp3",
+        "Tail Lash": "sounds/wyvern-tail-lash.mp3",
+        "Wing Buffet": "sounds/wyvern-wing-buffet.mp3",
+        "Diving Strike": "sounds/wyvern-diving-strike.mp3"
       }
     },
     "old-starnose": {
@@ -125,6 +144,13 @@
         "Choking Dust": "voice/starnose-choking-dust.mp3",
         "Cornered": "voice/starnose-cornered.mp3",
         "defeated": "voice/starnose-defeated.mp3"
+      },
+      "attacks": {
+        "Raking Claws": "sounds/claw-rake.mp3",
+        "Tunnel Collapse": "sounds/mole-tunnel-collapse.mp3",
+        "Snout Lash": "sounds/mole-snout-lash.mp3",
+        "Burrowing Charge": "sounds/mole-burrowing-charge.mp3",
+        "Shrill Squeal": "sounds/mole-shrill-squeal.mp3"
       }
     },
     "succubus": {
@@ -155,6 +181,14 @@
         "enraged": "voice/succubus-enraged.mp3",
         "defeated": "voice/succubus-defeated.mp3",
         "heroesFallen": "voice/succubus-heroes-fallen.mp3"
+      },
+      "attacks": {
+        "Tail Flick": "sounds/succubus-tail-flick.mp3",
+        "Thorned Whip": "sounds/whip-crack.mp3",
+        "Velvet Slap": "sounds/succubus-velvet-slap.mp3",
+        "Sweet Nothings": "sounds/succubus-sweet-nothings.mp3",
+        "Lingering Kiss": "sounds/succubus-lingering-kiss.mp3",
+        "Heartbreaker": "sounds/succubus-heartbreaker.mp3"
       }
     }
   }

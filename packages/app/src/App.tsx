@@ -22,7 +22,7 @@ import {
   type CardLibrary,
   type KeyValueStore,
 } from "./cards/library";
-import { bossSounds, bossVoice } from "./assets/packs";
+import { bossAttackSounds, bossSounds, bossVoice } from "./assets/packs";
 import { localCardFiles, localCardNames } from "./cards/local";
 import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
@@ -173,6 +173,7 @@ export function App({ exeCards }: AppProps) {
   }, [player]);
   useEffect(() => player.setSounds(bossSounds(bossId)), [player, bossId]);
   useEffect(() => player.setVoice(bossVoice(bossId)), [player, bossId]);
+  useEffect(() => player.setAttackSounds(bossAttackSounds(bossId)), [player, bossId]);
   useEffect(() => {
     player.play(cuesFor(session.lastEvents));
     player.speak(voiceLinesFor(session.lastEvents));

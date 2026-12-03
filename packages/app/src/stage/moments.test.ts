@@ -30,8 +30,14 @@ describe("momentsOf", () => {
 
   it("adds up damage per hero from attacks and abilities, ignoring misses", () => {
     const events: GameEvent[] = [
-      { type: "heroHit", heroId: "a", damage: 3, effects: [] },
-      { type: "heroHit", heroId: "b", damage: 0, effects: [{ status: "panic", amount: 1 }] },
+      { type: "heroHit", heroId: "a", attack: "Swipe", damage: 3, effects: [] },
+      {
+        type: "heroHit",
+        heroId: "b",
+        attack: "Swipe",
+        damage: 0,
+        effects: [{ status: "panic", amount: 1 }],
+      },
       { type: "heroDamaged", heroId: "a", amount: 2 },
     ];
     const { heroDamage } = momentsOf(events, "Golem");

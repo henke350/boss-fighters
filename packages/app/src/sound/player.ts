@@ -5,7 +5,7 @@
  * Browsers only allow sound after the player has clicked or pressed a key, so `unlock()` is
  * called on the first click; anything asked for before that is silently skipped.
  */
-import type { SoundSet, VoiceSet } from "../assets/packs";
+import type { AttackSoundSet, SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
 
 /** Loudness per cue, 0–1. Background and clicks sit under the action. */
@@ -34,6 +34,7 @@ export class SoundPlayer {
   readonly #buffers = new Map<string, Promise<AudioBuffer | null>>();
   #sounds: SoundSet = {};
   #voice: VoiceSet = {};
+  #attacks: AttackSoundSet = {};
   #speaking: AudioBufferSourceNode | null = null;
   #enabled: boolean;
   #wantAmbience = false;
@@ -65,6 +66,12 @@ export class SoundPlayer {
     this.#sounds = sounds;
     this.#preload();
     this.#updateAmbience();
+  }
+
+  /** The current boss's attack card sounds, by card name. */
+  setAttackSounds(attacks: AttackSoundSet): void {
+    this.#attacks = attacks;
+    this.#preload();
   }
 
   /** The narrator lines of the current boss (general lines plus its own). */
@@ -117,8 +124,8 @@ export class SoundPlayer {
     const context = this.#context;
     if (!context || !this.#enabled || context.state !== "running") return;
     const start = context.currentTime;
-    for (const { cue, at } of cues) {
-      const url = this.#sounds[cue];
+    for (const { cue, at, attack } of cues) {
+      const url = (attack !== undefined ? this.#attacks[attack] : undefined) ?? this.#sounds[cue];
       if (!url) continue;
       void this.#buffer(url).then((buffer) => {
         if (!buffer || !this.#master) return;
@@ -142,7 +149,8 @@ export class SoundPlayer {
 
   #preload(): void {
     if (!this.#context) return;
-    for (const url of [...Object.values(this.#sounds), ...Object.values(this.#voice)]) {
+    const all = [this.#sounds, this.#voice, this.#attacks].flatMap((set) => Object.values(set));
+    for (const url of all) {
       if (url) void this.#buffer(url);
     }
   }

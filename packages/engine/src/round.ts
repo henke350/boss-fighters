@@ -170,7 +170,13 @@ export function startAttackPhase(ctx: Ctx): void {
     if (planned && planned.value > 0) {
       // Additional effects only apply if the attack was not reduced to 0 (p. 8).
       const effects = planned.effects.map((e) => ({ ...e }));
-      ctx.emit({ type: "heroHit", heroId: hero.id, damage: planned.value, effects });
+      ctx.emit({
+        type: "heroHit",
+        heroId: hero.id,
+        attack: planned.name,
+        damage: planned.value,
+        effects,
+      });
       for (const effect of effects) changeStatus(ctx, hero.id, effect.status, effect.amount);
     } else {
       ctx.emit({ type: "heroUnharmed", heroId: hero.id });
