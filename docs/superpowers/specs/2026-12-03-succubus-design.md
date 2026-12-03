@@ -50,7 +50,9 @@ Abilities:
 She speaks her own lines with her own ElevenLabs voice. `docs/VOICE-LINES.md` gets a Voice column
 (empty = the narrator); the generator uses that voice for the line. New voice key `charmedHit`
 for her laugh when a charmed hero hits her. Her lines: Blown Kiss, charmedHit, Hard to Get,
-Heartbroken, enraged, defeated, heroesFallen.
+Swoop Down, enraged, defeated, heroesFallen. Heartbroken has no line of its own: it also enrages
+her, and the `enraged` line outranks ability lines. Hard to Get comes before Blown Kiss in the
+boss file, so in a round with both, her takeoff warning is the line spoken.
 
 ## Art
 

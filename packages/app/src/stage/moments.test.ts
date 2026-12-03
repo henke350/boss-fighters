@@ -5,6 +5,16 @@ import { crackLevel, fullShields, momentsOf } from "./moments";
 const shields = (melee: number, ranged: number, magic: number) => ({ melee, ranged, magic });
 
 describe("momentsOf", () => {
+  it("names the heal of a charmed hit, or just the charm when she was already at full life", () => {
+    const hit = (healed: number): GameEvent[] => [
+      { type: "charmedHit", heroId: "hero-1", amount: 3, healed, life: 30 },
+    ];
+    expect(momentsOf(hit(3), "Succubus").banners).toEqual([
+      { text: "Charmed! Succubus heals 3", tone: "ability" },
+    ]);
+    expect(momentsOf(hit(0), "Succubus").banners).toEqual([{ text: "Charmed!", tone: "ability" }]);
+  });
+
   it("separates shields that broke from shields that only took damage", () => {
     const events: GameEvent[] = [
       { type: "shieldDamaged", damageType: "melee", amount: 2, remaining: 1 },

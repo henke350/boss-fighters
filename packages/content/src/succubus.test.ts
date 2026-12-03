@@ -101,6 +101,9 @@ describe("scripted fight: Succubus", () => {
 
     const round2 = nextRound(state);
     expect(round2.events).toContainEqual({ type: "bossTookOff" });
+    // Her takeoff warning comes before the kiss, so its voice line is the one spoken.
+    const names = round2.events.flatMap((e) => (e.type === "abilityTriggered" ? [e.name] : []));
+    expect(names).toEqual(["Hard to Get", "Blown Kiss"]);
     expect(round2.state.boss.position).toBe("air");
 
     const round3 = nextRound(round2.state);

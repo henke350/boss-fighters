@@ -283,7 +283,7 @@ export class BossScene {
       } else if (event.type === "bossEnraged") {
         this.#rage(delay);
       } else if (event.type === "charmedHit") {
-        this.#floater(`+${event.healed} ♥`, KISS, delay, 0.9);
+        this.#floater(event.healed > 0 ? `+${event.healed} ♥` : "♥", KISS, delay, 0.9);
         delay += 200;
       } else if (event.type === "bossHealed") {
         this.#floater(`+${event.amount}`, ELDRITCH, delay, 0.9);
