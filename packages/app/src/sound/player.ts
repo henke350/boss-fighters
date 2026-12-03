@@ -5,7 +5,7 @@
  * Browsers only allow sound after the player has clicked or pressed a key, so `unlock()` is
  * called on the first click; anything asked for before that is silently skipped.
  */
-import type { SoundSet } from "../assets/packs";
+import type { SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
 
 /** Loudness per cue, 0–1. Background and clicks sit under the action. */
@@ -18,6 +18,9 @@ const VOLUME: Partial<Record<SoundCue, number>> = {
 const DEFAULT_VOLUME = 0.8;
 /** Seconds for the background to fade in or out. */
 const FADE = 1.5;
+/** The narrator speaks a moment after the sound effects start, over a quieter background. */
+const VOICE_DELAY = 0.45;
+const VOICE_VOLUME = 1;
 
 interface Loop {
   readonly url: string;
@@ -30,6 +33,8 @@ export class SoundPlayer {
   #master: GainNode | null = null;
   readonly #buffers = new Map<string, Promise<AudioBuffer | null>>();
   #sounds: SoundSet = {};
+  #voice: VoiceSet = {};
+  #speaking: AudioBufferSourceNode | null = null;
   #enabled: boolean;
   #wantAmbience = false;
   #loop: Loop | null = null;
@@ -60,6 +65,36 @@ export class SoundPlayer {
     this.#sounds = sounds;
     this.#preload();
     this.#updateAmbience();
+  }
+
+  /** The narrator lines of the current boss (general lines plus its own). */
+  setVoice(voice: VoiceSet): void {
+    this.#voice = voice;
+    if (!this.#context) return;
+    for (const url of Object.values(voice)) void this.#buffer(url);
+  }
+
+  /** Speak the first of these lines that has a file; a new line cuts off the one before. */
+  speak(lines: readonly string[]): void {
+    const context = this.#context;
+    if (!context || !this.#enabled || context.state !== "running") return;
+    const url = lines.map((line) => this.#voice[line]).find((found) => found !== undefined);
+    if (!url) return;
+    const start = context.currentTime + VOICE_DELAY;
+    void this.#buffer(url).then((buffer) => {
+      if (!buffer || !this.#master) return;
+      this.#speaking?.stop();
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      const gain = context.createGain();
+      gain.gain.value = VOICE_VOLUME;
+      source.connect(gain).connect(this.#master);
+      source.start(Math.max(context.currentTime, start));
+      this.#speaking = source;
+      source.onended = () => {
+        if (this.#speaking === source) this.#speaking = null;
+      };
+    });
   }
 
   setEnabled(enabled: boolean): void {
@@ -107,7 +142,7 @@ export class SoundPlayer {
 
   #preload(): void {
     if (!this.#context) return;
-    for (const url of Object.values(this.#sounds)) {
+    for (const url of [...Object.values(this.#sounds), ...Object.values(this.#voice)]) {
       if (url) void this.#buffer(url);
     }
   }

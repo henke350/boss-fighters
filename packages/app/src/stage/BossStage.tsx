@@ -24,6 +24,7 @@ interface Props {
 const PLACEHOLDER: Readonly<Record<string, Placeholder>> = {
   cthulhu: "deep-one",
   "ash-wyvern": "wyvern",
+  "old-starnose": "mole",
 };
 
 const SHIELD_NAME = { melee: "Melee", ranged: "Ranged", magic: "Magic" } as const;
@@ -40,6 +41,7 @@ const POSITION_LABEL: Readonly<Record<BossState["position"], string | null>> = {
   ground: null,
   air: "Flying",
   water: "Under water",
+  underground: "Burrowed",
 };
 
 /** Seconds between banners: each one (1.6 s, see .stage-banner) has faded before the next. */
@@ -84,6 +86,10 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
     sceneRef.current?.setGuards(boss.guards.map((guard) => guard.life));
   }, [boss.guards, art]);
 
+  useEffect(() => {
+    sceneRef.current?.setCharging(boss.charge !== null);
+  }, [boss.charge, art]);
+
   const fullRef = useRef<ShieldValues | null>(null);
   const full = useMemo(() => {
     fullRef.current = fullShields(fullRef.current, boss.shields, events);
@@ -123,6 +129,7 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
           <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
         </div>
         {boss.poison > 0 && <p class="boss-poison">Poisoned: {boss.poison} per round</p>}
+        {boss.charge && <Charge charge={boss.charge} />}
       </header>
       <ul class="shields" aria-label="Shields">
         {DAMAGE_TYPES.map((type) => (
@@ -136,6 +143,7 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
             beat={beat}
             reach={reachOf({ boss }, type)}
             guardName={guardName}
+            weakBonus={boss.weakSpot?.type === type ? boss.weakSpot.bonus : 0}
           />
         ))}
       </ul>
@@ -184,16 +192,21 @@ interface ShieldProps {
   /** Where damage of this type lands now: the boss, its guards, or nowhere (our rules). */
   readonly reach: Reach;
   readonly guardName: string;
+  /** Extra damage per card of this type: the boss's weak spot (our rule), or 0. */
+  readonly weakBonus: number;
 }
 
-function Shield({ type, value, full, hit, shattered, beat, reach, guardName }: ShieldProps) {
+function Shield(props: ShieldProps) {
+  const { type, value, full, hit, shattered, beat, reach, guardName, weakBonus } = props;
   const outOfReach = reach !== "boss";
   const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
   const cracks = value === undefined ? 0 : crackLevel(value, full ?? value);
   const moving = hit || shattered;
 
   return (
-    <li class={`shield type-${type} shield-${state} ${outOfReach ? "shield-out-of-reach" : ""}`}>
+    <li
+      class={`shield type-${type} shield-${state} ${outOfReach ? "shield-out-of-reach" : ""} ${weakBonus > 0 ? "shield-weak" : ""}`}
+    >
       <span
         key={moving ? beat : "still"}
         class={`shield-badge ${hit ? "shield-hit" : ""} ${shattered ? "shield-shatter" : ""}`}
@@ -224,6 +237,29 @@ function Shield({ type, value, full, hit, shattered, beat, reach, guardName }: S
         {state === "broken" ? " broken" : state === "none" ? "" : " shield"}
         {cracks > 0 && full !== undefined && <span class="shield-of"> of {full}</span>}
       </span>
+      {weakBonus > 0 && <span class="shield-weak-note">Weak spot +{weakBonus}</span>}
     </li>
+  );
+}
+
+/** A charged attack under way (our rule): when it goes off, and how close the heroes are to stopping it. */
+function Charge({ charge }: { readonly charge: NonNullable<BossState["charge"]> }) {
+  const when =
+    charge.roundsLeft <= 1
+      ? "goes off this round"
+      : charge.roundsLeft === 2
+        ? "goes off next round"
+        : `goes off in ${charge.roundsLeft} rounds`;
+  const share = charge.needed > 0 ? Math.min(1, charge.dealt / charge.needed) : 0;
+  return (
+    <div class="charge" role="group" aria-label={`${charge.name} charging`}>
+      <p class="charge-text">
+        <strong>{charge.name}</strong> {when}: {charge.damage} to every hero. Deal{" "}
+        {charge.needed - charge.dealt} more damage to stop it.
+      </p>
+      <div class="charge-bar" aria-hidden="true">
+        <div class="charge-fill" style={{ width: `${share * 100}%` }} />
+      </div>
+    </div>
   );
 }

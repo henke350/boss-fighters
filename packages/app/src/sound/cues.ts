@@ -21,6 +21,14 @@ export const SOUND_CUES = [
   "bossSurface",
   "guardCut",
   "heroGrabbed",
+  "bossBurrow",
+  "bossEmerge",
+  "weakSpot",
+  "chargeStart",
+  "chargeBroken",
+  "chargeUnleash",
+  "combo",
+  "arenaEvent",
   "bossAbility",
   "bossHealed",
   "bossDefeated",
@@ -115,6 +123,30 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         break;
       case "bossSurfaced":
         add("bossSurface");
+        break;
+      case "bossBurrowed":
+        add("bossBurrow");
+        break;
+      case "bossEmerged":
+        add("bossEmerge");
+        break;
+      case "weakSpotChosen":
+        add("weakSpot");
+        break;
+      case "chargeStarted":
+        add("chargeStart");
+        break;
+      case "chargeBroken":
+        add("chargeBroken", at);
+        break;
+      case "chargeUnleashed":
+        add("chargeUnleash");
+        break;
+      case "combo":
+        add("combo", at);
+        break;
+      case "arenaEvent":
+        add("arenaEvent");
         break;
       case "guardDamaged":
         add(HIT[event.damageType]);

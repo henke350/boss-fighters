@@ -87,7 +87,7 @@
       "then": [
         {
           "do": "message",
-          "text": "Old Starnose tunnels into the earth. Arrows can't reach it: tunnel ticks swarm out of the holes."
+          "text": "The meadow heaves as Old Starnose digs down."
         },
         {
           "do": "burrow",
@@ -112,7 +112,7 @@
       "then": [
         {
           "do": "message",
-          "text": "The ground bursts open under its prey!"
+          "text": "Old Starnose comes up right under its prey!"
         },
         {
           "do": "emerge"

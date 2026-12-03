@@ -59,4 +59,27 @@ describe("sound cues", () => {
     ];
     expect(cuesFor(events)).toEqual([{ cue: "hitRanged", at: 0 }]);
   });
+
+  it("burrowing, weak spots, charges, combos and arena events each have a sound", () => {
+    const events: GameEvent[] = [
+      { type: "arenaEvent", name: "Fog" },
+      { type: "bossBurrowed" },
+      { type: "weakSpotChosen", damageType: "magic", bonus: 2 },
+      { type: "chargeStarted", name: "Inferno", rounds: 2, damage: 6, needed: 10 },
+      { type: "combo", heroId: "hero-2", damageType: "melee", bonus: 1 },
+      { type: "chargeBroken", name: "Inferno" },
+      { type: "bossEmerged", forGood: false },
+      { type: "chargeUnleashed", name: "Inferno", damage: 6 },
+    ];
+    expect(cuesFor(events).map((c) => c.cue)).toEqual([
+      "arenaEvent",
+      "bossBurrow",
+      "weakSpot",
+      "chargeStart",
+      "combo",
+      "chargeBroken",
+      "bossEmerge",
+      "chargeUnleash",
+    ]);
+  });
 });

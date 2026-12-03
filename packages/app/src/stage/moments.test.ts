@@ -75,3 +75,15 @@ describe("crackLevel", () => {
     expect(crackLevel(0, 6)).toBe(0);
   });
 });
+
+describe("charge banners", () => {
+  it("announce a charged attack that is stopped or goes off", () => {
+    const stopped = momentsOf([{ type: "chargeBroken", name: "Inferno" }], "Ash Wyvern");
+    expect(stopped.banners).toEqual([{ text: "Inferno stopped!", tone: "round" }]);
+    const fired = momentsOf(
+      [{ type: "chargeUnleashed", name: "Inferno", damage: 6 }],
+      "Ash Wyvern",
+    );
+    expect(fired.banners).toEqual([{ text: "Inferno!", tone: "rage" }]);
+  });
+});

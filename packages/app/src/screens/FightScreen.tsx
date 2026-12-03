@@ -1,17 +1,20 @@
 import {
   ACTIONS_PER_ROUND,
   effectiveHandLimit,
+  previewAttacks,
   ROUND_PHASES,
   STATUS_KINDS,
   type GameEvent,
   type GameState,
   type HeroState,
+  type PreviewAttack,
   type StatusKind,
 } from "@bfc/engine";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
-import { PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
+import { arenaHelp, PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
+import { recapOf, type Recap } from "../session/recap";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
 import { momentsOf } from "../stage/moments";
@@ -48,6 +51,8 @@ export function FightScreen(props: Props) {
     () => ({ moments: momentsOf(props.events, game.boss.name), beat: ++beatRef.current }),
     [props.events, game.boss.name],
   );
+  // What the boss will do next round, from the top of its attack deck (our addition).
+  const preview = useMemo(() => (game.status === "fighting" ? previewAttacks(game) : {}), [game]);
   const [finale, setFinale] = useState(false);
   useEffect(() => {
     if (moments.ended) setFinale(true);
@@ -58,6 +63,12 @@ export function FightScreen(props: Props) {
       <div class="fight-main">
         <nav class="phases" aria-label={`Round ${game.round}`}>
           <span class="round">Round {game.round}</span>
+          {game.arena && (
+            <span class="arena" title={arenaHelp(game.arena.name)}>
+              <span class="arena-name">{game.arena.name}</span>
+              <span class="arena-help">{arenaHelp(game.arena.name)}</span>
+            </span>
+          )}
           <ol>
             {ROUND_PHASES.map((phase) => (
               <li
@@ -91,6 +102,7 @@ export function FightScreen(props: Props) {
               onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
               damage={moments.heroDamage.get(hero.id) ?? 0}
               beat={beat}
+              next={preview[hero.id] ?? null}
             />
           ))}
         </ol>
@@ -154,7 +166,7 @@ export function FightScreen(props: Props) {
         <Finale
           won={game.status === "won"}
           bossName={game.boss.name}
-          round={game.round}
+          recap={recapOf(game)}
           onClose={() => setFinale(false)}
           onNewFight={props.onNewFight}
         />
@@ -275,9 +287,12 @@ interface SeatProps {
   /** Damage taken in the latest command (0 if none). */
   readonly damage: number;
   readonly beat: number;
+  /** The boss's attack on this hero next round, if already known. */
+  readonly next: PreviewAttack | null;
 }
 
-function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: SeatProps) {
+function Seat(props: SeatProps) {
+  const { hero, game, library, onChoose, onEditTokens, damage, beat, next } = props;
   const planned = game.plannedAttacks[hero.id];
   const prompt = game.prompt;
   const isTurn =
@@ -303,6 +318,11 @@ function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: Sea
           hero.handLimit
         )}
       </span>
+      {hero.hunted && (
+        <span class="seat-hunted" title="It goes after the hero who hurt it most last round">
+          Hunted: its attack on you is stronger
+        </span>
+      )}
       {hero.grabbed && (
         <span class="seat-grabbed">
           Grabbed: 1 action fewer {game.phase === "action" ? "this round" : "next round"}
@@ -324,6 +344,11 @@ function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: Sea
               {planned.effects.map((e) => `${e.amount} ${STATUS_NAME[e.status]}`).join(", ")}
             </span>
           )}
+        </span>
+      )}
+      {next && (
+        <span class="seat-next">
+          Next round: {next.name} {next.value}
         </span>
       )}
     </>
@@ -371,13 +396,13 @@ function Seat({ hero, game, library, onChoose, onEditTokens, damage, beat }: Sea
 interface FinaleProps {
   readonly won: boolean;
   readonly bossName: string;
-  readonly round: number;
+  readonly recap: Recap;
   readonly onClose: () => void;
   readonly onNewFight: () => void;
 }
 
 /** The end of the fight, across the whole screen. Closing it shows the fight and its log again. */
-function Finale({ won, bossName, round, onClose, onNewFight }: FinaleProps) {
+function Finale({ won, bossName, recap, onClose, onNewFight }: FinaleProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -394,11 +419,37 @@ function Finale({ won, bossName, round, onClose, onNewFight }: FinaleProps) {
         onClose();
       }}
     >
-      <p class="finale-kicker">Round {round}</p>
+      <p class="finale-kicker">Round {recap.rounds}</p>
       <h2 class="finale-title">{won ? "Victory" : "Defeat"}</h2>
       <p class="finale-line">
         {won ? `${bossName} is defeated.` : `${bossName} stands. The heroes have fallen.`}
       </p>
+      <table class="recap">
+        <caption>The fight in numbers</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hero</th>
+            <th scope="col">Damage</th>
+            <th scope="col">Cards</th>
+            <th scope="col">Shields broken</th>
+            <th scope="col">Best hit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recap.heroes.map((hero) => (
+            <tr key={hero.heroId} class={hero.heroId === recap.mvp ? "recap-mvp" : undefined}>
+              <th scope="row">
+                {hero.name}
+                {hero.heroId === recap.mvp && <span class="mvp">MVP</span>}
+              </th>
+              <td>{hero.damage}</td>
+              <td>{hero.cards}</td>
+              <td>{hero.shieldsBroken}</td>
+              <td>{hero.bestHit ?? "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <div class="finale-actions">
         <button type="button" class="primary big" onClick={onNewFight}>
           New fight

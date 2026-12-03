@@ -2,7 +2,9 @@
  * Plain-English text for engine events and prompts. The engine sends data; the words live here.
  */
 import {
+  ARENA_EVENTS,
   cardReach,
+  DAMAGE_TYPES,
   DIFFICULTY_LEVELS,
   type CardDefinition,
   type DamageType,
@@ -74,6 +76,7 @@ const REJECTED: Record<RejectReason, string> = {
   badDifficulty: "Pick a difficulty level.",
   playTopCardFirst: "First play the top card of your draw pile (or pass it).",
   outOfReach: "Out of reach. Keep the card.",
+  badRules: "Those extra rules aren't valid.",
 };
 
 export function rejectionText(reason: RejectReason, game?: GameState): string {
@@ -81,14 +84,25 @@ export function rejectionText(reason: RejectReason, game?: GameState): string {
   return REJECTED[reason];
 }
 
-/** Why a card can't reach the boss right now (our flying and diving rules). */
+/** Why a card can't reach the boss right now (our flying, diving and burrowing rules). */
 function outOfReachText(game: GameState): string {
-  if (game.boss.position === "air") {
-    return "Out of reach: the boss is flying, so melee can't hit it. Keep the card and use ranged or magic.";
-  }
   const guard = guardName(game, true);
-  return `Out of reach: ${game.boss.name} is under water and every ${guard} is cut, so only magic reaches it. Keep the card.`;
+  switch (game.boss.position) {
+    case "air":
+      return "Out of reach: the boss is flying, so melee can't hit it. Keep the card and use ranged or magic.";
+    case "underground":
+      return `Out of reach: ${game.boss.name} is underground and every ${guard} is down, so ranged can't reach it. Keep the card and use melee or magic.`;
+    default:
+      return `Out of reach: ${game.boss.name} is under water and every ${guard} is cut, so only magic reaches it. Keep the card.`;
+  }
 }
+
+const WHERE: Record<GameState["boss"]["position"], string> = {
+  ground: "on the ground",
+  air: "flying",
+  water: "under water",
+  underground: "underground",
+};
 
 /** The name of the boss's guards, e.g. "tentacle". */
 function guardName(game: GameState, lower = false): string {
@@ -108,8 +122,20 @@ export function reachNote(
   const reach = cardReach(game, card);
   if (reach === "boss") return undefined;
   if (reach === "guard") return { text: `Hits a ${guardName(game, true)}`, blocked: false };
-  const where = game.boss.position === "air" ? "flying" : "under water";
-  return { text: `Out of reach: the boss is ${where}`, blocked: true };
+  return { text: `Out of reach: the boss is ${WHERE[game.boss.position]}`, blocked: true };
+}
+
+/** What an arena event does at the table (our rule; see ARENA_EVENTS in the engine). */
+export function arenaHelp(name: string): string {
+  const event = ARENA_EVENTS.find((e) => e.name === name);
+  if (!event) return "";
+  const parts = DAMAGE_TYPES.flatMap((type) => {
+    const change = event.modifiers[type];
+    if (!change) return [];
+    return [`${TYPE_NAME[type]} ${change > 0 ? "+" : ""}${change}`];
+  });
+  if (event.heroDamage > 0) parts.push(`Every hero loses ${event.heroDamage} health`);
+  return parts.length ? `${parts.join(", ")} this round.` : "Nothing changes this round.";
 }
 
 function statusList(effects: readonly { status: StatusKind; amount: number }[]): string {
@@ -284,13 +310,60 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text:
           event.position === "air"
             ? `${boss} can't fly any more. Melee can reach it for the rest of the fight.`
-            : `${boss} won't dive again. Every damage type reaches it for the rest of the fight.`,
+            : event.position === "water"
+              ? `${boss} won't dive again. Every damage type reaches it for the rest of the fight.`
+              : `${boss} won't burrow again. Every damage type reaches it for the rest of the fight.`,
+        tone: "good",
+      };
+    case "bossBurrowed":
+      return {
+        text: `${boss} burrows underground. Ranged can't reach it; arrows hit what's left on the surface.`,
+        tone: "boss",
+      };
+    case "bossEmerged":
+      return {
+        text: event.forGood
+          ? `${boss} bursts out of the ground for good. Every damage type reaches it for the rest of the fight.`
+          : `${boss} bursts out of the ground. Every damage type reaches it again.`,
+        tone: "good",
+      };
+    case "weakSpotChosen":
+      return {
+        text: `Weak spot: ${TYPE_NAME[event.damageType].toLowerCase()}. Each ${event.damageType} Attack or Support deals ${event.bonus} more this round.`,
+        tone: "good",
+      };
+    case "chargeStarted":
+      return {
+        text: `${boss} charges ${event.name}! In ${plural(event.rounds, "Attack phase")} every hero takes ${event.damage}, unless you deal ${event.needed} damage to it first.`,
+        tone: "boss",
+      };
+    case "chargeProgress":
+      return null;
+    case "chargeBroken":
+      return { text: `${event.name} is stopped!`, tone: "good" };
+    case "chargeUnleashed":
+      return {
+        text: `${event.name}! Every hero loses ${event.damage} health.`,
+        tone: "bad",
+      };
+    case "preyHunted":
+      return {
+        text: `${boss} hunts ${hero(event.heroId)}, who hurt it most last round: their attack is ${event.amount} stronger.`,
+        tone: "boss",
+      };
+    case "arenaEvent":
+      return { text: `Arena: ${event.name}. ${arenaHelp(event.name)}`, tone: "info" };
+    case "combo":
+      return {
+        text: `Team combo! ${hero(event.heroId)}'s ${event.damageType} attack deals ${event.bonus} more.`,
         tone: "good",
       };
     case "guardsRose": {
       const token = event.name.toLowerCase();
+      const from =
+        game.boss.position === "underground" ? "crawl out of the tunnels" : "rise from the water";
       return {
-        text: `${plural(event.count, event.name)} rise from the water, ${event.life} life each. Every ${token} still standing at the Attack phase grabs a hero: keep ${plural(event.count, `${token} token`)} ready.`,
+        text: `${plural(event.count, event.name)} ${from}, ${event.life} life each. Every ${token} still standing at the Attack phase grabs a hero: keep ${plural(event.count, `${token} token`)} ready.`,
         tone: "boss",
       };
     }
@@ -302,9 +375,14 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "guardCut":
       return { text: `${guardName(before)} ${event.index + 1} is cut!`, tone: "good" };
     case "guardsSank":
-      return event.count > 0
-        ? { text: `The ${guardName(before, true)}s still standing sink with it.`, tone: "info" }
-        : null;
+      if (event.count === 0) return null;
+      return {
+        text:
+          before.boss.position === "underground"
+            ? `The ${guardName(before, true)}s still standing scurry back into the ground.`
+            : `The ${guardName(before, true)}s still standing sink with it.`,
+        tone: "info",
+      };
     case "heroGrabbed":
       return {
         text: `A ${guardName(game, true)} grabs ${hero(event.heroId)}! Put a ${guardName(game, true)} token by their seat: 1 action fewer next round.`,

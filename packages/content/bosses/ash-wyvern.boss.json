@@ -131,7 +131,7 @@
       "then": [
         {
           "do": "message",
-          "text": "The Ash Wyvern draws a deep breath and its throat glows. Hit it hard before the Inferno comes!"
+          "text": "The Ash Wyvern draws a deep breath, and its throat glows white-hot."
         },
         {
           "do": "charge",
