@@ -3,6 +3,7 @@
  *
  *   BossFight.exe   the whole app: screens, engine, bosses, fonts, QR reader
  *   cards/          optional card files, read at every start; "Save taught cards" writes here
+ *   asset-packs/    optional extra art and sound packs, read at every start
  *   README.txt      how to use it
  *
  * BossFight-data/ appears next to the exe on first start (browser storage: taught cards, chosen
@@ -26,6 +27,9 @@ Folders next to the exe:
 
   cards\\           Card files (*.cards.json), read at every start. "Save taught cards"
                    on the setup screen writes cards\\taught.cards.json here.
+  asset-packs\\     Your own art and sound: one folder per pack, each with a manifest.json
+                   (same format as the app's built-in packs). Read at every start; a pack
+                   here wins over the built-in pictures and sounds for what it provides.
   BossFight-data\\  Created on first start: the app's own storage (taught cards, chosen
                    camera). Keep it with the exe to keep what you taught the app.
 
@@ -49,6 +53,7 @@ if (!existsSync(EXE)) {
   process.exit(1);
 }
 mkdirSync(`${OUT}/cards`, { recursive: true });
+mkdirSync(`${OUT}/asset-packs`, { recursive: true });
 copyFileSync(EXE, `${OUT}/BossFight.exe`);
 writeFileSync(`${OUT}/README.txt`, README.replace(/\n/g, "\r\n"));
 

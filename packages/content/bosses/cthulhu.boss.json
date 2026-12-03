@@ -2,42 +2,83 @@
   "$schema": "../schema/boss.schema.json",
   "id": "cthulhu",
   "name": "Cthulhu",
-  "life": { "base": 36, "perHero": 8 },
+  "life": {
+    "base": 4,
+    "perHero": 19
+  },
   "attacks": [
-    { "name": "Tentacle Lash", "value": 5, "copies": 3 },
+    {
+      "name": "Tentacle Lash",
+      "value": 5,
+      "copies": 3
+    },
     {
       "name": "Crushing Coils",
-      "value": 6,
+      "value": 5,
       "copies": 2,
-      "effects": [{ "status": "paralysis", "amount": 1 }]
+      "effects": [
+        {
+          "status": "paralysis",
+          "amount": 1
+        }
+      ]
     },
     {
       "name": "Whispers from the Deep",
       "value": 3,
       "copies": 2,
-      "effects": [{ "status": "panic", "amount": 2 }]
+      "effects": [
+        {
+          "status": "panic",
+          "amount": 2
+        }
+      ]
     },
     {
       "name": "Brine Torrent",
       "value": 4,
-      "effects": [{ "status": "poison", "amount": 1 }]
+      "effects": [
+        {
+          "status": "poison",
+          "amount": 1
+        }
+      ]
     },
     {
       "name": "Gaze of the Sleeper",
       "value": 2,
-      "effects": [{ "status": "curse", "amount": 1 }]
+      "effects": [
+        {
+          "status": "curse",
+          "amount": 1
+        }
+      ]
     }
   ],
   "shields": {
     "fromRound": 2,
-    "values": { "melee": 6, "ranged": 3, "magic": 4 }
+    "values": {
+      "melee": 6,
+      "ranged": 3,
+      "magic": 4
+    },
+    "perExtraHero": 2
   },
-  "difficulty": { "base": 0.8, "perLevel": 0.225 },
-  "enrage": { "round": 7, "attackBonus": 2 },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.15
+  },
+  "enrage": {
+    "round": 6,
+    "attackBonus": 2
+  },
   "abilities": [
     {
       "name": "The Sleeper Stirs",
-      "when": { "on": "roundStart", "round": 1 },
+      "when": {
+        "on": "roundStart",
+        "round": 1
+      },
       "then": [
         {
           "do": "message",
@@ -47,46 +88,156 @@
     },
     {
       "name": "Dreams of R'lyeh",
-      "when": { "on": "roundStart", "from": 2, "every": 2 },
+      "when": {
+        "on": "roundStart",
+        "from": 2,
+        "every": 2
+      },
       "then": [
-        { "do": "message", "text": "Dark dreams seep into one hero's mind." },
-        { "do": "giveStatus", "status": "panic", "amount": 1, "target": "random" }
+        {
+          "do": "message",
+          "text": "Dark dreams seep into one hero's mind."
+        },
+        {
+          "do": "giveStatus",
+          "status": "panic",
+          "amount": 1,
+          "target": "random"
+        }
+      ]
+    },
+    {
+      "name": "Into the Deep",
+      "when": {
+        "on": "roundStart",
+        "from": 2,
+        "every": 3
+      },
+      "if": {
+        "position": "ground",
+        "grounded": false
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Cthulhu sinks beneath the black waves, and his tentacles rise around the heroes."
+        },
+        {
+          "do": "dive",
+          "guards": {
+            "name": "Tentacle",
+            "perHero": 1,
+            "life": 4
+          }
+        },
+        {
+          "do": "healBoss",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "name": "Tidal Surge",
+      "when": {
+        "on": "roundStart",
+        "from": 3,
+        "every": 3
+      },
+      "if": {
+        "position": "water"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Cthulhu bursts from the sea, and a wall of water crashes over the heroes."
+        },
+        {
+          "do": "surface"
+        },
+        {
+          "do": "strengthenAttacks",
+          "amount": 1,
+          "target": "all"
+        }
       ]
     },
     {
       "name": "Tentacles Regrow",
-      "when": { "on": "shieldBroken", "damageType": "melee" },
+      "when": {
+        "on": "shieldBroken",
+        "damageType": "melee"
+      },
       "then": [
-        { "do": "message", "text": "Severed tentacles writhe, then grow back." },
-        { "do": "healBoss", "amount": 3 }
+        {
+          "do": "message",
+          "text": "Severed tentacles writhe, then grow back."
+        },
+        {
+          "do": "healBoss",
+          "amount": 3
+        }
       ]
     },
     {
       "name": "Eldritch Backlash",
-      "when": { "on": "cardPlayed", "damageType": "magic" },
+      "when": {
+        "on": "cardPlayed",
+        "damageType": "magic"
+      },
       "then": [
-        { "do": "message", "text": "Magic draws the Old One's gaze to the caster." },
-        { "do": "giveStatus", "status": "curse", "amount": 1, "target": "active" }
+        {
+          "do": "message",
+          "text": "Magic draws the Old One's gaze to the caster."
+        },
+        {
+          "do": "giveStatus",
+          "status": "curse",
+          "amount": 1,
+          "target": "active"
+        }
       ]
     },
     {
       "name": "The Stars Are Right",
-      "when": { "on": "lifeAtMost", "percent": 50 },
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 35
+      },
       "then": [
         {
           "do": "message",
-          "text": "The stars are right. Cthulhu rises in full, its hide hardening."
+          "text": "The stars are right. Cthulhu rises from the deep in full, its hide hardening. He will not dive again."
         },
-        { "do": "enrage" },
-        { "do": "raiseShield", "damageType": "all", "amount": 2 }
+        {
+          "do": "surface",
+          "forGood": true
+        },
+        {
+          "do": "raiseShield",
+          "damageType": "all",
+          "amount": 2
+        }
       ]
     },
     {
       "name": "Death Throes",
-      "when": { "on": "lifeAtMost", "percent": 20 },
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 20
+      },
       "then": [
-        { "do": "message", "text": "The Old One thrashes wildly. Its tentacles strike everyone." },
-        { "do": "damageHeroes", "amount": 2, "target": "all" }
+        {
+          "do": "message",
+          "text": "The Old One thrashes wildly. Its tentacles strike everyone."
+        },
+        {
+          "do": "damageHeroes",
+          "amount": 2,
+          "target": "all"
+        },
+        {
+          "do": "enrage"
+        }
       ]
     }
   ]

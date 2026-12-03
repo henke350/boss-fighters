@@ -1,19 +1,31 @@
 import {
   ACTIONS_PER_ROUND,
   effectiveHandLimit,
+  previewAttacks,
   ROUND_PHASES,
   STATUS_KINDS,
   type GameEvent,
   type GameState,
   type HeroState,
+  type PreviewAttack,
   type StatusKind,
 } from "@bfc/engine";
 import type { ComponentChildren } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
-import { PHASE_HELP, PHASE_NAME, STATUS_HELP, STATUS_NAME } from "../session/describe";
+import {
+  arenaHelp,
+  nextAttackText,
+  PHASE_HELP,
+  PHASE_HELP_TRACKED,
+  PHASE_NAME,
+  STATUS_HELP,
+  STATUS_NAME,
+} from "../session/describe";
+import { recapOf, type Recap } from "../session/recap";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
+import { momentsOf } from "../stage/moments";
 import { Dialog } from "../ui/Dialog";
 
 interface Props {
@@ -27,6 +39,7 @@ interface Props {
   readonly onContinue: () => void;
   readonly onGiveUp: () => void;
   readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
+  readonly onAdjustHealth: (heroId: string, change: number) => void;
   readonly onNewFight: () => void;
   readonly camera: ComponentChildren;
   readonly soundToggle: ComponentChildren;
@@ -40,26 +53,54 @@ export function FightScreen(props: Props) {
   const [tokensFor, setTokensFor] = useState<string | null>(null);
   const tokenHero = game.heroes.find((h) => h.id === tokensFor);
 
+  // What the latest command means for the screen. `beat` changes with every command so the same
+  // effect (a second hit on the same shield) plays again.
+  const beatRef = useRef(0);
+  const { moments, beat } = useMemo(
+    () => ({ moments: momentsOf(props.events, game.boss.name), beat: ++beatRef.current }),
+    [props.events, game.boss.name],
+  );
+  // What the boss will do next round, from the top of its attack deck (our addition).
+  const preview = useMemo(() => (game.status === "fighting" ? previewAttacks(game) : {}), [game]);
+  const [finale, setFinale] = useState(false);
+  useEffect(() => {
+    if (moments.ended) setFinale(true);
+  }, [moments.ended]);
+
   return (
     <main class="fight">
       <div class="fight-main">
         <nav class="phases" aria-label={`Round ${game.round}`}>
           <span class="round">Round {game.round}</span>
+          {game.arena && (
+            <span class="arena" title={arenaHelp(game.arena.name)}>
+              <span class="arena-name">{game.arena.name}</span>
+              <span class="arena-help">{arenaHelp(game.arena.name)}</span>
+            </span>
+          )}
           <ol>
             {ROUND_PHASES.map((phase) => (
               <li
                 key={phase}
                 class={phase === game.phase ? "phase-now" : undefined}
                 aria-current={phase === game.phase ? "step" : undefined}
+                title={PHASE_NAME[phase]}
               >
-                {PHASE_NAME[phase]}
+                <span class="phase-name">{PHASE_NAME[phase]}</span>
               </li>
             ))}
           </ol>
           {props.soundToggle}
         </nav>
 
-        <BossStage bossId={game.bossDefinition.id} boss={game.boss} events={props.events} />
+        <BossStage
+          bossId={game.bossDefinition.id}
+          boss={game.boss}
+          phase={game.phase}
+          events={props.events}
+          moments={moments}
+          beat={beat}
+        />
 
         <ol class="seats" aria-label="Heroes in seating order">
           {game.heroes.map((hero) => (
@@ -70,6 +111,14 @@ export function FightScreen(props: Props) {
               library={props.library}
               onChoose={choosing ? () => props.onChooseHero(hero.id) : undefined}
               onEditTokens={game.status === "fighting" ? () => setTokensFor(hero.id) : undefined}
+              onAdjustHealth={
+                game.status === "fighting" && game.rules.trackHealth
+                  ? (change) => props.onAdjustHealth(hero.id, change)
+                  : undefined
+              }
+              damage={moments.heroDamage.get(hero.id) ?? 0}
+              beat={beat}
+              next={game.status === "fighting" ? (preview[hero.id] ?? null) : undefined}
             />
           ))}
         </ol>
@@ -77,6 +126,7 @@ export function FightScreen(props: Props) {
 
       <aside class="fight-side">
         {props.camera}
+        <FallenWarning game={game} onEnd={() => setConfirmGiveUp(true)} />
         <section class="prompt" aria-live="polite">
           <PromptPanel {...props} />
         </section>
@@ -129,6 +179,16 @@ export function FightScreen(props: Props) {
         </Dialog>
       )}
 
+      {finale && (game.status === "won" || game.status === "lost") && (
+        <Finale
+          won={game.status === "won"}
+          bossName={game.boss.name}
+          recap={recapOf(game)}
+          onClose={() => setFinale(false)}
+          onNewFight={props.onNewFight}
+        />
+      )}
+
       {confirmGiveUp && (
         <Dialog title="A hero has fallen" onClose={() => setConfirmGiveUp(false)}>
           <p>When a hero reaches 0 health, the whole group loses the fight.</p>
@@ -150,6 +210,28 @@ export function FightScreen(props: Props) {
         </Dialog>
       )}
     </main>
+  );
+}
+
+/** With health in the app: a hero is at 0. The players end the fight, or correct the count. */
+function FallenWarning({ game, onEnd }: { game: GameState; onEnd: () => void }) {
+  if (game.status !== "fighting" || !game.rules.trackHealth) return null;
+  const fallen = game.heroes.filter((hero) => hero.health <= 0);
+  if (fallen.length === 0) return null;
+  const names = fallen.map((hero) => hero.name).join(" and ");
+  return (
+    <section class="fallen" role="alert">
+      <h2>
+        {names} {fallen.length === 1 ? "is" : "are"} at 0 health
+      </h2>
+      <p>
+        A hero at 0 health loses the fight for the whole group. If the count is wrong, correct it
+        with + on the seat.
+      </p>
+      <button type="button" class="danger" onClick={onEnd}>
+        End the fight
+      </button>
+    </section>
   );
 }
 
@@ -216,7 +298,7 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
     case "chooseHero":
       return (
         <>
-          <h2>Who gets the Protection?</h2>
+          <h2>{prompt.reason === "heal" ? "Who gets the healing?" : "Who gets the Protection?"}</h2>
           <p>Choose any hero, including {heroName(prompt.heroId)}.</p>
         </>
       );
@@ -224,7 +306,10 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight }: Props
       return (
         <>
           <h2>{PHASE_NAME[prompt.phase]}</h2>
-          <p>{PHASE_HELP[prompt.phase]}</p>
+          <p>
+            {(game.rules.trackHealth ? PHASE_HELP_TRACKED[prompt.phase] : undefined) ??
+              PHASE_HELP[prompt.phase]}
+          </p>
           <button type="button" class="primary big" onClick={onContinue}>
             Continue
           </button>
@@ -241,9 +326,20 @@ interface SeatProps {
   readonly library: CardLibrary;
   readonly onChoose: (() => void) | undefined;
   readonly onEditTokens: (() => void) | undefined;
+  /** Change this hero's health by hand; undefined when the app does not keep health. */
+  readonly onAdjustHealth: ((change: number) => void) | undefined;
+  /** Damage taken in the latest command (0 if none). */
+  readonly damage: number;
+  readonly beat: number;
+  /** The boss's attack on this hero next round: null when not known yet, undefined after the fight. */
+  readonly next: PreviewAttack | null | undefined;
 }
 
-function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
+function Seat(props: SeatProps) {
+  const { hero, game, library, onChoose, onEditTokens, onAdjustHealth, damage, beat, next } = props;
+  const tracked = game.rules.trackHealth && game.status !== "setup";
+  const healthState =
+    hero.health <= 0 ? "down" : hero.health * 4 <= hero.startingHealth ? "low" : "fine";
   const planned = game.plannedAttacks[hero.id];
   const prompt = game.prompt;
   const isTurn =
@@ -253,14 +349,27 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
     (_, i) => i < hero.actionsLeft,
   );
 
+  // A hero added without a player name is named after its cards: no need to say it twice.
+  const cards = `${cardLabel(library, hero.heroCardId)} ${cardLabel(library, hero.classCardId)}`;
+
   const body = (
     <>
       <span class="seat-name">{hero.name}</span>
-      <span class="seat-cards">
-        {cardLabel(library, hero.heroCardId)} {cardLabel(library, hero.classCardId)}
-      </span>
+      {cards !== hero.name && <span class="seat-cards">{cards}</span>}
+      {tracked && (
+        <span
+          class={`seat-health seat-health-${healthState}`}
+          aria-label={`${hero.health} of ${hero.startingHealth} health`}
+        >
+          <span class="seat-health-now">{hero.health}</span>
+          <span class="seat-health-of">of {hero.startingHealth} health</span>
+          <span class="seat-health-bar" aria-hidden="true">
+            <span style={{ width: `${(hero.health / hero.startingHealth) * 100}%` }} />
+          </span>
+        </span>
+      )}
       <span class="seat-stats">
-        {hero.startingHealth} health, hand{" "}
+        {tracked ? "Hand" : `${hero.startingHealth} health, hand`}{" "}
         {hero.statuses.paralysis > 0 ? (
           <>
             <s>{hero.handLimit}</s> {effectiveHandLimit(hero)}
@@ -269,6 +378,27 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
           hero.handLimit
         )}
       </span>
+      {hero.hunted && (
+        <span class="seat-hunted" title="It goes after the hero who hurt it most last round">
+          Hunted: its attack on you is stronger
+        </span>
+      )}
+      {hero.charmed && (
+        <span class="seat-charmed" title="The boss blew you a kiss: it loves your first hit">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="14" height="14">
+            <path
+              d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+              fill="currentColor"
+            />
+          </svg>
+          Charmed: your first hit this round heals the boss
+        </span>
+      )}
+      {hero.grabbed && (
+        <span class="seat-grabbed">
+          Grabbed: 1 action fewer {game.phase === "action" ? "this round" : "next round"}
+        </span>
+      )}
       <span class="pips" aria-label={`${hero.actionsLeft} actions left`}>
         {pips.map((full, i) => (
           <span key={i} class={full ? "pip pip-full" : "pip"} />
@@ -287,6 +417,7 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
           )}
         </span>
       )}
+      {next !== undefined && <span class="seat-next">{nextAttackText(next)}</span>}
     </>
   );
 
@@ -296,10 +427,39 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
     <li class={`seat ${isTurn ? "seat-turn" : ""}`}>
       {onChoose ? (
         <button type="button" class="seat-body seat-choose" onClick={onChoose}>
+          <span class="seat-choose-tag">Choose</span>
           {body}
         </button>
       ) : (
         <div class="seat-body">{body}</div>
+      )}
+      {damage > 0 && (
+        <span key={beat} class="seat-hit" aria-hidden="true">
+          <span class="seat-hit-amount">−{damage}</span>
+        </span>
+      )}
+      {onAdjustHealth && (
+        <div class="seat-health-edit">
+          <button
+            type="button"
+            class="quiet"
+            onClick={() => onAdjustHealth(-1)}
+            disabled={hero.health <= 0}
+            aria-label={`${hero.name} loses 1 health`}
+          >
+            −
+          </button>
+          <span>Health</span>
+          <button
+            type="button"
+            class="quiet"
+            onClick={() => onAdjustHealth(1)}
+            disabled={hero.health >= hero.startingHealth}
+            aria-label={`${hero.name} gains 1 health`}
+          >
+            +
+          </button>
+        </div>
       )}
       {(tokens.length > 0 || onEditTokens) && (
         <div class="seat-tokens">
@@ -321,6 +481,75 @@ function Seat({ hero, game, library, onChoose, onEditTokens }: SeatProps) {
         </div>
       )}
     </li>
+  );
+}
+
+interface FinaleProps {
+  readonly won: boolean;
+  readonly bossName: string;
+  readonly recap: Recap;
+  readonly onClose: () => void;
+  readonly onNewFight: () => void;
+}
+
+/** The end of the fight, across the whole screen. Closing it shows the fight and its log again. */
+function Finale({ won, bossName, recap, onClose, onNewFight }: FinaleProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+  }, []);
+
+  return (
+    <dialog
+      ref={ref}
+      class={`finale finale-${won ? "won" : "lost"}`}
+      aria-label={won ? "Victory" : "Defeat"}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <p class="finale-kicker">Round {recap.rounds}</p>
+      <h2 class="finale-title">{won ? "Victory" : "Defeat"}</h2>
+      <p class="finale-line">
+        {won ? `${bossName} is defeated.` : `${bossName} stands. The heroes have fallen.`}
+      </p>
+      <table class="recap">
+        <caption>The fight in numbers</caption>
+        <thead>
+          <tr>
+            <th scope="col">Hero</th>
+            <th scope="col">Damage</th>
+            <th scope="col">Cards</th>
+            <th scope="col">Shields broken</th>
+            <th scope="col">Best hit</th>
+          </tr>
+        </thead>
+        <tbody>
+          {recap.heroes.map((hero) => (
+            <tr key={hero.heroId} class={hero.heroId === recap.mvp ? "recap-mvp" : undefined}>
+              <th scope="row">
+                {hero.name}
+                {hero.heroId === recap.mvp && <span class="mvp">MVP</span>}
+              </th>
+              <td>{hero.damage}</td>
+              <td>{hero.cards}</td>
+              <td>{hero.shieldsBroken}</td>
+              <td>{hero.bestHit ?? "–"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="finale-actions">
+        <button type="button" class="primary big" onClick={onNewFight}>
+          New fight
+        </button>
+        <button type="button" class="quiet" onClick={onClose}>
+          Look back at the fight
+        </button>
+      </div>
+    </dialog>
   );
 }
 

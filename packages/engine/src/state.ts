@@ -4,6 +4,7 @@
  */
 import type {
   BossAttackDefinition,
+  BossPosition,
   BossDefinition,
   CardCatalog,
   CardEffect,
@@ -33,19 +34,69 @@ export const MAX_HEROES = 4;
 
 export type GameStatus = "setup" | "fighting" | "won" | "lost";
 
+/** Extra challenges picked before a fight (our rules, not in the original game). */
+export const CHALLENGES = ["none", "glassBoss", "ironShields", "shortFuse"] as const;
+export type Challenge = (typeof CHALLENGES)[number];
+
+/** Extra table rules picked before a fight (our rules). All off by default. */
+export interface FightRules {
+  /** An Attack of a type a different hero already attacked with this round deals +1. */
+  readonly teamCombos: boolean;
+  /** From round 2, each round brings an arena event (fog, tailwind, falling rocks…). */
+  readonly arenaEvents: boolean;
+  readonly challenge: Challenge;
+  /**
+   * The app keeps every hero's health instead of the counters on the table. It never ends the
+   * fight by itself: at 0 health it tells the players, who decide.
+   */
+  readonly trackHealth: boolean;
+}
+
+export const DEFAULT_RULES: FightRules = {
+  teamCombos: false,
+  arenaEvents: false,
+  challenge: "none",
+  trackHealth: false,
+};
+
+/** This round's arena event: damage changes per type, and damage to every hero at its start. */
+export interface ArenaState {
+  readonly name: string;
+  readonly modifiers: Readonly<Partial<Record<DamageType, number>>>;
+  readonly heroDamage: number;
+}
+
 export interface HeroState {
   readonly id: string;
   readonly name: string;
   readonly heroCardId: number;
   readonly classCardId: number;
-  /** Starting health = hero card + class card (p. 4). Shown only; tracked on the table. */
+  /** Starting health = hero card + class card (p. 4). */
   readonly startingHealth: number;
+  /**
+   * Health left, kept only with the `trackHealth` rule (our rule); otherwise it stays at the
+   * starting health and the players count on the table (p. 10).
+   */
+  readonly health: number;
   /** Hand limit = hero card + class card hand values (p. 6). Shown only. */
   readonly handLimit: number;
   /** Actions left this round (the white dots, p. 6). */
   readonly actionsLeft: number;
   /** Extra actions from Lightning that this hero must take right now (p. 7). */
   readonly immediateActions: number;
+  /**
+   * Grabbed by a guard of a diving boss (our rule): one action fewer next round. Set in the
+   * Attack phase, cleared at the next Attack phase.
+   */
+  readonly grabbed: boolean;
+  /** Hunted by the boss this round (our rule): its attack on this hero is stronger. */
+  readonly hunted: boolean;
+  /** Charmed by the boss this round (our rule): this hero's next hit heals the boss instead. */
+  readonly charmed: boolean;
+  /** Damage this hero dealt this round, for hunting (boss, shields and guards). */
+  readonly damageThisRound: number;
+  /** For the fight recap. */
+  readonly stats: HeroStats;
   /** Status tokens on the hero card (p. 8, 12–15). */
   readonly statuses: Readonly<Record<StatusKind, number>>;
   /** Cards this hero may play without spending an Action (Lucky Charm, p. 13). */
@@ -84,9 +135,47 @@ export interface BossState {
   readonly poison: number;
   /** Enraged bosses hit harder (p. 10, 13). */
   readonly enraged: boolean;
+  /** Ground, air or water: which damage types reach it (our rule, not in the original game). */
+  readonly position: BossPosition;
+  /** Down for good: it can't take off or dive again this fight. */
+  readonly grounded: boolean;
+  /** Guards of a diving boss, in order; cut ones stay with life 0 until the boss surfaces. */
+  readonly guards: readonly GuardState[];
+  /** The damage type that deals extra damage, until the next weak spot (our rule). */
+  readonly weakSpot: { readonly type: DamageType; readonly bonus: number } | null;
+  readonly charge: ChargeState | null;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
+}
+
+export interface HeroStats {
+  /** Damage dealt to the boss, its shields and its guards. */
+  readonly damage: number;
+  /** Cards played and items used. */
+  readonly cards: number;
+  readonly shieldsBroken: number;
+  /** The single card that dealt the most damage. */
+  readonly bestHit: { readonly cardId: number; readonly damage: number } | null;
+}
+
+export const NO_STATS: HeroStats = { damage: 0, cards: 0, shieldsBroken: 0, bestHit: null };
+
+/** A big attack the boss is charging (our rule). */
+export interface ChargeState {
+  readonly name: string;
+  /** Attack phases left until it goes off, this round's included. */
+  readonly roundsLeft: number;
+  readonly damage: number;
+  /** Damage the heroes must deal to the boss to break it. */
+  readonly needed: number;
+  readonly dealt: number;
+}
+
+export interface GuardState {
+  readonly name: string;
+  readonly life: number;
+  readonly startingLife: number;
 }
 
 /** A card whose resolution is paused because the players must choose a hero. */
@@ -102,7 +191,12 @@ export type Prompt =
   | { readonly kind: "setup" }
   | { readonly kind: "chooseStartingHero" }
   | { readonly kind: "action"; readonly heroId: string }
-  | { readonly kind: "chooseHero"; readonly heroId: string; readonly reason: "protection" }
+  | {
+      readonly kind: "chooseHero";
+      readonly heroId: string;
+      /** "heal" is only asked with the `trackHealth` rule. */
+      readonly reason: "protection" | "heal";
+    }
   | { readonly kind: "confirm"; readonly phase: RoundPhase }
   | { readonly kind: "none" };
 
@@ -122,9 +216,23 @@ export interface GameState {
   readonly boss: BossState;
   /** This round's boss attack per hero id (p. 6). */
   readonly plannedAttacks: Readonly<Record<string, PlannedAttack>>;
+  readonly rules: FightRules;
+  /** This round's arena event, when arena events are on (from round 2). */
+  readonly arena: ArenaState | null;
+  /** Who attacked with which type this round, for team combos. */
+  readonly attacksThisRound: readonly {
+    readonly heroId: string;
+    readonly damageType: DamageType;
+  }[];
   /** Damage types of Attacks (not Supports) played this round, for the Support rule (p. 6). */
   readonly attackTypesPlayed: readonly DamageType[];
   readonly pendingCard: PendingCard | null;
+  /** The card being resolved and the damage it has dealt so far, for the best-hit stat. */
+  readonly currentCard: {
+    readonly heroId: string;
+    readonly cardId: number;
+    readonly damage: number;
+  } | null;
   /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
   readonly reactionBlocks: number;
   /** Indices of boss abilities that may not fire again (once-only abilities that fired). */

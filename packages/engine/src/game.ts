@@ -10,13 +10,13 @@
 import { castDraft, produce } from "immer";
 import { changeStatus } from "./abilities";
 import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
-import { endFight, findHero, reject, Rejection, type Ctx } from "./context";
+import { changeHealth, endFight, findHero, reject, Rejection, type Ctx } from "./context";
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
 import { confirm } from "./round";
 import { addHero, removeHero, startFight } from "./setup";
-import type { GameState } from "./state";
+import { DEFAULT_RULES, type GameState } from "./state";
 
 export interface NewGameOptions {
   readonly boss: BossDefinition;
@@ -53,12 +53,21 @@ export function createGame(options: NewGameOptions): GameState {
       shields: null,
       poison: 0,
       enraged: false,
+      position: "ground",
+      grounded: false,
+      guards: [],
+      weakSpot: null,
+      charge: null,
       attackDeck: [],
       attackDiscard: [],
     },
     plannedAttacks: {},
+    rules: DEFAULT_RULES,
+    arena: null,
+    attacksThisRound: [],
     attackTypesPlayed: [],
     pendingCard: null,
+    currentCard: null,
     reactionBlocks: 0,
     abilitiesUsed: [],
   };
@@ -93,7 +102,7 @@ function handle(ctx: Ctx, command: Command): void {
     case "removeHero":
       return removeHero(ctx, command.heroId);
     case "startFight":
-      return startFight(ctx, command.difficulty);
+      return startFight(ctx, command.difficulty, command.rules);
     case "chooseStartingHero":
       return chooseStartingHero(ctx, command.heroId);
     case "playCard":
@@ -113,6 +122,10 @@ function handle(ctx: Ctx, command: Command): void {
       if (ctx.s.status !== "fighting") reject("wrongTime");
       findHero(ctx, command.heroId);
       return changeStatus(ctx, command.heroId, command.status, command.change);
+    case "adjustHealth":
+      if (ctx.s.status !== "fighting" || !ctx.s.rules.trackHealth) reject("wrongTime");
+      findHero(ctx, command.heroId);
+      return changeHealth(ctx, command.heroId, command.change, "players");
     case "giveUp":
       if (ctx.s.status !== "fighting") reject("wrongTime");
       return endFight(ctx, "lost");

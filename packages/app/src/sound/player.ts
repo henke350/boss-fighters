@@ -5,8 +5,9 @@
  * Browsers only allow sound after the player has clicked or pressed a key, so `unlock()` is
  * called on the first click; anything asked for before that is silently skipped.
  */
-import type { SoundSet } from "../assets/packs";
+import type { AttackSoundSet, SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
+import { pickVoiceFile } from "./voice";
 
 /** Loudness per cue, 0–1. Background and clicks sit under the action. */
 const VOLUME: Partial<Record<SoundCue, number>> = {
@@ -18,6 +19,9 @@ const VOLUME: Partial<Record<SoundCue, number>> = {
 const DEFAULT_VOLUME = 0.8;
 /** Seconds for the background to fade in or out. */
 const FADE = 1.5;
+/** The narrator speaks a moment after the sound effects start, over a quieter background. */
+const VOICE_DELAY = 0.45;
+const VOICE_VOLUME = 1;
 
 interface Loop {
   readonly url: string;
@@ -30,6 +34,10 @@ export class SoundPlayer {
   #master: GainNode | null = null;
   readonly #buffers = new Map<string, Promise<AudioBuffer | null>>();
   #sounds: SoundSet = {};
+  #voice: VoiceSet = {};
+  #attacks: AttackSoundSet = {};
+  #speaking: AudioBufferSourceNode | null = null;
+  #lastSpoken: string | null = null;
   #enabled: boolean;
   #wantAmbience = false;
   #loop: Loop | null = null;
@@ -62,6 +70,46 @@ export class SoundPlayer {
     this.#updateAmbience();
   }
 
+  /** The current boss's attack card sounds, by card name. */
+  setAttackSounds(attacks: AttackSoundSet): void {
+    this.#attacks = attacks;
+    this.#preload();
+  }
+
+  /** The narrator lines of the current boss (general lines plus its own). */
+  setVoice(voice: VoiceSet): void {
+    this.#voice = voice;
+    if (!this.#context) return;
+    for (const url of Object.values(voice)) void this.#buffer(url);
+  }
+
+  /**
+   * Speak the first of these lines that has a file (a random variant for "taunt"); a new line cuts
+   * off the one before.
+   */
+  speak(lines: readonly string[]): void {
+    const context = this.#context;
+    if (!context || !this.#enabled || context.state !== "running") return;
+    const url = pickVoiceFile(this.#voice, lines, Math.random, this.#lastSpoken);
+    if (!url) return;
+    this.#lastSpoken = url;
+    const start = context.currentTime + VOICE_DELAY;
+    void this.#buffer(url).then((buffer) => {
+      if (!buffer || !this.#master) return;
+      this.#speaking?.stop();
+      const source = context.createBufferSource();
+      source.buffer = buffer;
+      const gain = context.createGain();
+      gain.gain.value = VOICE_VOLUME;
+      source.connect(gain).connect(this.#master);
+      source.start(Math.max(context.currentTime, start));
+      this.#speaking = source;
+      source.onended = () => {
+        if (this.#speaking === source) this.#speaking = null;
+      };
+    });
+  }
+
   setEnabled(enabled: boolean): void {
     this.#enabled = enabled;
     const context = this.#context;
@@ -82,8 +130,8 @@ export class SoundPlayer {
     const context = this.#context;
     if (!context || !this.#enabled || context.state !== "running") return;
     const start = context.currentTime;
-    for (const { cue, at } of cues) {
-      const url = this.#sounds[cue];
+    for (const { cue, at, attack } of cues) {
+      const url = (attack !== undefined ? this.#attacks[attack] : undefined) ?? this.#sounds[cue];
       if (!url) continue;
       void this.#buffer(url).then((buffer) => {
         if (!buffer || !this.#master) return;
@@ -107,7 +155,8 @@ export class SoundPlayer {
 
   #preload(): void {
     if (!this.#context) return;
-    for (const url of Object.values(this.#sounds)) {
+    const all = [this.#sounds, this.#voice, this.#attacks].flatMap((set) => Object.values(set));
+    for (const url of all) {
       if (url) void this.#buffer(url);
     }
   }
