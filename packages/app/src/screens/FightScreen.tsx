@@ -84,8 +84,9 @@ export function FightScreen(props: Props) {
                 key={phase}
                 class={phase === game.phase ? "phase-now" : undefined}
                 aria-current={phase === game.phase ? "step" : undefined}
+                title={PHASE_NAME[phase]}
               >
-                {PHASE_NAME[phase]}
+                <span class="phase-name">{PHASE_NAME[phase]}</span>
               </li>
             ))}
           </ol>
@@ -348,12 +349,13 @@ function Seat(props: SeatProps) {
     (_, i) => i < hero.actionsLeft,
   );
 
+  // A hero added without a player name is named after its cards: no need to say it twice.
+  const cards = `${cardLabel(library, hero.heroCardId)} ${cardLabel(library, hero.classCardId)}`;
+
   const body = (
     <>
       <span class="seat-name">{hero.name}</span>
-      <span class="seat-cards">
-        {cardLabel(library, hero.heroCardId)} {cardLabel(library, hero.classCardId)}
-      </span>
+      {cards !== hero.name && <span class="seat-cards">{cards}</span>}
       {tracked && (
         <span
           class={`seat-health seat-health-${healthState}`}
