@@ -1,0 +1,17 @@
+{
+  "name": "@bfc/content",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game data (bosses, cards) and the schemas that validate it.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "schema": "tsx scripts/write-json-schemas.ts"
+  },
+  "dependencies": {
+    "@bfc/engine": "*",
+    "zod": "^4.6.7"
+  }
+}

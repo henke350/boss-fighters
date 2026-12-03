@@ -15,4 +15,11 @@ __pycache__/
 *.tsbuildinfo
 
 # Card photos show the publisher's artwork: local reference only
-cards/
+/cards/
+
+# Tauri (M4)
+src-tauri/target/
+src-tauri/gen/
+release/
+# Local secrets written by `elevenlabs onboard`
+/.env

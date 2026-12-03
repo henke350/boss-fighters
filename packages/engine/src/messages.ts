@@ -1,0 +1,174 @@
+/**
+ * Commands go into the engine; events come out. Events are facts for the UI to show and
+ * animate. They carry data, not display text, so the UI can translate and style them.
+ */
+import type {
+  CardDefinition,
+  DamageType,
+  DifficultyLevel,
+  HeroTarget,
+  StatusKind,
+} from "./definitions";
+import type { RoundPhase } from "./state";
+
+export type Command =
+  /** Setup: register a player by their Hero card and Class card (rulebook p. 5). */
+  | {
+      readonly type: "addHero";
+      readonly name: string;
+      readonly heroCardId: number;
+      readonly classCardId: number;
+    }
+  | { readonly type: "removeHero"; readonly heroId: string }
+  /** Start the fight at a difficulty level (p. 10). Default: 0, Beginners. */
+  | { readonly type: "startFight"; readonly difficulty?: DifficultyLevel }
+  /** Action phase: pick who starts this round (p. 6). */
+  | { readonly type: "chooseStartingHero"; readonly heroId: string }
+  /** Action phase: the current hero scanned a card. */
+  | { readonly type: "playCard"; readonly cardId: number }
+  /**
+   * Action phase: the current hero uses up an Action without playing a card. The rulebook has
+   * no such action; this is a convenience for a hero with nothing useful to play.
+   */
+  | { readonly type: "pass" }
+  /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
+  | { readonly type: "chooseHero"; readonly heroId: string }
+  /** The check mark: players are done with the current phase (p. 6). */
+  | { readonly type: "confirm" }
+  /** The skull: a hero reached 0 health, the fight is lost (p. 10). */
+  | { readonly type: "giveUp" }
+  /**
+   * Teach the engine a card it doesn't know (or correct one), at any time before the fight ends.
+   * The app sends this when the players describe a newly scanned card.
+   */
+  | { readonly type: "defineCard"; readonly card: CardDefinition }
+  /**
+   * Add or remove a hero's status tokens by hand, any time during the fight. For effects the app
+   * can't see (Medical Bag choices, hero and class abilities) and for corrections.
+   */
+  | {
+      readonly type: "adjustStatus";
+      readonly heroId: string;
+      readonly status: StatusKind;
+      readonly change: number;
+    };
+
+export type RejectReason =
+  | "wrongTime"
+  | "unknownCard"
+  | "unknownHero"
+  | "notAHeroCard"
+  | "notAClassCard"
+  | "notAnActionCard"
+  | "cardAlreadyInGroup"
+  | "tooManyHeroes"
+  | "notEnoughHeroes"
+  | "itemUsedUp"
+  | "badDifficulty"
+  | "playTopCardFirst";
+
+export type GameEvent =
+  | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
+  | {
+      readonly type: "heroAdded";
+      readonly heroId: string;
+      readonly startingHealth: number;
+      readonly handLimit: number;
+    }
+  | { readonly type: "heroRemoved"; readonly heroId: string }
+  | { readonly type: "cardDefined"; readonly cardId: number }
+  | {
+      readonly type: "fightStarted";
+      readonly bossLife: number;
+      readonly difficulty: DifficultyLevel;
+    }
+  | { readonly type: "roundStarted"; readonly round: number }
+  | { readonly type: "phaseStarted"; readonly round: number; readonly phase: RoundPhase }
+  | {
+      readonly type: "attackPlanned";
+      readonly heroId: string;
+      readonly name: string;
+      readonly value: number;
+      readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
+    }
+  | { readonly type: "shieldsRaised"; readonly shields: Readonly<Record<DamageType, number>> }
+  | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
+  | { readonly type: "cardPlayed"; readonly heroId: string; readonly cardId: number }
+  | { readonly type: "passed"; readonly heroId: string }
+  | { readonly type: "awaitingHeroChoice"; readonly heroId: string; readonly reason: "protection" }
+  | {
+      readonly type: "shieldDamaged";
+      readonly damageType: DamageType;
+      readonly amount: number;
+      readonly remaining: number;
+    }
+  | { readonly type: "shieldBroken"; readonly damageType: DamageType }
+  | { readonly type: "overkillDiscarded"; readonly damageType: DamageType; readonly amount: number }
+  | {
+      readonly type: "bossDamaged";
+      readonly amount: number;
+      readonly source: DamageType | "poison";
+      readonly life: number;
+    }
+  | { readonly type: "supportFailed"; readonly heroId: string; readonly damageType: DamageType }
+  | {
+      readonly type: "attackReduced";
+      readonly heroId: string;
+      readonly by: number;
+      readonly remaining: number;
+    }
+  | { readonly type: "extraActions"; readonly heroId: string; readonly actions: number }
+  | {
+      readonly type: "instruction";
+      readonly heroId: string;
+      readonly kind: "heal" | "draw" | "loseHealth" | "cureStatus";
+      readonly amount: number;
+      readonly target: HeroTarget;
+    }
+  | { readonly type: "note"; readonly heroId: string; readonly text: string }
+  | { readonly type: "bossPoisoned"; readonly added: number; readonly total: number }
+  | {
+      readonly type: "heroHit";
+      readonly heroId: string;
+      readonly damage: number;
+      readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
+    }
+  | { readonly type: "heroUnharmed"; readonly heroId: string }
+  | {
+      readonly type: "statusChanged";
+      readonly heroId: string;
+      readonly status: StatusKind;
+      readonly change: number;
+      readonly total: number;
+    }
+  /** Phase 5 reminder for one hero: what their Poison or Fire tokens make them do (p. 8, 15). */
+  | {
+      readonly type: "statusTick";
+      readonly heroId: string;
+      readonly status: "poison" | "fire";
+      readonly amount: number;
+    }
+  /** Face-down curses are turned over at the start of the Action phase (p. 13). */
+  | { readonly type: "cursesRevealed"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "freePlay"; readonly heroId: string }
+  | { readonly type: "bossEnraged"; readonly round: number }
+  | { readonly type: "abilityTriggered"; readonly index: number; readonly name: string }
+  | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
+  | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }
+  | { readonly type: "bossMessage"; readonly text: string }
+  | { readonly type: "bossHealed"; readonly amount: number; readonly life: number }
+  | {
+      readonly type: "shieldRaised";
+      readonly damageType: DamageType;
+      readonly amount: number;
+      readonly value: number;
+    }
+  | {
+      readonly type: "attackStrengthened";
+      readonly heroId: string;
+      readonly by: number;
+      readonly value: number;
+    }
+  | { readonly type: "heroDamaged"; readonly heroId: string; readonly amount: number }
+  | { readonly type: "won"; readonly round: number }
+  | { readonly type: "lost"; readonly round: number };

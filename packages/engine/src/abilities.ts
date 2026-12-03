@@ -1,0 +1,202 @@
+/**
+ * Boss abilities (rulebook p. 9: "Boss abilities"), enrage (p. 10, 13), difficulty scaling (p. 10)
+ * and hero status tokens (p. 8, 12–15).
+ *
+ * An ability is a trigger plus a list of actions, written in the boss file. The engine checks
+ * abilities at fixed moments: the start of each round, after boss life changes, when a card is
+ * scanned, and when a shield breaks. Ability actions never damage the boss, so they can't set off
+ * further abilities.
+ */
+import type { Ctx } from "./context";
+import {
+  DAMAGE_TYPES,
+  type AbilityAction,
+  type AbilityTarget,
+  type AbilityTrigger,
+  type ActionCardDefinition,
+  type DamageType,
+  type ItemCardDefinition,
+  type StatusKind,
+} from "./definitions";
+import { nextInt } from "./rng";
+import type { RoundPhase } from "./state";
+
+/** A moment at which boss abilities are checked. */
+export type AbilityMoment =
+  | { readonly on: "roundStart"; readonly round: number }
+  | { readonly on: "lifeChanged" }
+  | { readonly on: "cardPlayed"; readonly card: ActionCardDefinition | ItemCardDefinition }
+  | { readonly on: "shieldBroken"; readonly damageType: DamageType };
+
+/** Phases in which this round's planned attacks have not hit yet. */
+const BEFORE_ATTACK: readonly RoundPhase[] = ["planning", "shield", "action"];
+
+/** Fire every boss ability whose trigger matches this moment, in the order of the boss file. */
+export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
+  const abilities = ctx.boss.abilities ?? [];
+  abilities.forEach((ability, index) => {
+    if (ctx.s.status !== "fighting") return;
+    if (ctx.s.abilitiesUsed.includes(index)) return;
+    if (!matches(ctx, ability.when, moment)) return;
+
+    // Anti-Boss-3000 cancels the next reaction ability (p. 11).
+    if (ability.when.on === "cardPlayed" && ctx.s.reactionBlocks > 0) {
+      ctx.s.reactionBlocks -= 1;
+      ctx.emit({ type: "abilityBlocked", index, name: ability.name });
+      return;
+    }
+
+    if (ability.once || ability.when.on === "lifeAtMost") {
+      ctx.s.abilitiesUsed.push(index);
+    }
+    ctx.emit({ type: "abilityTriggered", index, name: ability.name });
+    for (const action of ability.then) {
+      runAction(ctx, action);
+    }
+  });
+}
+
+function matches(ctx: Ctx, when: AbilityTrigger, moment: AbilityMoment): boolean {
+  switch (when.on) {
+    case "roundStart": {
+      if (moment.on !== "roundStart") return false;
+      if (when.round !== undefined) return moment.round === when.round;
+      const from = when.from ?? 1;
+      const every = when.every ?? 1;
+      return moment.round >= from && (moment.round - from) % every === 0;
+    }
+    case "lifeAtMost": {
+      if (moment.on !== "lifeChanged") return false;
+      const { life, startingLife } = ctx.s.boss;
+      return life > 0 && life * 100 <= startingLife * when.percent;
+    }
+    case "cardPlayed":
+      if (moment.on !== "cardPlayed") return false;
+      return moment.card.effects.some(
+        (effect) =>
+          (when.effect === undefined || effect.kind === when.effect) &&
+          (when.damageType === undefined ||
+            ("damageType" in effect && effect.damageType === when.damageType)),
+      );
+    case "shieldBroken":
+      return (
+        moment.on === "shieldBroken" &&
+        (when.damageType === undefined || when.damageType === moment.damageType)
+      );
+  }
+}
+
+function runAction(ctx: Ctx, action: AbilityAction): void {
+  const boss = ctx.s.boss;
+  switch (action.do) {
+    case "message":
+      ctx.emit({ type: "bossMessage", text: action.text });
+      return;
+    case "healBoss": {
+      const amount = Math.max(0, Math.min(action.amount, boss.startingLife - boss.life));
+      if (amount === 0) return;
+      boss.life += amount;
+      ctx.emit({ type: "bossHealed", amount, life: boss.life });
+      return;
+    }
+    case "raiseShield": {
+      const shields = (boss.shields ??= { melee: 0, ranged: 0, magic: 0 });
+      const types = action.damageType === "all" ? DAMAGE_TYPES : [action.damageType];
+      for (const damageType of types) {
+        shields[damageType] += action.amount;
+        ctx.emit({
+          type: "shieldRaised",
+          damageType,
+          amount: action.amount,
+          value: shields[damageType],
+        });
+      }
+      return;
+    }
+    case "strengthenAttacks":
+      if (!BEFORE_ATTACK.includes(ctx.s.phase)) return;
+      for (const heroId of targets(ctx, action.target)) {
+        strengthenAttack(ctx, heroId, action.amount);
+      }
+      return;
+    case "giveStatus":
+      for (const heroId of targets(ctx, action.target)) {
+        changeStatus(ctx, heroId, action.status, action.amount);
+      }
+      return;
+    case "damageHeroes":
+      for (const heroId of targets(ctx, action.target)) {
+        ctx.emit({ type: "heroDamaged", heroId, amount: action.amount });
+      }
+      return;
+    case "enrage":
+      enrage(ctx);
+      return;
+    default: {
+      const unhandled: never = action;
+      throw new Error(`Unhandled boss ability action: ${JSON.stringify(unhandled)}`);
+    }
+  }
+}
+
+/** The hero whose action is being resolved right now, if any. */
+function activeHeroId(ctx: Ctx): string | null {
+  const prompt = ctx.s.prompt;
+  if (prompt.kind === "action" || prompt.kind === "chooseHero") return prompt.heroId;
+  return null;
+}
+
+function targets(ctx: Ctx, target: AbilityTarget): string[] {
+  const heroes = ctx.s.heroes;
+  if (heroes.length === 0) return [];
+  if (target === "all") return heroes.map((h) => h.id);
+  const active = target === "active" ? activeHeroId(ctx) : null;
+  if (active) return [active];
+  const [index, rng] = nextInt(ctx.s.rng, 0, heroes.length - 1);
+  ctx.s.rng = rng;
+  const hero = heroes[index];
+  return hero ? [hero.id] : [];
+}
+
+function strengthenAttack(ctx: Ctx, heroId: string, by: number): void {
+  const planned = ctx.s.plannedAttacks[heroId];
+  if (!planned || by === 0) return;
+  planned.value = Math.max(0, planned.value + by);
+  ctx.emit({ type: "attackStrengthened", heroId, by, value: planned.value });
+}
+
+/**
+ * The boss becomes enraged: from now on every planned attack gets the enrage bonus (p. 10, 13).
+ * Attacks already planned this round get it too, if they haven't hit yet.
+ */
+export function enrage(ctx: Ctx): void {
+  if (ctx.s.boss.enraged) return;
+  ctx.s.boss.enraged = true;
+  ctx.emit({ type: "bossEnraged", round: ctx.s.round });
+  const bonus = ctx.boss.enrage?.attackBonus ?? 0;
+  if (bonus !== 0 && BEFORE_ATTACK.includes(ctx.s.phase)) {
+    for (const hero of ctx.s.heroes) strengthenAttack(ctx, hero.id, bonus);
+  }
+}
+
+/**
+ * Scale a boss attack or shield value by the difficulty level (p. 10). Formula and default
+ * (no scaling) are documented on BossDifficultyDefinition.
+ */
+export function scaleByDifficulty(ctx: Ctx, value: number): number {
+  const scaling = ctx.boss.difficulty;
+  if (!scaling || value <= 0) return value;
+  const factor = scaling.base + ctx.s.difficulty * scaling.perLevel;
+  return Math.max(1, Math.round(value * factor));
+}
+
+/** Add (or with a negative change, remove) a hero's status tokens. Never below 0. */
+export function changeStatus(ctx: Ctx, heroId: string, status: StatusKind, change: number): void {
+  const hero = ctx.s.heroes.find((h) => h.id === heroId);
+  if (!hero) return;
+  const before = hero.statuses[status];
+  const total = Math.max(0, before + change);
+  if (total === before) return;
+  hero.statuses[status] = total;
+  ctx.emit({ type: "statusChanged", heroId, status, change: total - before, total });
+}

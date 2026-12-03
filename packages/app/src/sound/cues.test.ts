@@ -1,0 +1,55 @@
+import type { GameEvent } from "@bfc/engine";
+import { describe, expect, it } from "vitest";
+import { cuesFor } from "./cues";
+
+describe("sound cues", () => {
+  it("each hit sounds in the rhythm of the damage numbers, the boss groans once", () => {
+    const events: GameEvent[] = [
+      { type: "cardPlayed", heroId: "hero-1", cardId: 1 },
+      { type: "shieldDamaged", damageType: "melee", amount: 3, remaining: 0 },
+      { type: "shieldBroken", damageType: "melee" },
+      { type: "bossDamaged", amount: 2, source: "melee", life: 20 },
+      { type: "bossDamaged", amount: 3, source: "magic", life: 17 },
+    ];
+    expect(cuesFor(events)).toEqual([
+      { cue: "cardScan", at: 0 },
+      { cue: "shieldHit", at: 0 },
+      { cue: "shieldBreak", at: 80 },
+      { cue: "hitMelee", at: 160 },
+      { cue: "bossHurt", at: 280 },
+      { cue: "hitMagic", at: 380 },
+    ]);
+  });
+
+  it("the boss attack sounds once, however many heroes it hits", () => {
+    const events: GameEvent[] = [
+      { type: "phaseStarted", round: 1, phase: "attack" },
+      { type: "heroHit", heroId: "hero-1", damage: 4, effects: [] },
+      { type: "heroHit", heroId: "hero-2", damage: 5, effects: [] },
+    ];
+    expect(cuesFor(events)).toEqual([{ cue: "bossAttack", at: 0 }]);
+  });
+
+  it("a win ends with the boss's defeat sound after the last hit", () => {
+    const events: GameEvent[] = [
+      { type: "bossDamaged", amount: 3, source: "ranged", life: 0 },
+      { type: "won", round: 4 },
+    ];
+    expect(cuesFor(events).at(-1)).toEqual({ cue: "bossDefeated", at: 220 });
+  });
+
+  it("poison, enrage, abilities and healing each have a sound", () => {
+    const events: GameEvent[] = [
+      { type: "bossDamaged", amount: 2, source: "poison", life: 10 },
+      { type: "abilityTriggered", index: 0, name: "Fury" },
+      { type: "bossEnraged", round: 3 },
+      { type: "bossHealed", amount: 3, life: 13 },
+    ];
+    expect(cuesFor(events).map((c) => c.cue)).toEqual([
+      "poison",
+      "bossAbility",
+      "bossEnraged",
+      "bossHealed",
+    ]);
+  });
+});

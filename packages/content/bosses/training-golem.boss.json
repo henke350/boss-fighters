@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "training-golem",
+  "name": "Training Golem",
+  "life": {
+    "base": 20,
+    "perHero": 4
+  },
+  "attacks": [
+    {
+      "name": "Stone Fist",
+      "value": 4,
+      "copies": 3
+    },
+    {
+      "name": "Boulder Toss",
+      "value": 5,
+      "copies": 2
+    },
+    {
+      "name": "Mud Spit",
+      "value": 3,
+      "copies": 2,
+      "effects": [
+        {
+          "status": "poison",
+          "amount": 1
+        }
+      ]
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": {
+      "melee": 4,
+      "ranged": 3,
+      "magic": 5
+    }
+  },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.225
+  },
+  "enrage": {
+    "round": 5,
+    "attackBonus": 1
+  },
+  "abilities": [
+    {
+      "name": "Cracked Core",
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 50
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Cracks glow across the golem's chest. Its stone skin hardens!"
+        },
+        {
+          "do": "raiseShield",
+          "damageType": "all",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Rumble",
+      "when": {
+        "on": "roundStart",
+        "from": 3,
+        "every": 2
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The golem stamps. The ground shakes under one hero."
+        },
+        {
+          "do": "strengthenAttacks",
+          "amount": 1,
+          "target": "random"
+        }
+      ]
+    }
+  ]
+}

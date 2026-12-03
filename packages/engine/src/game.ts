@@ -1,0 +1,120 @@
+/**
+ * Engine entry point. The game is a pure function:
+ *
+ *   dispatch(state, command) -> { state, events }
+ *
+ * The UI sends commands (a card was scanned, the check mark was pressed, ...) and plays the
+ * returned events as animations and sounds. A refused command returns the unchanged state and a
+ * single `rejected` event. The engine never touches the screen, the clock or Math.random.
+ */
+import { castDraft, produce } from "immer";
+import { changeStatus } from "./abilities";
+import { chooseHero, chooseStartingHero, pass, playCard } from "./actions";
+import { endFight, findHero, reject, Rejection, type Ctx } from "./context";
+import type { BossDefinition, CardCatalog } from "./definitions";
+import type { Command, GameEvent } from "./messages";
+import { seedRng } from "./rng";
+import { confirm } from "./round";
+import { addHero, removeHero, startFight } from "./setup";
+import type { GameState } from "./state";
+
+export interface NewGameOptions {
+  readonly boss: BossDefinition;
+  readonly cards: CardCatalog;
+  readonly seed: number | string;
+}
+
+export interface DispatchResult {
+  readonly state: GameState;
+  readonly events: readonly GameEvent[];
+}
+
+/** A new game in the setup stage: add heroes, then send `startFight`. */
+export function createGame(options: NewGameOptions): GameState {
+  const { boss, cards, seed } = options;
+  if (boss.attacks.length === 0) {
+    throw new Error(`Boss "${boss.id}" needs at least one attack`);
+  }
+  return {
+    status: "setup",
+    round: 0,
+    phase: "planning",
+    prompt: { kind: "setup" },
+    rng: seedRng(seed),
+    difficulty: 0,
+    bossDefinition: boss,
+    cards,
+    heroes: [],
+    nextHeroNumber: 1,
+    boss: {
+      name: boss.name,
+      life: boss.life.base,
+      startingLife: boss.life.base,
+      shields: null,
+      poison: 0,
+      enraged: false,
+      attackDeck: [],
+      attackDiscard: [],
+    },
+    plannedAttacks: {},
+    attackTypesPlayed: [],
+    pendingCard: null,
+    reactionBlocks: 0,
+    abilitiesUsed: [],
+  };
+}
+
+/** Apply one command. Never mutates `state`. */
+export function dispatch(state: GameState, command: Command): DispatchResult {
+  const events: GameEvent[] = [];
+  try {
+    const next = produce(state, (draft) => {
+      const ctx: Ctx = {
+        s: draft,
+        boss: state.bossDefinition,
+        cards: state.cards,
+        emit: (event) => events.push(event),
+      };
+      handle(ctx, command);
+    });
+    return { state: next, events };
+  } catch (error) {
+    if (error instanceof Rejection) {
+      return { state, events: [{ type: "rejected", reason: error.reason, command: command.type }] };
+    }
+    throw error;
+  }
+}
+
+function handle(ctx: Ctx, command: Command): void {
+  switch (command.type) {
+    case "addHero":
+      return addHero(ctx, command.name, command.heroCardId, command.classCardId);
+    case "removeHero":
+      return removeHero(ctx, command.heroId);
+    case "startFight":
+      return startFight(ctx, command.difficulty);
+    case "chooseStartingHero":
+      return chooseStartingHero(ctx, command.heroId);
+    case "playCard":
+      return playCard(ctx, command.cardId);
+    case "pass":
+      return pass(ctx);
+    case "chooseHero":
+      return chooseHero(ctx, command.heroId);
+    case "confirm":
+      return confirm(ctx);
+    case "defineCard":
+      if (ctx.s.status === "won" || ctx.s.status === "lost") reject("wrongTime");
+      ctx.s.cards = castDraft({ ...ctx.cards, [command.card.id]: command.card });
+      ctx.emit({ type: "cardDefined", cardId: command.card.id });
+      return;
+    case "adjustStatus":
+      if (ctx.s.status !== "fighting") reject("wrongTime");
+      findHero(ctx, command.heroId);
+      return changeStatus(ctx, command.heroId, command.status, command.change);
+    case "giveUp":
+      if (ctx.s.status !== "fighting") reject("wrongTime");
+      return endFight(ctx, "lost");
+  }
+}

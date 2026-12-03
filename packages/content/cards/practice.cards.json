@@ -1,0 +1,130 @@
+{
+  "$schema": "../schema/cards.schema.json",
+  "name": "Practice deck",
+  "cards": [
+    { "id": 9001, "name": "Orc Brawler", "kind": "hero", "health": 16, "handSize": 4 },
+    { "id": 9002, "name": "Gnome Tinker", "kind": "hero", "health": 12, "handSize": 5 },
+    { "id": 9003, "name": "Sprite Scout", "kind": "hero", "health": 10, "handSize": 6 },
+    { "id": 9004, "name": "Human Knight", "kind": "hero", "health": 14, "handSize": 5 },
+    { "id": 9011, "name": "Guardian", "kind": "class", "health": 10, "handSize": 1 },
+    { "id": 9012, "name": "Sorcerer", "kind": "class", "health": 7, "handSize": 2 },
+    { "id": 9013, "name": "Hunter", "kind": "class", "health": 9, "handSize": 1 },
+    { "id": 9014, "name": "Shaman", "kind": "class", "health": 8, "handSize": 2 },
+    {
+      "id": 9101,
+      "name": "Iron Club",
+      "kind": "action",
+      "effects": [{ "kind": "attack", "damageType": "melee", "amount": 3 }]
+    },
+    {
+      "id": 9102,
+      "name": "War Cry",
+      "kind": "action",
+      "effects": [{ "kind": "support", "damageType": "melee", "amount": 3 }]
+    },
+    {
+      "id": 9103,
+      "name": "Long Bow",
+      "kind": "action",
+      "effects": [{ "kind": "attack", "damageType": "ranged", "amount": 3 }]
+    },
+    {
+      "id": 9104,
+      "name": "Volley",
+      "kind": "action",
+      "effects": [{ "kind": "support", "damageType": "ranged", "amount": 4 }]
+    },
+    {
+      "id": 9105,
+      "name": "Fire Bolt",
+      "kind": "action",
+      "effects": [{ "kind": "attack", "damageType": "magic", "amount": 4 }]
+    },
+    {
+      "id": 9106,
+      "name": "Arcane Echo",
+      "kind": "action",
+      "effects": [{ "kind": "support", "damageType": "magic", "amount": 3 }]
+    },
+    {
+      "id": 9107,
+      "name": "Tower Shield",
+      "kind": "action",
+      "effects": [{ "kind": "protection", "amount": 3 }]
+    },
+    {
+      "id": 9108,
+      "name": "Quicksilver",
+      "kind": "action",
+      "effects": [
+        { "kind": "attack", "damageType": "magic", "amount": 2 },
+        { "kind": "haste", "actions": 1 }
+      ]
+    },
+    {
+      "id": 9109,
+      "name": "Healing Herbs",
+      "kind": "action",
+      "effects": [{ "kind": "heal", "amount": 3, "target": "chosen" }]
+    },
+    {
+      "id": 9110,
+      "name": "Scavenge",
+      "kind": "action",
+      "effects": [{ "kind": "draw", "amount": 2, "target": "self" }]
+    },
+    {
+      "id": 9111,
+      "name": "Rockfall",
+      "kind": "action",
+      "effects": [
+        { "kind": "attack", "damageType": "melee", "amount": { "random": [1, 3] } },
+        { "kind": "attack", "damageType": "ranged", "amount": { "random": [1, 3] } },
+        { "kind": "attack", "damageType": "magic", "amount": { "random": [1, 3] } }
+      ]
+    },
+    {
+      "id": 9112,
+      "name": "Viper Dart",
+      "kind": "action",
+      "effects": [
+        { "kind": "attack", "damageType": "ranged", "amount": 1 },
+        { "kind": "poisonBoss", "amount": 1 }
+      ]
+    },
+    {
+      "id": 9113,
+      "name": "Reckless Guard",
+      "kind": "action",
+      "effects": [
+        { "kind": "protection", "amount": 5 },
+        { "kind": "loseHealth", "amount": 2 }
+      ]
+    },
+    {
+      "id": 9114,
+      "name": "Ward Sigil",
+      "kind": "action",
+      "effects": [{ "kind": "blockReaction" }]
+    },
+    {
+      "id": 9201,
+      "name": "Healing Draught",
+      "kind": "item",
+      "usesPerHero": 1,
+      "effects": [{ "kind": "heal", "amount": 8, "target": "chosen" }]
+    },
+    {
+      "id": 9202,
+      "name": "Field Satchel",
+      "kind": "item",
+      "effects": [{ "kind": "cureStatus", "amount": 2 }]
+    },
+    {
+      "id": 9203,
+      "name": "Four-Leaf Clover",
+      "kind": "item",
+      "effects": [{ "kind": "playTopCard" }]
+    }
+  ]
+}
