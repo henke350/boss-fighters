@@ -397,7 +397,7 @@ legend {
 
 .camera-view {
   position: relative;
-  aspect-ratio: 16 / 10;
+  min-height: 4.5rem;
   background: #0f1617;
   border: 1px solid var(--rule);
   border-radius: var(--radius);
@@ -406,19 +406,14 @@ legend {
   place-items: center;
 }
 
+/* The camera's picture is never shown: the video only feeds the scanner. It stays in the page,
+   tiny and see-through, so the browser keeps playing it. */
 .camera-view video {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Mirror like a mirror: easier to aim a card at the camera. */
-  transform: scaleX(-1);
-}
-
-.camera-off video,
-.camera-error video {
-  visibility: hidden;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .camera-hint {
@@ -430,11 +425,7 @@ legend {
 }
 
 .camera-flash {
-  position: absolute;
-  left: 50%;
-  bottom: 0.75rem;
-  transform: translateX(-50%);
-  margin: 0;
+  margin: 0.75rem;
   padding: 0.3rem 0.9rem;
   border-radius: 999px;
   background: rgba(23, 33, 35, 0.85);
