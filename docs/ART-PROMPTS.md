@@ -150,16 +150,18 @@ calm, so a creature can stand there. Low contrast and slightly blurred in the di
 and numbers on top stay readable. No people, no creatures.
 ```
 
-**`bosses/cthulhu/submerged.png`** (edit of idle, optional)
+**`bosses/cthulhu/submerged.png`** (edit of idle)
 
 Shown while he is under water (our dive rule). Without it, the app sinks the idle picture below a
-drawn water line, which already works; this picture is only for a nicer look.
+drawn water line. Made with Codex; its water was then faded to transparent toward the edges, so it
+blends into the background instead of showing as a dark square.
 
 ```text
 Same creature, same design, colours and framing, now almost completely under dark sea water:
 only the top of the huge head, the glowing pale sea-green eyes and the tips of the folded wings
-break the surface. Rings of ripples and a little foam around it. The water fills the lower half
-of the image and is opaque; everything above the water line is transparent.
+break the surface. Rings of ripples and a little foam around it. The water is a pool around the head that fades
+to fully transparent toward the left, right and bottom edges; everything above the water line is
+transparent.
 ```
 
 ## 6. Ash Wyvern (third boss, flies), 1024 × 1024
