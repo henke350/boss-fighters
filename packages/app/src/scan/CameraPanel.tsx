@@ -8,6 +8,10 @@ interface Props {
   readonly lastCard: string | null;
 }
 
+/**
+ * The card scanner. The camera's picture is never shown (nobody wants to watch themselves play):
+ * the video only feeds the scanner, and the panel says what the camera is doing in words.
+ */
 export function CameraPanel({ enabled, onToggle, onCard, lastCard }: Props) {
   const scanner = useScanner(enabled, onCard);
 
@@ -16,15 +20,18 @@ export function CameraPanel({ enabled, onToggle, onCard, lastCard }: Props) {
       <div class={`camera-view camera-${scanner.state}`}>
         <video ref={scanner.videoRef} muted playsInline aria-hidden="true" />
         {scanner.state === "off" && (
-          <p class="camera-hint">Hold a card's QR code up to the camera to scan it.</p>
+          <p class="camera-hint">Turn the camera on to scan a card's QR code.</p>
         )}
         {scanner.state === "starting" && <p class="camera-hint">Starting the camera…</p>}
         {scanner.state === "error" && <p class="camera-hint">{scanner.error}</p>}
-        {lastCard && scanner.state === "on" && (
-          <p class="camera-flash" role="status">
-            {lastCard}
-          </p>
-        )}
+        {scanner.state === "on" &&
+          (lastCard ? (
+            <p class="camera-flash" role="status">
+              {lastCard}
+            </p>
+          ) : (
+            <p class="camera-hint">The camera is on. Hold a card's QR code up to it.</p>
+          ))}
       </div>
       <div class="camera-controls">
         {scanner.state === "error" && (

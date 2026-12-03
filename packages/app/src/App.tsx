@@ -3,7 +3,16 @@
  * Every card, scanned or picked by hand, goes through `handleCard`.
  */
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
-import type { BossDefinition, CardDefinition, DifficultyLevel, GameState } from "@bfc/engine";
+import {
+  type BossDefinition,
+  type CardDefinition,
+  CHALLENGES,
+  DEFAULT_RULES,
+  type Challenge,
+  type DifficultyLevel,
+  type FightRules,
+  type GameState,
+} from "@bfc/engine";
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
   buildLibrary,
@@ -13,15 +22,17 @@ import {
   type CardLibrary,
   type KeyValueStore,
 } from "./cards/library";
-import { bossSounds } from "./assets/packs";
+import { bossAttackSounds, bossSounds, bossVoice } from "./assets/packs";
 import { localCardFiles, localCardNames } from "./cards/local";
 import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
 import { FightScreen } from "./screens/FightScreen";
 import { EMPTY_DRAFT, SetupScreen, type HeroDraft } from "./screens/SetupScreen";
+import { reachNote } from "./session/describe";
 import { routeScan, Session } from "./session/session";
 import { cuesFor } from "./sound/cues";
 import { SoundPlayer } from "./sound/player";
+import { voiceLinesFor } from "./sound/voice";
 import { CardPicker, type CardKind } from "./ui/CardPicker";
 import { SoundToggle } from "./ui/SoundToggle";
 import { TeachCard, type TeachRequest } from "./ui/TeachCard";
@@ -64,6 +75,7 @@ interface PickerRequest {
 const store = browserStore();
 const FLASH_MS = 2500;
 const DIFFICULTY_KEY = "bfc.difficulty";
+const RULES_KEY = "bfc.rules";
 const SOUND_KEY = "bfc.sound";
 
 /** Sound is on unless the players turned it off last time. */
@@ -75,6 +87,23 @@ function savedSoundOn(): boolean {
 function savedDifficulty(): DifficultyLevel {
   const level = Number(store?.getItem(DIFFICULTY_KEY));
   return level === 1 || level === 2 || level === 3 ? level : 0;
+}
+
+/** The extra rules the group picked last time (our rules), so the next fight starts with them. */
+function savedRules(): FightRules {
+  try {
+    const saved = JSON.parse(store?.getItem(RULES_KEY) ?? "{}") as Partial<FightRules>;
+    return {
+      teamCombos: saved.teamCombos === true,
+      arenaEvents: saved.arenaEvents === true,
+      trackHealth: saved.trackHealth === true,
+      challenge: CHALLENGES.includes(saved.challenge as Challenge)
+        ? (saved.challenge as Challenge)
+        : DEFAULT_RULES.challenge,
+    };
+  } catch {
+    return DEFAULT_RULES;
+  }
 }
 
 interface AppProps {
@@ -98,6 +127,15 @@ export function App({ exeCards }: AppProps) {
     setDifficulty(level);
     try {
       store?.setItem(DIFFICULTY_KEY, String(level));
+    } catch {
+      // Storage full or blocked: the choice still applies to this fight.
+    }
+  };
+  const [rules, setRules] = useState<FightRules>(savedRules);
+  const chooseRules = (next: FightRules) => {
+    setRules(next);
+    try {
+      store?.setItem(RULES_KEY, JSON.stringify(next));
     } catch {
       // Storage full or blocked: the choice still applies to this fight.
     }
@@ -135,7 +173,12 @@ export function App({ exeCards }: AppProps) {
     };
   }, [player]);
   useEffect(() => player.setSounds(bossSounds(bossId)), [player, bossId]);
-  useEffect(() => player.play(cuesFor(session.lastEvents)), [player, session.lastEvents]);
+  useEffect(() => player.setVoice(bossVoice(bossId)), [player, bossId]);
+  useEffect(() => player.setAttackSounds(bossAttackSounds(bossId)), [player, bossId]);
+  useEffect(() => {
+    player.play(cuesFor(session.lastEvents));
+    player.speak(voiceLinesFor(session.lastEvents));
+  }, [player, session.lastEvents]);
   useEffect(() => player.setAmbience(game.status === "fighting"), [player, game.status]);
   const toggleSound = () => {
     const on = !soundOn;
@@ -238,8 +281,10 @@ export function App({ exeCards }: AppProps) {
           }
           difficulty={difficulty}
           onDifficulty={chooseDifficulty}
+          rules={rules}
+          onRules={chooseRules}
           onRemoveHero={(heroId) => session.send({ type: "removeHero", heroId })}
-          onStart={() => session.send({ type: "startFight", difficulty })}
+          onStart={() => session.send({ type: "startFight", difficulty, rules })}
           onSaveTaughtCards={saveTaughtCardsFile}
           saveNotice={saveNotice}
           lastLine={session.log.at(-1)}
@@ -268,6 +313,9 @@ export function App({ exeCards }: AppProps) {
           onAdjustStatus={(heroId, status, change) =>
             session.send({ type: "adjustStatus", heroId, status, change })
           }
+          onAdjustHealth={(heroId, change) =>
+            session.send({ type: "adjustHealth", heroId, change })
+          }
           onNewFight={() => setSession(newSession(boss, library.cards, game))}
           camera={camera}
           soundToggle={soundToggle}
@@ -281,6 +329,7 @@ export function App({ exeCards }: AppProps) {
           cards={library.cards}
           onPick={handleCard}
           onClose={() => setPicker(null)}
+          note={(card) => reachNote(game, card)}
         />
       )}
       {teach && <TeachCard {...teach} onSave={saveTaughtCard} onClose={() => setTeach(null)} />}

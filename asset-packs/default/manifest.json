@@ -12,7 +12,24 @@
     "roundStart": "sounds/round-start.mp3",
     "turnChange": "sounds/turn-change.mp3",
     "cardScan": "sounds/card-scan.mp3",
-    "click": "sounds/ui-click.mp3"
+    "click": "sounds/ui-click.mp3",
+    "combo": "sounds/combo.mp3",
+    "arenaEvent": "sounds/arena-event.mp3",
+    "weakSpot": "sounds/weak-spot.mp3",
+    "chargeStart": "sounds/charge-start.mp3",
+    "chargeBroken": "sounds/charge-broken.mp3",
+    "chargeUnleash": "sounds/charge-unleash.mp3"
+  },
+  "voice": {
+    "defeated": "voice/defeated.mp3",
+    "heroesFallen": "voice/heroes-fallen.mp3",
+    "enraged": "voice/enraged.mp3",
+    "arena:Fog": "voice/arena-fog.mp3",
+    "arena:Tailwind": "voice/arena-tailwind.mp3",
+    "arena:Slippery Ground": "voice/arena-slippery.mp3",
+    "arena:Mana Surge": "voice/arena-mana-surge.mp3",
+    "arena:Falling Rocks": "voice/arena-falling-rocks.mp3",
+    "arena:Calm": "voice/arena-calm.mp3"
   },
   "bosses": {
     "training-golem": {
@@ -28,6 +45,17 @@
         "bossEnraged": "sounds/enrage.mp3",
         "bossDefeated": "sounds/victory.mp3",
         "ambience": "sounds/forge-ambience.mp3"
+      },
+      "voice": {
+        "Cracked Core": "voice/golem-cracked-core.mp3",
+        "taunt 1": "voice/golem-taunt-1.mp3",
+        "taunt 2": "voice/golem-taunt-2.mp3",
+        "taunt 3": "voice/golem-taunt-3.mp3"
+      },
+      "attacks": {
+        "Stone Fist": "sounds/boss-attack.mp3",
+        "Boulder Toss": "sounds/golem-boulder-toss.mp3",
+        "Mud Spit": "sounds/golem-mud-spit.mp3"
       }
     },
     "cthulhu": {
@@ -36,7 +64,8 @@
         "idle": "bosses/cthulhu/idle.png",
         "hurt": "bosses/cthulhu/hurt.png",
         "enraged": "bosses/cthulhu/enraged.png",
-        "defeated": "bosses/cthulhu/defeated.png"
+        "defeated": "bosses/cthulhu/defeated.png",
+        "submerged": "bosses/cthulhu/submerged.png"
       },
       "sounds": {
         "bossAttack": "sounds/tentacle-lash.mp3",
@@ -45,7 +74,136 @@
         "bossHealed": "sounds/tentacle-regrow.mp3",
         "bossEnraged": "sounds/cthulhu-rise.mp3",
         "bossDefeated": "sounds/cthulhu-defeat.mp3",
-        "ambience": "sounds/abyss-ambience.mp3"
+        "ambience": "sounds/abyss-ambience.mp3",
+        "bossDive": "sounds/cthulhu-dive.mp3",
+        "bossSurface": "sounds/cthulhu-surface.mp3",
+        "guardCut": "sounds/tentacle-cut.mp3",
+        "heroGrabbed": "sounds/tentacle-grab.mp3"
+      },
+      "voice": {
+        "Into the Deep": "voice/cthulhu-into-the-deep.mp3",
+        "taunt 1": "voice/cthulhu-taunt-1.mp3",
+        "taunt 2": "voice/cthulhu-taunt-2.mp3",
+        "taunt 3": "voice/cthulhu-taunt-3.mp3"
+      },
+      "attacks": {
+        "Tentacle Lash": "sounds/tentacle-lash.mp3",
+        "Crushing Coils": "sounds/cthulhu-crushing-coils.mp3",
+        "Whispers from the Deep": "sounds/cthulhu-whispers.mp3",
+        "Brine Torrent": "sounds/cthulhu-brine-torrent.mp3",
+        "Gaze of the Sleeper": "sounds/cthulhu-gaze.mp3"
+      }
+    },
+    "ash-wyvern": {
+      "background": "backgrounds/ash-crag.jpg",
+      "poses": {
+        "idle": "bosses/ash-wyvern/idle.png",
+        "hurt": "bosses/ash-wyvern/hurt.png",
+        "enraged": "bosses/ash-wyvern/enraged.png",
+        "defeated": "bosses/ash-wyvern/defeated.png",
+        "flying": "bosses/ash-wyvern/flying.png"
+      },
+      "sounds": {
+        "bossTakeOff": "sounds/wing-takeoff.mp3",
+        "bossLand": "sounds/wyvern-land.mp3",
+        "bossHurt": "sounds/wyvern-hurt.mp3",
+        "bossAttack": "sounds/fire-breath.mp3",
+        "bossEnraged": "sounds/wyvern-roar.mp3",
+        "bossDefeated": "sounds/wyvern-defeat.mp3",
+        "ambience": "sounds/crag-ambience.mp3"
+      },
+      "voice": {
+        "Inferno": "voice/wyvern-inferno.mp3",
+        "Broken Wings": "voice/wyvern-broken-wings.mp3",
+        "taunt 1": "voice/wyvern-taunt-1.mp3",
+        "taunt 2": "voice/wyvern-taunt-2.mp3",
+        "taunt 3": "voice/wyvern-taunt-3.mp3"
+      },
+      "attacks": {
+        "Talon Rake": "sounds/wyvern-talon-rake.mp3",
+        "Fire Breath": "sounds/fire-breath.mp3",
+        "Tail Lash": "sounds/wyvern-tail-lash.mp3",
+        "Wing Buffet": "sounds/wyvern-wing-buffet.mp3",
+        "Diving Strike": "sounds/wyvern-diving-strike.mp3"
+      }
+    },
+    "old-starnose": {
+      "background": "backgrounds/tunnel-meadow.jpg",
+      "poses": {
+        "idle": "bosses/old-starnose/idle.png",
+        "hurt": "bosses/old-starnose/hurt.png",
+        "enraged": "bosses/old-starnose/enraged.png",
+        "defeated": "bosses/old-starnose/defeated.png",
+        "burrowed": "bosses/old-starnose/burrowed.png"
+      },
+      "sounds": {
+        "bossBurrow": "sounds/mole-burrow.mp3",
+        "bossEmerge": "sounds/mole-emerge.mp3",
+        "bossHurt": "sounds/mole-hurt.mp3",
+        "bossAttack": "sounds/claw-rake.mp3",
+        "bossEnraged": "sounds/mole-enrage.mp3",
+        "bossDefeated": "sounds/mole-defeat.mp3",
+        "guardCut": "sounds/tick-squash.mp3",
+        "heroGrabbed": "sounds/tick-grab.mp3",
+        "ambience": "sounds/meadow-ambience.mp3"
+      },
+      "voice": {
+        "Dig Down": "voice/starnose-dig-down.mp3",
+        "Erupt": "voice/starnose-erupt.mp3",
+        "Choking Dust": "voice/starnose-choking-dust.mp3",
+        "Cornered": "voice/starnose-cornered.mp3",
+        "defeated": "voice/starnose-defeated.mp3",
+        "taunt 1": "voice/starnose-taunt-1.mp3",
+        "taunt 2": "voice/starnose-taunt-2.mp3",
+        "taunt 3": "voice/starnose-taunt-3.mp3"
+      },
+      "attacks": {
+        "Raking Claws": "sounds/claw-rake.mp3",
+        "Tunnel Collapse": "sounds/mole-tunnel-collapse.mp3",
+        "Snout Lash": "sounds/mole-snout-lash.mp3",
+        "Burrowing Charge": "sounds/mole-burrowing-charge.mp3",
+        "Shrill Squeal": "sounds/mole-shrill-squeal.mp3"
+      }
+    },
+    "succubus": {
+      "background": "backgrounds/rose-garden.jpg",
+      "poses": {
+        "idle": "bosses/succubus/idle.png",
+        "hurt": "bosses/succubus/hurt.png",
+        "enraged": "bosses/succubus/enraged.png",
+        "defeated": "bosses/succubus/defeated.png",
+        "flying": "bosses/succubus/flying.png"
+      },
+      "sounds": {
+        "kiss": "sounds/succubus-kiss.mp3",
+        "charmedHit": "sounds/succubus-giggle.mp3",
+        "bossTakeOff": "sounds/wings-flutter.mp3",
+        "bossLand": "sounds/wings-land.mp3",
+        "bossHurt": "sounds/succubus-hurt.mp3",
+        "bossAttack": "sounds/whip-crack.mp3",
+        "bossEnraged": "sounds/succubus-enrage.mp3",
+        "bossDefeated": "sounds/succubus-defeat.mp3",
+        "ambience": "sounds/rose-ambience.mp3"
+      },
+      "voice": {
+        "Blown Kiss": "voice/succubus-blown-kiss.mp3",
+        "charmedHit": "voice/succubus-charmed-hit.mp3",
+        "Hard to Get": "voice/succubus-hard-to-get.mp3",
+        "Swoop Down": "voice/succubus-swoop-down.mp3",
+        "enraged": "voice/succubus-enraged.mp3",
+        "defeated": "voice/succubus-defeated.mp3",
+        "heroesFallen": "voice/succubus-heroes-fallen.mp3",
+        "taunt 1": "voice/succubus-taunt-1.mp3",
+        "taunt 2": "voice/succubus-taunt-2.mp3",
+        "taunt 3": "voice/succubus-taunt-3.mp3"
+      },
+      "attacks": {
+        "Tail Flick": "sounds/succubus-tail-flick.mp3",
+        "Thorned Whip": "sounds/whip-crack.mp3",
+        "Velvet Slap": "sounds/succubus-velvet-slap.mp3",
+        "Sweet Nothings": "sounds/succubus-sweet-nothings.mp3",
+        "Lingering Kiss": "sounds/succubus-lingering-kiss.mp3",
+        "Heartbreaker": "sounds/succubus-heartbreaker.mp3"
       }
     }
   }

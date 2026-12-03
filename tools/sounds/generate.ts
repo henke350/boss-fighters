@@ -62,7 +62,7 @@ export function parsePrompts(markdown: string): { style: string; sounds: SoundSp
 }
 
 /** The SDK returns a web stream or a Node stream depending on the runtime; read either. */
-async function readAll(audio: unknown): Promise<Buffer> {
+export async function readAll(audio: unknown): Promise<Buffer> {
   const chunks: Uint8Array[] = [];
   if (audio && typeof (audio as ReadableStream).getReader === "function") {
     const reader = (audio as ReadableStream<Uint8Array>).getReader();
