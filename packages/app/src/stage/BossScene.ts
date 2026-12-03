@@ -428,7 +428,8 @@ export class BossScene {
   /** The mask that hides the sunk part of the figure, and the water surface over it. */
   #drawWater(width: number, line: number, scale: number, t: number): void {
     const { height } = this.#app.screen;
-    const shown = this.#sink > 0.01 || this.#underwater;
+    // A picture of the boss under water brings its own water: no mask, nothing drawn over it.
+    const shown = this.#sink > 0.01;
     this.#mask
       .clear()
       .rect(0, 0, width, shown ? line : height)

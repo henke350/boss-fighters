@@ -157,13 +157,18 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
         ctx.emit({ type: "guardsRose", name, count, life });
       }
       return;
-    case "land":
-      if (!returnToGround(ctx, "air", action.forGood === true)) return;
+    case "land": {
+      const change = returnToGround(ctx, "air", action.forGood === true);
+      if (change === "pinned") ctx.emit({ type: "bossPinned", position: "air" });
+      if (change !== "moved") return;
       ctx.emit({ type: "bossLanded", forGood: action.forGood === true });
       return;
+    }
     case "surface": {
       const standing = boss.guards.filter((guard) => guard.life > 0).length;
-      if (!returnToGround(ctx, "water", action.forGood === true)) return;
+      const change = returnToGround(ctx, "water", action.forGood === true);
+      if (change === "pinned") ctx.emit({ type: "bossPinned", position: "water" });
+      if (change !== "moved") return;
       ctx.emit({ type: "bossSurfaced", forGood: action.forGood === true });
       if (boss.guards.length > 0) {
         boss.guards = [];
@@ -187,17 +192,21 @@ function leaveGround(ctx: Ctx, to: Exclude<BossPosition, "ground">): boolean {
 }
 
 /**
- * Land or surface from `from`. With `forGood`, the boss also stays down for the rest of the
- * fight, which counts as a change even if it was already on the ground.
+ * Land or surface from `from`: "moved". With `forGood` the boss also stays down for the rest of
+ * the fight; if it was already on the ground, that alone is the change: "pinned".
  */
-function returnToGround(ctx: Ctx, from: Exclude<BossPosition, "ground">, forGood: boolean) {
+function returnToGround(
+  ctx: Ctx,
+  from: Exclude<BossPosition, "ground">,
+  forGood: boolean,
+): "moved" | "pinned" | null {
   const boss = ctx.s.boss;
   const moving = boss.position === from;
   const pinning = forGood && !boss.grounded && boss.position === "ground";
-  if (!moving && !pinning) return false;
+  if (!moving && !pinning) return null;
   boss.position = "ground";
   if (forGood) boss.grounded = true;
-  return true;
+  return moving ? "moved" : "pinned";
 }
 
 /** The hero whose action is being resolved right now, if any. */

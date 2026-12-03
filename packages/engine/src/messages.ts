@@ -158,6 +158,8 @@ export type GameEvent =
   | { readonly type: "bossLanded"; readonly forGood: boolean }
   | { readonly type: "bossDived" }
   | { readonly type: "bossSurfaced"; readonly forGood: boolean }
+  /** Already on the ground, it now can't fly (air) or dive (water) again this fight. */
+  | { readonly type: "bossPinned"; readonly position: "air" | "water" }
   | {
       readonly type: "guardsRose";
       readonly name: string;
@@ -169,6 +171,7 @@ export type GameEvent =
       readonly index: number;
       readonly amount: number;
       readonly life: number;
+      readonly damageType: DamageType;
     }
   | { readonly type: "guardCut"; readonly index: number }
   /** Guards still standing when the boss surfaced. */

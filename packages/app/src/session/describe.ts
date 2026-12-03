@@ -279,6 +279,14 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
           : `${boss} surfaces. Every damage type reaches it again.`,
         tone: "good",
       };
+    case "bossPinned":
+      return {
+        text:
+          event.position === "air"
+            ? `${boss} can't fly any more. Melee can reach it for the rest of the fight.`
+            : `${boss} won't dive again. Every damage type reaches it for the rest of the fight.`,
+        tone: "good",
+      };
     case "guardsRose": {
       const token = event.name.toLowerCase();
       return {

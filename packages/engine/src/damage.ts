@@ -20,7 +20,7 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
     return;
   }
   if (OUT_OF_REACH[ctx.s.boss.position].includes(damageType)) {
-    damageGuards(ctx, amount);
+    damageGuards(ctx, damageType, amount);
     return;
   }
   let rest = amount;
@@ -59,14 +59,14 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): vo
  * Damage that can't reach the boss goes into its guards in order, the rest into the next one.
  * Whatever is left after the last guard is lost.
  */
-function damageGuards(ctx: Ctx, amount: number): void {
+function damageGuards(ctx: Ctx, damageType: DamageType, amount: number): void {
   let rest = amount;
   ctx.s.boss.guards.forEach((guard, index) => {
     if (rest <= 0 || guard.life <= 0) return;
     const taken = Math.min(guard.life, rest);
     guard.life -= taken;
     rest -= taken;
-    ctx.emit({ type: "guardDamaged", index, amount: taken, life: guard.life });
+    ctx.emit({ type: "guardDamaged", index, amount: taken, life: guard.life, damageType });
     if (guard.life === 0) ctx.emit({ type: "guardCut", index });
   });
 }

@@ -148,6 +148,9 @@ describe("diving bosses and their guards", () => {
     const club = run(start, play(CARD.meleeAttack3));
     expect(club.state.boss.life).toBe(30);
     expect(club.state.boss.guards.map((g) => g.life)).toEqual([1, 4]);
+    expect(eventsOfType(club.events, "guardDamaged")).toEqual([
+      { type: "guardDamaged", index: 0, amount: 3, life: 1, damageType: "melee" },
+    ]);
 
     const shot = run(club.state, play(CARD.rangedAttack4));
     expect(shot.state.boss.guards.map((g) => g.life)).toEqual([0, 1]);
@@ -231,6 +234,20 @@ describe("diving bosses and their guards", () => {
     const round3 = toNextRound(toNextRound(hit.state).state);
     expect(round3.state.boss.position).toBe("ground");
     expect(triggered(round3.events)).not.toContain("Dive");
+  });
+});
+
+describe("staying down for good", () => {
+  it("pins a boss that is already on the ground without saying it surfaced", () => {
+    const small = bossWith({ ...diver, life: { base: 4 } });
+    const round2 = toNextRound(fightInActionPhase(small).state);
+    expect(round2.state.boss.position).toBe("ground");
+    const hit = run(round2.state, play(CARD.hasteMagic2)); // 4 → 2: Sealed
+    expect(hit.state.boss.grounded).toBe(true);
+    expect(eventsOfType(hit.events, "bossSurfaced")).toEqual([]);
+    expect(eventsOfType(hit.events, "bossPinned")).toEqual([
+      { type: "bossPinned", position: "water" },
+    ]);
   });
 });
 

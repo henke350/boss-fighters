@@ -116,6 +116,9 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
       case "bossSurfaced":
         add("bossSurface");
         break;
+      case "guardDamaged":
+        add(HIT[event.damageType]);
+        break;
       case "guardCut":
         add("guardCut");
         break;

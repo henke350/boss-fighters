@@ -52,4 +52,11 @@ describe("sound cues", () => {
       "bossHealed",
     ]);
   });
+
+  it("a hit on a tentacle sounds like a hit of its damage type", () => {
+    const events: GameEvent[] = [
+      { type: "guardDamaged", index: 0, amount: 2, life: 2, damageType: "ranged" },
+    ];
+    expect(cuesFor(events)).toEqual([{ cue: "hitRanged", at: 0 }]);
+  });
 });
