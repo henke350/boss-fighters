@@ -4,7 +4,13 @@
  */
 import type { BossDefinition, CardCatalog, CardDefinition } from "@bfc/engine";
 import { z } from "zod";
-import { bossFileSchema, cardFileSchema, cardSchema } from "./schemas";
+import {
+  bossFileSchema,
+  campaignFileSchema,
+  cardFileSchema,
+  cardSchema,
+  type CampaignDefinition,
+} from "./schemas";
 
 export class ContentError extends Error {
   constructor(source: string, details: string) {
@@ -21,6 +27,27 @@ export function loadBoss(json: unknown, source = "boss file"): BossDefinition {
   }
   const { $schema, ...boss } = result.data; // $schema is only for editors
   return boss;
+}
+
+/** Validate a campaign file. Every stage must name one of `bossIds`. */
+export function loadCampaign(
+  json: unknown,
+  source: string,
+  bossIds: readonly string[],
+): CampaignDefinition {
+  const result = campaignFileSchema.safeParse(json);
+  if (!result.success) {
+    throw new ContentError(source, z.prettifyError(result.error));
+  }
+  const { $schema, ...campaign } = result.data; // $schema is only for editors
+  const unknown = campaign.stages.filter((stage) => !bossIds.includes(stage.bossId));
+  if (unknown.length > 0) {
+    throw new ContentError(
+      source,
+      unknown.map((stage) => `There is no boss with id "${stage.bossId}".`).join("\n"),
+    );
+  }
+  return campaign;
 }
 
 /** Validate a card file and index its cards by QR id. */
