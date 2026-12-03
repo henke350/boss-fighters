@@ -189,7 +189,11 @@ export type AbilityAction =
   /** The target heroes lose health right away (on the table). */
   | { readonly do: "damageHeroes"; readonly amount: number; readonly target: AbilityTarget }
   /** The boss becomes enraged now, even before its enrage round. */
-  | { readonly do: "enrage" };
+  | { readonly do: "enrage" }
+  /** The boss takes to the air: melee cards can't reach it until it lands (our rule). */
+  | { readonly do: "takeOff" }
+  /** The boss lands. With `forGood`, it can't take off again for the rest of the fight. */
+  | { readonly do: "land"; readonly forGood?: boolean };
 
 export interface BossAbilityDefinition {
   readonly name: string;

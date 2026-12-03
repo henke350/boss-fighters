@@ -3,7 +3,7 @@ import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { findHero, reject, resolveValue, type Ctx } from "./context";
 import { damageBoss } from "./damage";
-import { STATUS_KINDS, type CardEffect } from "./definitions";
+import { STATUS_KINDS, type CardDefinition, type CardEffect } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { HeroState } from "./state";
 
@@ -22,6 +22,8 @@ export function playCard(ctx: Ctx, cardId: number): void {
   const hero = currentHero(ctx);
   const card = ctx.cards[cardId] ?? reject("unknownCard");
   if (card.kind !== "action" && card.kind !== "item") reject("notAnActionCard");
+  // Our rule: melee can't reach a flying boss. Refused, so the card stays in the hand.
+  if (ctx.s.boss.flying && strikesInMelee(card)) reject("outOfReach");
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -48,6 +50,15 @@ export function playCard(ctx: Ctx, cardId: number): void {
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
     finishAction(ctx, hero.id);
   }
+}
+
+/** A card with a melee Attack or Support: it can't be played against a flying boss. */
+export function strikesInMelee(card: CardDefinition): boolean {
+  if (card.kind !== "action" && card.kind !== "item") return false;
+  return card.effects.some(
+    (effect) =>
+      (effect.kind === "attack" || effect.kind === "support") && effect.damageType === "melee",
+  );
 }
 
 export function pass(ctx: Ctx): void {

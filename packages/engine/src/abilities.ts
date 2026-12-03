@@ -132,6 +132,22 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     case "enrage":
       enrage(ctx);
       return;
+    case "takeOff": {
+      const boss = ctx.s.boss;
+      if (boss.flying || boss.grounded) return;
+      boss.flying = true;
+      ctx.emit({ type: "bossTookOff" });
+      return;
+    }
+    case "land": {
+      const boss = ctx.s.boss;
+      const forGood = action.forGood === true;
+      if (!boss.flying && (boss.grounded || !forGood)) return;
+      boss.flying = false;
+      if (forGood) boss.grounded = true;
+      ctx.emit({ type: "bossLanded", forGood });
+      return;
+    }
     default: {
       const unhandled: never = action;
       throw new Error(`Unhandled boss ability action: ${JSON.stringify(unhandled)}`);

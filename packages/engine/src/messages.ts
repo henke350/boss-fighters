@@ -65,7 +65,9 @@ export type RejectReason =
   | "notEnoughHeroes"
   | "itemUsedUp"
   | "badDifficulty"
-  | "playTopCardFirst";
+  | "playTopCardFirst"
+  /** A melee card while the boss is flying. */
+  | "outOfReach";
 
 export type GameEvent =
   | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
@@ -152,6 +154,8 @@ export type GameEvent =
   | { readonly type: "cursesRevealed"; readonly heroId: string; readonly amount: number }
   | { readonly type: "freePlay"; readonly heroId: string }
   | { readonly type: "bossEnraged"; readonly round: number }
+  | { readonly type: "bossTookOff" }
+  | { readonly type: "bossLanded"; readonly forGood: boolean }
   | { readonly type: "abilityTriggered"; readonly index: number; readonly name: string }
   | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
   | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }

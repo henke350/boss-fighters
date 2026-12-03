@@ -150,10 +150,65 @@ calm, so a creature can stand there. Low contrast and slightly blurred in the di
 and numbers on top stay readable. No people, no creatures.
 ```
 
-## 6. More bosses later
+## 6. Ash Wyvern (third boss, flies), 1024 × 1024
+
+Our own design. It flies in some rounds, so it has a fifth pose, **flying**, shown while melee
+can't reach it. Keep the wings inside the frame in every pose. The manifest already names these
+files.
+
+**`bosses/ash-wyvern/idle.png`**
+
+```text
+A large wyvern standing on a jagged dark basalt rock: two strong hind legs with black talons,
+wings folded half open like a cloak, a long whip-like tail ending in a glowing ember tip. Scales
+of charcoal grey and soot black with cracks of glowing ember orange (#F0B24A) between them, as if
+burning inside. A narrow horned head on a long neck, small fierce ember eyes, wisps of smoke and
+ash drifting off its body. Alert and predatory, looking down at the viewer.
+```
+
+**`bosses/ash-wyvern/flying.png`** (edit of idle)
+
+```text
+Same creature, same design and colours, now in the air above the rock: wings spread wide in a
+powerful downbeat, legs tucked with talons hanging, tail streaming behind, ash swirling under the
+wings. Seen from slightly below. Same framing; the rock may be empty below it.
+```
+
+**`bosses/ash-wyvern/hurt.png`** (edit of idle)
+
+```text
+Same creature, same framing. It recoils: head thrown back screeching, one wing jerked up, sparks
+and ash bursting from a wound on its side, ember cracks flickering.
+```
+
+**`bosses/ash-wyvern/enraged.png`** (edit of idle)
+
+```text
+Same creature, same framing. Furious: wings flared open wide, jaws open with fire glowing in its
+throat, every ember crack blazing bright, sparks and burning ash swirling around it.
+```
+
+**`bosses/ash-wyvern/defeated.png`** (edit of idle)
+
+```text
+Same creature slumped across the rock: wings crumpled, neck and head lying limp, ember cracks
+gone dark grey, thin smoke rising, a little ash settling. Same framing and palette.
+```
+
+**`backgrounds/ash-crag.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+A high volcanic crag at dusk: dark basalt cliffs and pillars, drifting smoke and ash, a dim red
+and orange sky with a low sun behind haze, distant smouldering valleys. The centre is open sky
+over a flat rock ledge, darker and calm, so a creature can stand or fly there. Low contrast and
+slightly blurred in the distance, so text and numbers on top stay readable. No people, no
+creatures.
+```
+
+## 7. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
-edits of idle, plus an optional background. Describe the boss's **shape, material, colours and
+edits of idle (plus flying for a boss that flies), and an optional background. Describe the boss's **shape, material, colours and
 one memorable detail**. Never refer to an existing creature from another game.
 
 ## Checklist before using an image

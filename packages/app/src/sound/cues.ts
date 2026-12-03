@@ -15,6 +15,8 @@ export const SOUND_CUES = [
   "bossHurt",
   "bossAttack",
   "bossEnraged",
+  "bossTakeOff",
+  "bossLand",
   "bossAbility",
   "bossHealed",
   "bossDefeated",
@@ -97,6 +99,12 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         break;
       case "bossEnraged":
         add("bossEnraged");
+        break;
+      case "bossTookOff":
+        add("bossTakeOff");
+        break;
+      case "bossLanded":
+        add("bossLand");
         break;
       case "abilityTriggered":
         add("bossAbility");

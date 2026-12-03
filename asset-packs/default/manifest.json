@@ -47,6 +47,25 @@
         "bossDefeated": "sounds/cthulhu-defeat.mp3",
         "ambience": "sounds/abyss-ambience.mp3"
       }
+    },
+    "ash-wyvern": {
+      "background": "backgrounds/ash-crag.jpg",
+      "poses": {
+        "idle": "bosses/ash-wyvern/idle.png",
+        "hurt": "bosses/ash-wyvern/hurt.png",
+        "enraged": "bosses/ash-wyvern/enraged.png",
+        "defeated": "bosses/ash-wyvern/defeated.png",
+        "flying": "bosses/ash-wyvern/flying.png"
+      },
+      "sounds": {
+        "bossTakeOff": "sounds/wing-takeoff.mp3",
+        "bossLand": "sounds/wyvern-land.mp3",
+        "bossHurt": "sounds/wyvern-hurt.mp3",
+        "bossAttack": "sounds/fire-breath.mp3",
+        "bossEnraged": "sounds/wyvern-roar.mp3",
+        "bossDefeated": "sounds/wyvern-defeat.mp3",
+        "ambience": "sounds/crag-ambience.mp3"
+      }
     }
   }
 }

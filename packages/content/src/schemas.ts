@@ -245,6 +245,14 @@ export const abilityActionSchema = z
       .object({ do: z.literal("damageHeroes"), amount: positive, target: abilityTargetSchema })
       .strict(),
     z.object({ do: z.literal("enrage") }).strict(),
+    z
+      .object({ do: z.literal("takeOff") })
+      .strict()
+      .describe("The boss flies: melee cards can't reach it until it lands."),
+    z
+      .object({ do: z.literal("land"), forGood: z.boolean().optional() })
+      .strict()
+      .describe("The boss lands. forGood: it can't take off again this fight."),
   ])
   .describe("What the ability does.");
 

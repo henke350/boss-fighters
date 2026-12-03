@@ -417,6 +417,33 @@
                   },
                   "required": ["do"],
                   "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "takeOff"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss flies: melee cards can't reach it until it lands."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "land"
+                    },
+                    "forGood": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss lands. forGood: it can't take off again this fight."
                 }
               ],
               "description": "What the ability does."

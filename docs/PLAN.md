@@ -292,3 +292,18 @@ shards or particles, and banners and hits fade instead of moving.
 | Screens           | The setup and fight screens fade in. A won or lost fight shows a full-screen Victory or Defeat with "New fight" and "Look back at the fight" (closes it; Esc too).                                                                              | Our choice      |
 | Packs next to exe | `asset-packs/<pack>/manifest.json` next to BossFight.exe, same format as the built-in packs, read at every start. They load after the built-in ones and replace only what they provide. The exe may read files in that folder and nowhere else. | Our choice      |
 | Exe fix           | The boss figure never drew in the exe (since M4): Pixi's WebGL renderer builds code from strings, which the exe's security policy forbids. `pixi.js/unsafe-eval` swaps in versions that don't, so the policy stays strict.                      | Fixed in M6     |
+
+---
+
+## 13. Flying bosses (our rule, not in the original game)
+
+A boss can take off and land through its abilities. While it flies, melee can't reach it: only
+ranged and magic cards hit. The rule is ours; the original game has nothing like it.
+
+| Topic         | Decision                                                                                                                                                                                                       | Source / status |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Boss actions  | `takeOff` and `land` (with `forGood: true` it can never fly again). A boss starts on the ground. Its ability file says when it flies, e.g. "take off every 2 rounds from round 1".                             | Our choice      |
+| Melee refused | Playing a card that deals melee damage (attack or support) while the boss flies is refused with "Out of reach". The card stays in the hand and no action is spent, so nobody loses a turn by accident.         | Our choice      |
+| On screen     | A "Flying" badge next to the name, the figure hovers over its shadow, the melee shield says "Out of reach", and melee cards are greyed out in the card picker. Landing shakes the stage.                       | Our choice      |
+| First flyer   | Ash Wyvern (`packages/content/bosses/ash-wyvern.boss.json`): flies in odd rounds, lands in even ones. Breaking its ranged shield tears a wing and grounds it for the round; below 25% life it can't fly again. | Our design      |
+| Art and sound | A code-drawn wyvern until the pictures in ART-PROMPTS §6 exist (it adds a fifth pose, `flying`). Seven sounds made with ElevenLabs, see SOUND-PROMPTS.                                                         | Our assets      |

@@ -35,6 +35,12 @@ const ABYSS_DARK = 0x16302c;
 const ABYSS_LIGHT = 0x3d6a5f;
 const ELDRITCH = 0x9fe6c1;
 const RAGE = 0xe2553a;
+const ASH = 0x77706a;
+const ASH_DARK = 0x4d4743;
+const ASH_LIGHT = 0x9c9189;
+/** How high a flying boss hovers, in scene units, and how far below its middle its feet are. */
+const FLIGHT_HEIGHT = 36;
+const FEET = 140;
 /** Tints for the moment the boss is hit or enrages. */
 const HIT_FLASH = 0xffc9b8;
 
@@ -44,7 +50,7 @@ const FIGURE_HEIGHT = 300;
 const HURT_FRAMES = 40;
 
 /** Which code-drawn figure stands in for a boss without pictures. */
-export type Placeholder = "golem" | "deep-one";
+export type Placeholder = "golem" | "deep-one" | "wyvern";
 
 export interface SceneOptions {
   readonly art: BossArt | null;
@@ -64,6 +70,8 @@ export class BossScene {
   readonly #app = new Application();
   readonly #figure = new Container();
   readonly #eyes = new Graphics();
+  /** Shadow on the ground under a flying boss. */
+  readonly #shadow = new Graphics().ellipse(0, 0, 110, 18).fill({ color: 0x000000, alpha: 1 });
   readonly #particles: Particle[] = [];
   readonly #calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   readonly #options: SceneOptions;
@@ -77,6 +85,9 @@ export class BossScene {
   #hurt = 0;
   #enraged = false;
   #defeated = 0;
+  #flying = false;
+  /** 0 on the ground, 1 fully in the air; eases between the two. */
+  #lift = 0;
 
   constructor(options: SceneOptions) {
     this.#options = options;
@@ -101,6 +112,9 @@ export class BossScene {
       this.#sprite.anchor.set(0.5);
       this.#sprite.scale.set(FIGURE_HEIGHT / idle.height);
       this.#figure.addChild(this.#sprite);
+    } else if (this.#options.placeholder === "wyvern") {
+      this.#figure.addChild(drawWyvern(), this.#eyes);
+      drawWyvernEyes(this.#eyes);
     } else if (this.#options.placeholder === "deep-one") {
       this.#figure.addChild(drawDeepOne(), this.#eyes);
       drawDeepOneEyes(this.#eyes);
@@ -108,7 +122,8 @@ export class BossScene {
       this.#figure.addChild(drawGolem(), this.#eyes);
       drawGolemEyes(this.#eyes);
     }
-    this.#app.stage.addChild(this.#figure);
+    this.#shadow.alpha = 0;
+    this.#app.stage.addChild(this.#shadow, this.#figure);
     this.#app.ticker.add(this.#tick);
   }
 
@@ -136,6 +151,12 @@ export class BossScene {
   /** Enraged bosses use their enraged picture and glow (rulebook p. 10). */
   setEnraged(enraged: boolean): void {
     this.#enraged = enraged;
+  }
+
+  /** A flying boss hovers above its shadow; landing shakes the stage (our flying rule). */
+  setFlying(flying: boolean): void {
+    if (this.#flying && !flying && !this.#calm) this.#shake = 12;
+    this.#flying = flying;
   }
 
   /** Show the effects of the latest command. */
@@ -243,6 +264,7 @@ export class BossScene {
     const t = this.#textures;
     if (this.#defeated > 0) return t.defeated ?? t.idle;
     if (this.#hurt > 0 && t.hurt) return t.hurt;
+    if (this.#flying && t.flying) return t.flying;
     if (this.#enraged && t.enraged) return t.enraged;
     return t.idle;
   }
@@ -256,8 +278,18 @@ export class BossScene {
     const shakeX = this.#shake ? (Math.random() - 0.5) * this.#shake : 0;
     this.#shake = Math.max(0, this.#shake - ticker.deltaTime * 0.9);
     this.#hurt = Math.max(0, this.#hurt - ticker.deltaTime);
-    this.#figure.position.set(width / 2 + shakeX, height * 0.56);
-    this.#figure.scale.set(scale * (1 - breathe * 0.4), scale * (1 + breathe));
+    // Flying: rise, bob and beat the wings; the shadow stays on the ground and shrinks.
+    const target = this.#flying && this.#defeated === 0 ? 1 : 0;
+    this.#lift += (target - this.#lift) * Math.min(1, ticker.deltaTime * (target ? 0.04 : 0.12));
+    const lift = this.#lift;
+    const bob = this.#calm ? 0 : Math.sin(t * 2.2) * 8 * lift;
+    const flap = this.#calm ? 0 : Math.sin(t * 6) * 0.035 * lift;
+    const ground = height * 0.56;
+    this.#figure.position.set(width / 2 + shakeX, ground - (FLIGHT_HEIGHT * lift + bob) * scale);
+    this.#figure.scale.set(scale * (1 - breathe * 0.4 + flap), scale * (1 + breathe - flap * 0.5));
+    this.#shadow.position.set(width / 2, ground + FEET * scale);
+    this.#shadow.scale.set(scale * (1 - lift * 0.35), scale * (1 - lift * 0.35));
+    this.#shadow.alpha = 0.4 * lift;
 
     this.#flash = Math.max(0, this.#flash - ticker.deltaTime * 0.06);
     const rage = this.#enraged && !this.#textures.enraged ? 0xffb0a0 : 0xffffff;
@@ -288,6 +320,39 @@ export class BossScene {
       }
     }
   };
+}
+
+/** A wyvern of ash and embers, wings spread (original placeholder art). */
+function drawWyvern(): Graphics {
+  const g = new Graphics();
+  // Wings: bony arms with membranes
+  g.poly([-30, -40, -200, -130, -180, -70, -205, -30, -150, -10, -120, 30, -50, 20]).fill(ASH_DARK);
+  g.poly([30, -40, 200, -130, 180, -70, 205, -30, 150, -10, 120, 30, 50, 20]).fill(ASH_DARK);
+  g.moveTo(-30, -40).lineTo(-200, -130).stroke({ width: 6, color: ASH_LIGHT });
+  g.moveTo(30, -40).lineTo(200, -130).stroke({ width: 6, color: ASH_LIGHT });
+  // Tail curling down to one side, ember-tipped
+  g.moveTo(10, 80)
+    .bezierCurveTo(60, 130, 130, 110, 150, 70)
+    .stroke({ width: 16, color: ASH, cap: "round" });
+  g.poly([150, 70, 172, 50, 162, 86]).fill(EMBER);
+  // Body with a glowing belly, legs and neck
+  g.ellipse(0, 30, 62, 72).fill(ASH);
+  g.ellipse(0, 46, 34, 44).fill({ color: EMBER, alpha: 0.25 });
+  g.roundRect(-46, 80, 26, 46, 10).fill(ASH_DARK);
+  g.roundRect(20, 80, 26, 46, 10).fill(ASH_DARK);
+  g.roundRect(-18, -70, 36, 70, 16).fill(ASH);
+  // Horned head
+  g.roundRect(-34, -112, 68, 46, 18).fill(ASH_LIGHT);
+  g.poly([-26, -108, -44, -140, -14, -112]).fill(ASH_DARK);
+  g.poly([26, -108, 44, -140, 14, -112]).fill(ASH_DARK);
+  return g;
+}
+
+function drawWyvernEyes(g: Graphics): void {
+  g.circle(-14, -92, 6).fill(EMBER);
+  g.circle(14, -92, 6).fill(EMBER);
+  g.circle(-14, -92, 13).fill({ color: EMBER, alpha: 0.2 });
+  g.circle(14, -92, 13).fill({ color: EMBER, alpha: 0.2 });
 }
 
 /** A stone golem made of rounded blocks (original placeholder art). */

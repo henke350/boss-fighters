@@ -84,6 +84,20 @@ Sea and horror sounds for the second boss, made with the same command, e.g.
 | `cthulhu-defeat.mp3`   | 3.0 s         | A giant creature collapsing into the sea, a long fading groan, a heavy splash, then quiet waves.         |
 | `abyss-ambience.mp3`   | 20 s, looping | Night sea around a drowned stone city: slow heavy waves, distant deep rumbles, faint wind, no voices.    |
 
+## Ash Wyvern (third boss, flies)
+
+Cues `bossTakeOff` and `bossLand` play whenever a flying boss takes off or lands.
+
+| File                | Duration      | Prompt                                                                                                  |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------------- |
+| `wing-takeoff.mp3`  | 1.5 s         | Huge leathery wings beating hard as a large creature lifts off, strong gusts of wind and swirling ash.  |
+| `wyvern-land.mp3`   | 1.2 s         | A heavy winged beast slamming down onto rock, deep thud, claws scraping stone, a puff of dust.          |
+| `wyvern-hurt.mp3`   | 1.0 s         | A wyvern shrieking in pain, a raspy reptilian screech with a crackle of embers.                         |
+| `fire-breath.mp3`   | 1.2 s         | A short roaring gout of flame, a whoosh of fire with crackling sparks.                                  |
+| `wyvern-roar.mp3`   | 2.5 s         | A furious wyvern roaring, deep and raspy, wings snapping open, embers crackling.                        |
+| `wyvern-defeat.mp3` | 3.0 s         | A great winged beast crashing to the ground, a long dying screech fading out, ash settling.             |
+| `crag-ambience.mp3` | 20 s, looping | High rocky crag at dusk: strong gusting wind, distant smouldering crackle, a far-off cry of a big bird. |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

@@ -71,6 +71,8 @@ const REJECTED: Record<RejectReason, string> = {
   itemUsedUp: "This hero has already used that item as often as allowed this fight.",
   badDifficulty: "Pick a difficulty level.",
   playTopCardFirst: "First play the top card of your draw pile (or pass it).",
+  outOfReach:
+    "Out of reach: the boss is flying, so melee can't hit it. Keep the card and use ranged or magic.",
 };
 
 export function rejectionText(reason: RejectReason): string {
@@ -223,6 +225,15 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "bossEnraged":
       return { text: `${boss} is enraged! Its attacks get stronger.`, tone: "boss" };
+    case "bossTookOff":
+      return { text: `${boss} takes to the air. Melee can't reach it.`, tone: "boss" };
+    case "bossLanded":
+      return {
+        text: event.forGood
+          ? `${boss} can't fly any more. Melee can reach it for the rest of the fight.`
+          : `${boss} lands. Melee can reach it.`,
+        tone: "good",
+      };
     case "abilityTriggered":
       return { text: `${boss}: ${event.name}.`, tone: "boss" };
     case "abilityBlocked":

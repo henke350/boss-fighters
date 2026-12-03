@@ -11,6 +11,8 @@ interface Props {
   readonly cards: CardCatalog;
   readonly onPick: (cardId: number) => void;
   readonly onClose: () => void;
+  /** Cards that can't be played right now (melee while the boss flies); shown greyed out. */
+  readonly outOfReach?: (card: CardDefinition) => boolean;
 }
 
 function summary(card: CardDefinition): string {
@@ -20,7 +22,7 @@ function summary(card: CardDefinition): string {
 }
 
 /** Choose a card by hand: search by name, or type the number of any card. */
-export function CardPicker({ title, kinds, cards, onPick, onClose }: Props) {
+export function CardPicker({ title, kinds, cards, onPick, onClose, outOfReach }: Props) {
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
   const typedId = /^\d+$/.test(q) ? Number(q) : null;
@@ -65,16 +67,22 @@ export function CardPicker({ title, kinds, cards, onPick, onClose }: Props) {
         )}
       </form>
       <ul class="picker-list">
-        {matches.map((card) => (
-          <li key={card.id}>
-            <button type="button" onClick={() => pick(card.id)}>
-              <span class="picker-name">{card.name}</span>
-              <span class="picker-detail">
-                {summary(card)} · {card.id}
-              </span>
-            </button>
-          </li>
-        ))}
+        {matches.map((card) => {
+          const blocked = outOfReach?.(card) ?? false;
+          return (
+            <li key={card.id}>
+              <button type="button" disabled={blocked} onClick={() => pick(card.id)}>
+                <span class="picker-name">{card.name}</span>
+                <span class="picker-detail">
+                  {summary(card)} · {card.id}
+                  {blocked && (
+                    <span class="picker-blocked"> · Out of reach: the boss is flying</span>
+                  )}
+                </span>
+              </button>
+            </li>
+          );
+        })}
         {matches.length === 0 && (
           <li class="picker-empty">
             No known card matches. Type the number printed under the QR code to add a new card.

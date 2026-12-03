@@ -14,7 +14,10 @@ interface Props {
 }
 
 /** Code-drawn stand-ins for bosses that have no pictures yet. Others use the golem. */
-const PLACEHOLDER: Readonly<Record<string, Placeholder>> = { cthulhu: "deep-one" };
+const PLACEHOLDER: Readonly<Record<string, Placeholder>> = {
+  cthulhu: "deep-one",
+  "ash-wyvern": "wyvern",
+};
 
 const SHIELD_NAME = { melee: "Melee", ranged: "Ranged", magic: "Magic" } as const;
 
@@ -59,6 +62,10 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
     sceneRef.current?.setEnraged(boss.enraged);
   }, [boss.enraged, art]);
 
+  useEffect(() => {
+    sceneRef.current?.setFlying(boss.flying);
+  }, [boss.flying, art]);
+
   const fullRef = useRef<ShieldValues | null>(null);
   const full = useMemo(() => {
     fullRef.current = fullShields(fullRef.current, boss.shields, events);
@@ -70,15 +77,16 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
 
   return (
     <section
-      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${art?.background ? "stage-art" : ""}`}
+      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${boss.flying ? "stage-flying" : ""} ${art?.background ? "stage-art" : ""}`}
       style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
-      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}`}
+      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}${boss.flying ? ", flying" : ""}`}
     >
       <div class="stage-canvas" ref={hostRef} aria-hidden="true" />
       <header class="stage-head">
         <h1 class="boss-name">
           {boss.name}
           {boss.enraged && <span class="boss-enraged">Enraged</span>}
+          {boss.flying && <span class="boss-flying">Flying</span>}
         </h1>
         <p class="boss-life">
           <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
@@ -102,6 +110,7 @@ export function BossStage({ bossId, boss, events, moments, beat }: Props) {
             hit={moments.shieldsHit.includes(type)}
             shattered={moments.shieldsBroken.includes(type)}
             beat={beat}
+            outOfReach={type === "melee" && boss.flying}
           />
         ))}
       </ul>
@@ -127,15 +136,17 @@ interface ShieldProps {
   readonly hit: boolean;
   readonly shattered: boolean;
   readonly beat: number;
+  /** Melee while the boss flies: nothing can hit this shield right now. */
+  readonly outOfReach: boolean;
 }
 
-function Shield({ type, value, full, hit, shattered, beat }: ShieldProps) {
+function Shield({ type, value, full, hit, shattered, beat, outOfReach }: ShieldProps) {
   const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
   const cracks = value === undefined ? 0 : crackLevel(value, full ?? value);
   const moving = hit || shattered;
 
   return (
-    <li class={`shield type-${type} shield-${state}`}>
+    <li class={`shield type-${type} shield-${state} ${outOfReach ? "shield-out-of-reach" : ""}`}>
       <span
         key={moving ? beat : "still"}
         class={`shield-badge ${hit ? "shield-hit" : ""} ${shattered ? "shield-shatter" : ""}`}
@@ -160,6 +171,7 @@ function Shield({ type, value, full, hit, shattered, beat }: ShieldProps) {
       </span>
       <span class="shield-value">{state === "up" ? value : state === "broken" ? "✕" : "–"}</span>
       <span class="shield-name">
+        {outOfReach && <span class="shield-reach">Out of reach · </span>}
         {SHIELD_NAME[type]}
         {state === "broken" ? " broken" : state === "none" ? "" : " shield"}
         {cracks > 0 && full !== undefined && <span class="shield-of"> of {full}</span>}

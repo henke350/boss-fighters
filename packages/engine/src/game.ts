@@ -53,6 +53,8 @@ export function createGame(options: NewGameOptions): GameState {
       shields: null,
       poison: 0,
       enraged: false,
+      flying: false,
+      grounded: false,
       attackDeck: [],
       attackDiscard: [],
     },

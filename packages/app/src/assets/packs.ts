@@ -10,7 +10,8 @@
  *     "bosses": {
  *       "<boss id>": {
  *         "background": "<file>",
- *         "poses": { "idle": "<file>", "hurt": "...", "enraged": "...", "defeated": "..." },
+ *         "poses": { "idle": "<file>", "hurt": "...", "enraged": "...", "defeated": "...",
+ *                    "flying": "..." },                     flying: bosses that fly
  *         "sounds": { "<cue>": "<file>", ... }               this boss only; wins over the above
  *       }
  *     }
@@ -22,7 +23,7 @@
  */
 import { SOUND_CUES, type SoundCue } from "../sound/cues";
 
-export const POSES = ["idle", "hurt", "enraged", "defeated"] as const;
+export const POSES = ["idle", "hurt", "enraged", "defeated", "flying"] as const;
 export type Pose = (typeof POSES)[number];
 
 export interface BossArt {

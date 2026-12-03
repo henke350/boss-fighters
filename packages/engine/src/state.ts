@@ -84,6 +84,10 @@ export interface BossState {
   readonly poison: number;
   /** Enraged bosses hit harder (p. 10, 13). */
   readonly enraged: boolean;
+  /** A flying boss can't be reached by melee cards (our rule, not in the original game). */
+  readonly flying: boolean;
+  /** Landed for good: it can't take off again this fight. */
+  readonly grounded: boolean;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];

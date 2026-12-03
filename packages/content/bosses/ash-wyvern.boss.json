@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "ash-wyvern",
+  "name": "Ash Wyvern",
+  "life": { "base": 30, "perHero": 7 },
+  "attacks": [
+    { "name": "Talon Rake", "value": 5, "copies": 3 },
+    {
+      "name": "Fire Breath",
+      "value": 3,
+      "copies": 2,
+      "effects": [{ "status": "fire", "amount": 1 }]
+    },
+    { "name": "Tail Lash", "value": 4, "copies": 2 },
+    {
+      "name": "Wing Buffet",
+      "value": 2,
+      "copies": 2,
+      "effects": [{ "status": "panic", "amount": 1 }]
+    },
+    { "name": "Diving Strike", "value": 7 }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": { "melee": 5, "ranged": 3, "magic": 4 }
+  },
+  "difficulty": { "base": 0.8, "perLevel": 0.225 },
+  "enrage": { "round": 7, "attackBonus": 2 },
+  "abilities": [
+    {
+      "name": "Takes Wing",
+      "when": { "on": "roundStart", "from": 1, "every": 2 },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Ash Wyvern climbs into the smoke. Melee can't reach it this round: use ranged or magic."
+        },
+        { "do": "takeOff" }
+      ]
+    },
+    {
+      "name": "Lands on the Crag",
+      "when": { "on": "roundStart", "from": 2, "every": 2 },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Ash Wyvern lands on the crag, wings spread. Melee can reach it this round."
+        },
+        { "do": "land" }
+      ]
+    },
+    {
+      "name": "Wing Torn",
+      "when": { "on": "shieldBroken", "damageType": "ranged" },
+      "then": [
+        {
+          "do": "message",
+          "text": "An arrow tears its wing! The Ash Wyvern crashes to the ground. Melee can reach it."
+        },
+        { "do": "land" }
+      ]
+    },
+    {
+      "name": "Ember Shower",
+      "when": { "on": "lifeAtMost", "percent": 50 },
+      "then": [
+        {
+          "do": "message",
+          "text": "Burning ash rains down on the whole table. Each hero gets 1 Fire."
+        },
+        { "do": "giveStatus", "status": "fire", "amount": 1, "target": "all" }
+      ]
+    },
+    {
+      "name": "Broken Wings",
+      "when": { "on": "lifeAtMost", "percent": 25 },
+      "then": [
+        {
+          "do": "message",
+          "text": "Too wounded to fly, the Ash Wyvern fights on the ground in a fury."
+        },
+        { "do": "land", "forGood": true },
+        { "do": "enrage" }
+      ]
+    }
+  ]
+}

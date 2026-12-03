@@ -1590,3 +1590,35 @@ button.seat-choose:hover {
     animation-name: fade-out;
   }
 }
+
+/* Flying bosses (our rule): melee can't reach them, and the screen says so where players look. */
+
+.boss-flying {
+  margin-left: 0.6rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--ranged);
+  border-radius: var(--radius-small);
+  color: var(--ranged);
+  font-size: var(--step--1);
+  font-family: var(--text);
+  vertical-align: middle;
+}
+
+.shield-out-of-reach svg,
+.shield-out-of-reach .shield-value {
+  opacity: 0.3;
+}
+
+.shield-reach {
+  color: var(--bone);
+  font-weight: 700;
+}
+
+.picker-list button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.picker-blocked {
+  color: var(--hurt);
+}

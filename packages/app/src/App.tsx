@@ -3,7 +3,13 @@
  * Every card, scanned or picked by hand, goes through `handleCard`.
  */
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
-import type { BossDefinition, CardDefinition, DifficultyLevel, GameState } from "@bfc/engine";
+import {
+  strikesInMelee,
+  type BossDefinition,
+  type CardDefinition,
+  type DifficultyLevel,
+  type GameState,
+} from "@bfc/engine";
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
   buildLibrary,
@@ -281,6 +287,7 @@ export function App({ exeCards }: AppProps) {
           cards={library.cards}
           onPick={handleCard}
           onClose={() => setPicker(null)}
+          outOfReach={game.status === "fighting" && game.boss.flying ? strikesInMelee : undefined}
         />
       )}
       {teach && <TeachCard {...teach} onSave={saveTaughtCard} onClose={() => setTeach(null)} />}
