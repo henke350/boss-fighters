@@ -110,6 +110,38 @@ tentacles take the melee and ranged hits, and the ones still standing grab heroe
 | `tentacle-cut.mp3`    | 1.0 s    | A thick wet rubbery tentacle sliced through, a slimy squelch, then a splash as it drops into water.            |
 | `tentacle-grab.mp3`   | 1.0 s    | A slimy tentacle whipping out of water and coiling tight around someone, a wet slap and a creaking squeeze.    |
 
+## More mechanics (our rules)
+
+Cues for the new tricks and table rules, the same for every boss: `combo`, `arenaEvent`,
+`weakSpot` (the Training Golem's Glowing Rune), and `chargeStart`, `chargeBroken`, `chargeUnleash`
+(a charged attack such as the Ash Wyvern's Inferno).
+
+| File                 | Duration | Prompt                                                                                                     |
+| -------------------- | -------- | ---------------------------------------------------------------------------------------------------------- |
+| `combo.mp3`          | 0.8 s    | Two weapon strikes landing in quick succession, then a bright rising metallic ring, a satisfying team hit. |
+| `arena-event.mp3`    | 1.5 s    | A deep gong struck once, then a low gust of wind sweeping across an open arena.                            |
+| `weak-spot.mp3`      | 1.0 s    | A carved rune flaring to life, a bright crystalline ping and a soft rising magical hum.                    |
+| `charge-start.mp3`   | 2.0 s    | A huge beast inhaling deeply, a rising roar of gathering fire and heat, tension building.                  |
+| `charge-broken.mp3`  | 1.2 s    | A gathering fire sputtering out and choking, a puff of smoke and a coughing hiss.                          |
+| `charge-unleash.mp3` | 2.0 s    | A massive torrent of fire blasting out, a roaring whoosh of flame engulfing everything around.             |
+
+## Old Starnose (fourth boss, burrows)
+
+A colossal star-nosed mole. Cues `bossBurrow` and `bossEmerge` play when it digs down and breaks
+out; its tunnel ticks use `guardCut` and `heroGrabbed`.
+
+| File                  | Duration      | Prompt                                                                                                         |
+| --------------------- | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `mole-burrow.mp3`     | 1.5 s         | A giant creature digging furiously into soft earth, dirt spraying and clods thudding as it sinks underground.  |
+| `mole-emerge.mp3`     | 1.5 s         | The ground bursting open as a huge beast erupts from below, soil exploding outward, rocks tumbling.            |
+| `mole-hurt.mp3`       | 1.0 s         | A giant mole squealing in pain, a shrill snuffling squeak over a deep grunt.                                   |
+| `claw-rake.mp3`       | 0.8 s         | Huge digging claws raking through dirt and scraping across a wooden shield, harsh and fast.                    |
+| `mole-enrage.mp3`     | 2.5 s         | A colossal mole shrieking in fury, frantic snuffling, digging claws tearing up the ground.                     |
+| `mole-defeat.mp3`     | 3.0 s         | A giant burrowing beast collapsing onto soft earth with a long fading wheeze, dirt settling over it.           |
+| `tick-squash.mp3`     | 0.6 s         | A large beetle-like tick crushed under a boot, a crunchy wet squish.                                           |
+| `tick-grab.mp3`       | 0.8 s         | Many small hard legs scuttling fast and clamping onto someone, clicking and a tight pinch.                     |
+| `meadow-ambience.mp3` | 20 s, looping | A quiet meadow at dusk full of tunnels: crickets, soft wind in tall grass, now and then muffled digging below. |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

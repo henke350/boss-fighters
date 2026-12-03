@@ -4,7 +4,7 @@ A Windows companion app for co-operative boss fights played with QR-coded cards:
 with the webcam, and the app runs the boss. Personal hobby project, not distributed.
 
 - **Analysis** of the original app and rules: [docs/ANALYSIS.md](docs/ANALYSIS.md)
-- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M6 done, juice**, plus our own **flying bosses** (Ash Wyvern) and **diving bosses** (Cthulhu and his tentacles); next: M7, boss editor)
+- **Plan and milestones**: [docs/PLAN.md](docs/PLAN.md) (current: **M6 done, juice**, plus our own **flying bosses** (Ash Wyvern), **diving bosses** (Cthulhu and his tentacles) and **more mechanics** (Old Starnose the burrowing mole, weak spots, charged attacks, extra table rules, a fight recap and a narrator); next: M7, boss editor)
 
 ## Layout
 
@@ -49,6 +49,7 @@ The app knows the invented practice deck out of the box. For your physical cards
 | `npm test`            | Run all unit tests once (`npm run test:watch` keeps them running).                          |
 | `npm run cards:names` | Write card-name hints to `work/cards/card-names.json` from the Stage 1 card table.          |
 | `npm run sounds`      | Generate the sound effects in docs/SOUND-PROMPTS.md with ElevenLabs (`-- --dry-run` first). |
+| `npm run voices`      | Generate the narrator lines in docs/VOICE-LINES.md with ElevenLabs (`-- --dry-run` first).  |
 | `npm run schema`      | Regenerate the JSON Schemas after changing `packages/content/src/schemas.ts`.               |
 | `npm run check`       | Type-check, lint, format check and tests: run before every commit.                          |
 | `npm run package`     | Build the portable Windows app into `release/BossFight/` (needs Rust and VS Build Tools).   |

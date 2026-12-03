@@ -12,7 +12,24 @@
     "roundStart": "sounds/round-start.mp3",
     "turnChange": "sounds/turn-change.mp3",
     "cardScan": "sounds/card-scan.mp3",
-    "click": "sounds/ui-click.mp3"
+    "click": "sounds/ui-click.mp3",
+    "combo": "sounds/combo.mp3",
+    "arenaEvent": "sounds/arena-event.mp3",
+    "weakSpot": "sounds/weak-spot.mp3",
+    "chargeStart": "sounds/charge-start.mp3",
+    "chargeBroken": "sounds/charge-broken.mp3",
+    "chargeUnleash": "sounds/charge-unleash.mp3"
+  },
+  "voice": {
+    "defeated": "voice/defeated.mp3",
+    "heroesFallen": "voice/heroes-fallen.mp3",
+    "enraged": "voice/enraged.mp3",
+    "arena:Fog": "voice/arena-fog.mp3",
+    "arena:Tailwind": "voice/arena-tailwind.mp3",
+    "arena:Slippery Ground": "voice/arena-slippery.mp3",
+    "arena:Mana Surge": "voice/arena-mana-surge.mp3",
+    "arena:Falling Rocks": "voice/arena-falling-rocks.mp3",
+    "arena:Calm": "voice/arena-calm.mp3"
   },
   "bosses": {
     "training-golem": {
@@ -28,6 +45,9 @@
         "bossEnraged": "sounds/enrage.mp3",
         "bossDefeated": "sounds/victory.mp3",
         "ambience": "sounds/forge-ambience.mp3"
+      },
+      "voice": {
+        "Cracked Core": "voice/golem-cracked-core.mp3"
       }
     },
     "cthulhu": {
@@ -51,6 +71,9 @@
         "bossSurface": "sounds/cthulhu-surface.mp3",
         "guardCut": "sounds/tentacle-cut.mp3",
         "heroGrabbed": "sounds/tentacle-grab.mp3"
+      },
+      "voice": {
+        "Into the Deep": "voice/cthulhu-into-the-deep.mp3"
       }
     },
     "ash-wyvern": {
@@ -70,6 +93,30 @@
         "bossEnraged": "sounds/wyvern-roar.mp3",
         "bossDefeated": "sounds/wyvern-defeat.mp3",
         "ambience": "sounds/crag-ambience.mp3"
+      },
+      "voice": {
+        "Inferno": "voice/wyvern-inferno.mp3",
+        "Broken Wings": "voice/wyvern-broken-wings.mp3"
+      }
+    },
+    "old-starnose": {
+      "sounds": {
+        "bossBurrow": "sounds/mole-burrow.mp3",
+        "bossEmerge": "sounds/mole-emerge.mp3",
+        "bossHurt": "sounds/mole-hurt.mp3",
+        "bossAttack": "sounds/claw-rake.mp3",
+        "bossEnraged": "sounds/mole-enrage.mp3",
+        "bossDefeated": "sounds/mole-defeat.mp3",
+        "guardCut": "sounds/tick-squash.mp3",
+        "heroGrabbed": "sounds/tick-grab.mp3",
+        "ambience": "sounds/meadow-ambience.mp3"
+      },
+      "voice": {
+        "Dig Down": "voice/starnose-dig-down.mp3",
+        "Erupt": "voice/starnose-erupt.mp3",
+        "Choking Dust": "voice/starnose-choking-dust.mp3",
+        "Cornered": "voice/starnose-cornered.mp3",
+        "defeated": "voice/starnose-defeated.mp3"
       }
     }
   }

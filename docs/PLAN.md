@@ -325,3 +325,26 @@ reach it there. Flying (§13) uses the same table.
 | Surface       | The round after a dive: he surfaces, standing tentacles sink, Tidal Surge makes every attack 1 stronger. The Stars Are Right (50% life) brings him up for good.                   | Our design      |
 | On screen     | "Under water" badge, the figure sinks behind a water line, code-drawn tentacles, a tentacle row with life, "Hits a tentacle" in the card picker, "Grabbed" on the seat.           | Our choice      |
 | Art and sound | Optional `submerged` pose (ART-PROMPTS §5); four ElevenLabs sounds (SOUND-PROMPTS).                                                                                               | Our assets      |
+
+---
+
+## 15. More mechanics (our rules, not in the original game)
+
+Design: `docs/superpowers/specs/2026-12-03-more-mechanics-design.md`. Boss tricks live in the boss
+files as new ability actions; the table rules are picked on the setup screen and are all off by
+default, so the printed game is unchanged.
+
+| Topic          | Decision                                                                                                                                                                                                                  | Source / status |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Weak spot      | `weakSpot`: each round a random damage type (never the last one) deals `bonus` more per Attack or Support. Training Golem: Glowing Rune, +2 from round 2. The shield glows and says "Weak spot".                          | Our design      |
+| Charged attack | `charge`: after `rounds` Attack phases every hero takes `damage`, unless the heroes deal `breakAt` damage first (shields count, guards don't). Ash Wyvern: Inferno, rounds 4, 8…, 6 damage, 10 to stop.                   | Our design      |
+| Burrowing      | `burrow` / `emerge`, like diving (§14) but underground: ranged can't reach the boss; its guards (tunnel ticks) take the ranged hits and grab heroes.                                                                      | Our design      |
+| Hunting prey   | `huntPrey`: the hero who dealt the most damage last round (random on a tie, nobody at 0) is hunted; their attack gets stronger. Target `hunted` for other abilities.                                                      | Our design      |
+| Old Starnose   | Fourth boss, a colossal star-nosed mole (`old-starnose.boss.json`): hunts from round 2, digs down in rounds 2, 5, 8 (a tunnel tick per hero, 3 life), erupts under its prey the round after, comes up for good below 25%. | Our design      |
+| Next move      | Each seat shows next round's attack from the top of the boss's attack deck ("Next round: Raking Claws 5"). Abilities can still change it.                                                                                 | Our addition    |
+| Recap          | The end screen lists damage, cards, broken shields and best hit per hero, and names the MVP (most damage; ties: more shields broken).                                                                                     | Our addition    |
+| Team combos    | Extra rule: an Attack deals 1 more when a different hero already attacked with that type this round.                                                                                                                      | Our rule        |
+| Arena events   | Extra rule: from round 2, one per round, never the same twice: Fog (ranged −1), Tailwind (ranged +1), Slippery Ground (melee −1), Mana Surge (magic +1), Falling Rocks (1 damage to all), Calm.                           | Our rule        |
+| Challenges     | Extra rule, one at a time: Glass Boss (half life, attacks +2), Iron Shields (shields +2), Short Fuse (enraged from round 3).                                                                                              | Our rule        |
+| Narrator       | Spoken lines for abilities, the enrage, the end of the fight and arena events (docs/VOICE-LINES.md, `npm run voices`), one per command, most important first.                                                             | Our assets      |
+| Art and sound  | Code-drawn mole, earth mound and ticks until the pictures in ART-PROMPTS §7 exist; 15 ElevenLabs sounds (SOUND-PROMPTS) and 18 narrator lines.                                                                            | Our assets      |
