@@ -113,9 +113,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -166,9 +179,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -214,9 +240,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "amount"],
@@ -358,6 +397,40 @@
                       "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss's next reaction ability doesn't happen."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "boostNextAttack"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "amount"],
+                      "additionalProperties": false,
+                      "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "bossLosesLife"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "amount"],
+                      "additionalProperties": false,
+                      "description": "The boss loses this much life at once, whatever its shields."
                     },
                     {
                       "type": "object",
@@ -449,9 +522,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -502,9 +588,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -550,9 +649,22 @@
                               },
                               "required": ["random"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "round": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                }
+                              },
+                              "required": ["round"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, or { random: [min, max] }."
+                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
                         }
                       },
                       "required": ["kind", "amount"],
@@ -694,6 +806,40 @@
                       "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss's next reaction ability doesn't happen."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "boostNextAttack"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "amount"],
+                      "additionalProperties": false,
+                      "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "bossLosesLife"
+                        },
+                        "amount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "amount"],
+                      "additionalProperties": false,
+                      "description": "The boss loses this much life at once, whatever its shields."
                     },
                     {
                       "type": "object",

@@ -101,6 +101,8 @@ export interface HeroState {
   readonly statuses: Readonly<Record<StatusKind, number>>;
   /** Cards this hero may play without spending an Action (Lucky Charm, p. 13). */
   readonly freePlays: number;
+  /** Extra damage waiting for the first Attack of this hero's next hand card (boostNextAttack). */
+  readonly attackBoost: number;
   /** How often this hero used each item this fight, by card id (Healing Potion limit, p. 9). */
   readonly itemsUsed: Readonly<Record<number, number>>;
 }
@@ -234,6 +236,8 @@ export interface GameState {
     readonly heroId: string;
     readonly cardId: number;
     readonly damage: number;
+    /** Extra damage for this card's first Attack, taken from the hero's attackBoost. */
+    readonly boost: number;
   } | null;
   /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
   readonly reactionBlocks: number;

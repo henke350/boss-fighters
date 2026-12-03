@@ -2,7 +2,7 @@
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
-import { damageBoss, OUT_OF_REACH, type HitResult } from "./damage";
+import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroState } from "./state";
@@ -43,7 +43,7 @@ export function playCard(ctx: Ctx, cardId: number): void {
 
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
   hero.stats.cards += 1;
-  ctx.s.currentCard = { heroId: hero.id, cardId, damage: 0 };
+  ctx.s.currentCard = { heroId: hero.id, cardId, damage: 0, boost: takeBoost(ctx, hero, card) };
   // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
   if (card.kind === "action" && hero.statuses.panic > 0) {
     changeStatus(ctx, hero.id, "panic", -1);
@@ -201,7 +201,8 @@ function applyEffect(
         0,
         resolveValue(ctx, effect.amount) +
           bonusFor(ctx, effect.damageType) +
-          combo(ctx, heroId, effect.damageType),
+          combo(ctx, heroId, effect.damageType) +
+          boost(ctx, heroId),
       );
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
@@ -275,6 +276,17 @@ function applyEffect(
       ctx.s.reactionBlocks += 1;
       ctx.emit({ type: "reactionBlockAdded", heroId, total: ctx.s.reactionBlocks });
       return;
+    case "boostNextAttack":
+      findHero(ctx, heroId).attackBoost += effect.amount;
+      ctx.emit({ type: "attackBoostAdded", heroId, amount: effect.amount });
+      return;
+    case "bossLosesLife": {
+      // Past the shields and whatever the boss's position; it still counts as the hero's damage.
+      const dealt = Math.min(effect.amount, ctx.s.boss.life);
+      reduceBossLife(ctx, effect.amount, "direct");
+      record(ctx, heroId, { dealt, broken: false });
+      return;
+    }
     case "note":
       ctx.emit({ type: "note", heroId, text: effect.text });
       return;
@@ -311,6 +323,30 @@ function bonusFor(ctx: Ctx, damageType: DamageType): number {
   const weak = ctx.s.boss.weakSpot;
   const weakBonus = weak && weak.type === damageType ? weak.bonus : 0;
   return weakBonus + (ctx.s.arena?.modifiers[damageType] ?? 0);
+}
+
+/**
+ * The extra damage a hero saved up for their next Attack (boostNextAttack) moves onto the hand
+ * card they play now. Without an Attack on that card it is lost. Items are not hand cards and
+ * leave it waiting.
+ */
+function takeBoost(ctx: Ctx, hero: Draft<HeroState>, card: CardDefinition): number {
+  if (card.kind !== "action" || hero.attackBoost === 0) return 0;
+  const waiting = hero.attackBoost;
+  hero.attackBoost = 0;
+  if (card.effects.some((effect) => effect.kind === "attack")) return waiting;
+  ctx.emit({ type: "attackBoostLost", heroId: hero.id });
+  return 0;
+}
+
+/** The current card's extra damage, for its first Attack only. */
+function boost(ctx: Ctx, heroId: string): number {
+  const current = ctx.s.currentCard;
+  if (!current || current.heroId !== heroId || current.boost === 0) return 0;
+  const amount = current.boost;
+  current.boost = 0;
+  ctx.emit({ type: "attackBoosted", heroId, amount });
+  return amount;
 }
 
 /** Team combos (our rule): +1 when a different hero already attacked with this type this round. */

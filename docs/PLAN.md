@@ -451,3 +451,19 @@ Data: `packages/content/campaigns/the-five.campaign.json`. Tests: `packages/engi
 | New Hero cards       | Level 2 and level 3 heroes are separate cards with their own QR codes, so after stages 3 and 4 every player scans the new Hero card; names and Class cards are kept.                                                                                       | Owner, 2026-12-03      |
 | Saved                | One campaign in browser storage (`bfc.campaign.v1`): next stage, the difficulty of each win, the group, the campaign's own difficulty and rules. Saved the moment a fight is won. Unreadable data counts as no campaign. A fight in progress is not saved. | Our rule               |
 | Single fights        | Never change the campaign: only a fight started from the campaign screen can advance it.                                                                                                                                                                   | Our rule               |
+
+## 21. Three more card effects
+
+Asked for on 2026-12-03, after the owner's cards showed three effects the app could only describe
+in a note. Tests: `packages/engine/src/card-effects.test.ts`.
+
+| Card (example)         | In the card file         | What the app does                                                                                                  | Source                                                     |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Precision Shot         | A value `{ "round": 1 }` | The value is the round number times this: 1 in round 1, 2 in round 2. Works wherever a card value is allowed.      | Card front (owner's photo 20261203_222119)                 |
+| Diadem of Invisibility | `boostNextAttack`        | If the next hand card the hero plays has an Attack, its first Attack is that much stronger.                        | Card front (owner's photo 20261203_222119)                 |
+| Curse of the Raven     | `bossLosesLife`          | The boss loses life at once, whatever its shields or position. It counts as the hero's damage and toward a charge. | Rulebook p. 11; card front (owner's photo 20261203_222222) |
+
+Our calls, where the card does not say: the extra damage goes on the first Attack of a card with
+several; a Support is not an Attack and loses it; an Item is not a hand card and leaves it waiting;
+it does not carry over to the next round; a hero charmed by the Succubus still takes the life
+with `bossLosesLife` (it is not an Attack).

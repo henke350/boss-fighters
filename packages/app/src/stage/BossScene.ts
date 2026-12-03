@@ -20,11 +20,12 @@ import {
 import "pixi.js/unsafe-eval";
 import { POSES, type BossArt, type Pose } from "../assets/packs";
 
-export const DAMAGE_COLOR: Record<DamageType | "poison", number> = {
+export const DAMAGE_COLOR: Record<DamageType | "poison" | "direct", number> = {
   melee: 0xd0603f,
   ranged: 0x86ad55,
   magic: 0x9d83e3,
   poison: 0xbac24c,
+  direct: 0xe9e4d8,
 };
 
 const STONE = 0x6f7a73;

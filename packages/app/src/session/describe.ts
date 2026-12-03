@@ -236,7 +236,10 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "bossDamaged":
       return {
-        text: `${boss} takes ${event.amount} ${event.source} damage. ${event.life} life left.`,
+        text:
+          event.source === "direct"
+            ? `${boss} loses ${event.amount} life, past its shields. ${event.life} life left.`
+            : `${boss} takes ${event.amount} ${event.source} damage. ${event.life} life left.`,
         tone: "good",
       };
     case "supportFailed":
@@ -272,6 +275,18 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     }
     case "note":
       return { text: `${hero(event.heroId)}: ${event.text}`, tone: "info" };
+    case "attackBoostAdded":
+      return {
+        text: `${hero(event.heroId)}: if the next card is an Attack, it is ${event.amount} stronger.`,
+        tone: "good",
+      };
+    case "attackBoosted":
+      return { text: `The Attack is ${event.amount} stronger.`, tone: "good" };
+    case "attackBoostLost":
+      return {
+        text: `${hero(event.heroId)} played no Attack, so the extra damage is lost.`,
+        tone: "warn",
+      };
     case "bossPoisoned":
       return { text: `${boss} is poisoned (${event.total} poison).`, tone: "good" };
     case "heroHit": {

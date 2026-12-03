@@ -47,6 +47,7 @@ export function addHero(ctx: Ctx, name: string, heroCardId: number, classCardId:
     immediateActions: 0,
     statuses: { ...NO_STATUSES },
     freePlays: 0,
+    attackBoost: 0,
     itemsUsed: {},
     grabbed: false,
     hunted: false,
