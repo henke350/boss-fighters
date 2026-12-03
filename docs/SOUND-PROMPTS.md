@@ -98,6 +98,18 @@ Cues `bossTakeOff` and `bossLand` play whenever a flying boss takes off or lands
 | `wyvern-defeat.mp3` | 3.0 s         | A great winged beast crashing to the ground, a long dying screech fading out, ash settling.             |
 | `crag-ambience.mp3` | 20 s, looping | High rocky crag at dusk: strong gusting wind, distant smouldering crackle, a far-off cry of a big bird. |
 
+## Cthulhu dives (our rule)
+
+Cues `bossDive`, `bossSurface`, `guardCut` and `heroGrabbed`. Cthulhu sinks under water, his
+tentacles take the melee and ranged hits, and the ones still standing grab heroes.
+
+| File                  | Duration | Prompt                                                                                                         |
+| --------------------- | -------- | -------------------------------------------------------------------------------------------------------------- |
+| `cthulhu-dive.mp3`    | 2.0 s    | A colossal creature sinking into a dark sea, a deep heavy splash, water rushing and bubbling as it goes under. |
+| `cthulhu-surface.mp3` | 2.0 s    | A colossal sea creature bursting up from deep water, a huge rising wave, water cascading off it, a low rumble. |
+| `tentacle-cut.mp3`    | 1.0 s    | A thick wet rubbery tentacle sliced through, a slimy squelch, then a splash as it drops into water.            |
+| `tentacle-grab.mp3`   | 1.0 s    | A slimy tentacle whipping out of water and coiling tight around someone, a wet slap and a creaking squeeze.    |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

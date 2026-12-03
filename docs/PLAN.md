@@ -307,3 +307,21 @@ ranged and magic cards hit. The rule is ours; the original game has nothing like
 | On screen     | A "Flying" badge next to the name, the figure hovers over its shadow, the melee shield says "Out of reach", and melee cards are greyed out in the card picker. Landing shakes the stage.                       | Our choice      |
 | First flyer   | Ash Wyvern (`packages/content/bosses/ash-wyvern.boss.json`): flies in odd rounds, lands in even ones. Breaking its ranged shield tears a wing and grounds it for the round; below 25% life it can't fly again. | Our design      |
 | Art and sound | A code-drawn wyvern until the pictures in ART-PROMPTS §6 exist (it adds a fifth pose, `flying`). Seven sounds made with ElevenLabs, see SOUND-PROMPTS.                                                         | Our assets      |
+
+---
+
+## 14. Cthulhu dives (our rule, not in the original game)
+
+Design: `docs/superpowers/specs/2026-12-03-cthulhu-dive-design.md`. The boss has one position
+(ground, air or water); a table in `packages/engine/src/damage.ts` says which damage types can't
+reach it there. Flying (§13) uses the same table.
+
+| Topic         | Decision                                                                                                                                                                          | Source / status |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
+| Dive          | Rounds 3, 6, 9…: Cthulhu dives and heals 3. Under water only magic reaches him.                                                                                                   | Our design      |
+| Tentacles     | One per hero, 4 life (scaled by difficulty). Melee and ranged hit them instead: damage goes into the first one standing, the rest into the next; after the last it is lost.       | Our design      |
+| All cut       | Melee and ranged cards are refused as out of reach, like the flying rule: the card stays in the hand, no action spent. Cards with several types (Rockfall) are refused too.       | Our choice      |
+| Grabbed       | In the Attack phase each tentacle still standing grabs a different hero (random): 1 action fewer next round. Home-made tentacle token by the seat; it goes back after that round. | Our design      |
+| Surface       | The round after a dive: he surfaces, standing tentacles sink, Tidal Surge makes every attack 1 stronger. The Stars Are Right (50% life) brings him up for good.                   | Our design      |
+| On screen     | "Under water" badge, the figure sinks behind a water line, code-drawn tentacles, a tentacle row with life, "Hits a tentacle" in the card picker, "Grabbed" on the seat.           | Our choice      |
+| Art and sound | Optional `submerged` pose (ART-PROMPTS §5); four ElevenLabs sounds (SOUND-PROMPTS).                                                                                               | Our assets      |

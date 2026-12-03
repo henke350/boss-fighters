@@ -36,7 +36,8 @@
         "idle": "bosses/cthulhu/idle.png",
         "hurt": "bosses/cthulhu/hurt.png",
         "enraged": "bosses/cthulhu/enraged.png",
-        "defeated": "bosses/cthulhu/defeated.png"
+        "defeated": "bosses/cthulhu/defeated.png",
+        "submerged": "bosses/cthulhu/submerged.png"
       },
       "sounds": {
         "bossAttack": "sounds/tentacle-lash.mp3",
@@ -45,7 +46,11 @@
         "bossHealed": "sounds/tentacle-regrow.mp3",
         "bossEnraged": "sounds/cthulhu-rise.mp3",
         "bossDefeated": "sounds/cthulhu-defeat.mp3",
-        "ambience": "sounds/abyss-ambience.mp3"
+        "ambience": "sounds/abyss-ambience.mp3",
+        "bossDive": "sounds/cthulhu-dive.mp3",
+        "bossSurface": "sounds/cthulhu-surface.mp3",
+        "guardCut": "sounds/tentacle-cut.mp3",
+        "heroGrabbed": "sounds/tentacle-grab.mp3"
       }
     },
     "ash-wyvern": {
