@@ -43,6 +43,26 @@ describe("asset packs next to the exe", () => {
     expect(bossSounds("training-golem").bossHurt).toBe("asset://mine/ow.mp3");
   });
 
+  it("give a boss its guard pictures, and keep the earlier ones when a pack has none", () => {
+    addExternalPacks([
+      {
+        label: "asset-packs/a/",
+        order: "a",
+        manifest: { bosses: { cthulhu: { guards: ["one.png", "gone.png", "two.png"] } } },
+        url: (file) => (file === "gone.png" ? undefined : `asset://a/${file}`),
+      },
+      {
+        label: "asset-packs/b/",
+        order: "b",
+        manifest: { bosses: { cthulhu: { background: "sea.jpg" } } },
+        url: (file) => `asset://b/${file}`,
+      },
+    ]);
+    const art = bossArt("cthulhu");
+    expect(art?.guards).toEqual(["asset://a/one.png", "asset://a/two.png"]);
+    expect(art?.background).toBe("asset://b/sea.jpg");
+  });
+
   it("skip files that aren't in the pack, and paths that leave it", () => {
     addExternalPacks([
       {
