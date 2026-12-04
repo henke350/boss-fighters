@@ -188,6 +188,7 @@ export function FightScreen(props: Props) {
           events={props.events}
           moments={moments}
           beat={beat}
+          trueName={game.bossDefinition.trueForm?.name}
           onAim={props.onAim}
         />
 
@@ -547,9 +548,13 @@ function Seat(props: SeatProps) {
                 >
                   {i > 0 && ", "}
                   {e.amount} {STATUS_NAME[e.status]}
+                  {e.everyone && " to everyone"}
                 </StatusTip>
               ))}
             </span>
+          )}
+          {planned.heal !== undefined && (
+            <span class="incoming-effects incoming-heal">Heals the boss {planned.heal}</span>
           )}
         </span>
       )}

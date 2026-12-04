@@ -45,6 +45,8 @@ export const VOICES: Readonly<Record<string, { readonly id: string; readonly sta
     Callum: { id: "N2lVS1w4EtoT3dr4eOWO", stability: 0.35 },
     /** The Glutton Cube: deep and slow, a few hungry words at a time. */
     Daniel: { id: "onwK4e9ZLuTAKqWW03F9", stability: 0.3 },
+    /** The Succubus's true form: a colder, darker voice once the mask is off. */
+    Charlotte: { id: "XB0fDUnXU5powFXDhCwa", stability: 0.3 },
   };
 /** Used when a line's Voice column is empty. */
 const NARRATOR = "George";

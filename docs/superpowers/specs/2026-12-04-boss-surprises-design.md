@@ -200,12 +200,20 @@ the author's calls, not decisions by the user, and can be changed.
 - Two new attack effects are needed: a status for every hero, and healing the boss. Like other
   attack effects they are skipped when the attack is reduced to 0.
 - Soul Drain can lift her above 25% life. Nothing fires again.
+- As built: the boss file has a `trueForm` entry (name and attack list) and the ability does
+  `unmask`. The new deck is shuffled at once; since this round's attacks are already planned, the
+  first attack from it comes next round. Her name in the log stays "Succubus"; only the name plate
+  changes.
+- As built: the true form has her own music track and a second voice (Charlotte) for six lines.
 
 ### Old Starnose
 
 - The halving is the last step on a ranged card's damage, after every bonus and before shields.
   Rules that read how much damage the card did see the halved number. Direct life loss and
   effects that are not damage are not halved.
+- As built: a ranged hit of 1 stays 1. The hit that brings the meadow down still counts in full.
+- As built: pictures, sounds and lines for a changed boss sit under `forms` in its manifest entry
+  (`tunnels` for Old Starnose, `trueForm` for the Succubus) and replace only what they name.
 
 ### Cthulhu
 

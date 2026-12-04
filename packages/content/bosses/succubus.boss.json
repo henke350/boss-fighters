@@ -124,7 +124,7 @@
       ]
     },
     {
-      "name": "Heartbroken",
+      "name": "True Form",
       "when": {
         "on": "lifeAtMost",
         "percent": 25
@@ -132,7 +132,7 @@
       "then": [
         {
           "do": "message",
-          "text": "The smile is gone. Heartbroken and furious, the Succubus stops playing and fights on the ground."
+          "text": "The smile is gone. The Succubus drops her mask and shows what she really is. She fights on the ground from now on, with new and crueller attacks."
         },
         {
           "do": "land",
@@ -140,8 +140,48 @@
         },
         {
           "do": "enrage"
+        },
+        {
+          "do": "unmask"
         }
       ]
     }
-  ]
+  ],
+  "trueForm": {
+    "name": "The Succubus, unmasked",
+    "attacks": [
+      {
+        "name": "Rending Claws",
+        "value": 5,
+        "copies": 2
+      },
+      {
+        "name": "Wing Buffet",
+        "value": 4,
+        "copies": 2,
+        "effects": [
+          {
+            "status": "panic",
+            "amount": 1,
+            "everyone": true
+          }
+        ]
+      },
+      {
+        "name": "Soul Drain",
+        "value": 4,
+        "heal": 2
+      },
+      {
+        "name": "Hellfire Kiss",
+        "value": 6,
+        "effects": [
+          {
+            "status": "fire",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  }
 }

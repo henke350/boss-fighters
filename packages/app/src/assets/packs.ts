@@ -18,7 +18,12 @@
  *                    "flying": "...", "submerged": "...", "burrowed": "..." },
  *         "sounds": { "<cue>": "<file>", ... },              this boss only; wins over the above
  *         "voice": { "<line>": "<file>", ... },               this boss only, e.g. by ability name
- *         "attacks": { "<attack card>": "<file>", ... }       its attack cards' own sounds
+ *         "attacks": { "<attack card>": "<file>", ... },      its attack cards' own sounds
+ *         "forms": { "<form>": { ...the same entries... } }   what changes when the boss
+ *                                                             changes late in the fight
+ *                                                             (see stage/form.ts), e.g.
+ *                                                             "trueForm" or "tunnels";
+ *                                                             the rest stays as above
  *       }
  *     }
  *   }
@@ -74,18 +79,25 @@ interface Manifest {
   readonly voice?: Record<string, string>;
   /** Painted dice for a dice-rolling boss: faces 1 to 6 in order, and a picture of the pot. */
   readonly dice?: { readonly faces?: readonly string[]; readonly pot?: string };
-  readonly bosses?: Record<
-    string,
-    {
-      readonly background?: string;
-      readonly guards?: readonly string[];
-      readonly minion?: string;
-      readonly poses?: FileMap<Pose>;
-      readonly sounds?: SoundFiles;
-      readonly voice?: Record<string, string>;
-      readonly attacks?: Record<string, string>;
-    }
-  >;
+  readonly bosses?: Record<string, BossEntry & { readonly forms?: Record<string, BossEntry> }>;
+}
+
+interface BossEntry {
+  readonly background?: string;
+  readonly guards?: readonly string[];
+  readonly minion?: string;
+  readonly poses?: FileMap<Pose>;
+  readonly sounds?: SoundFiles;
+  readonly voice?: Record<string, string>;
+  readonly attacks?: Record<string, string>;
+}
+
+/** A boss's manifest entries in one pack: its own, then what its current form changes. */
+function entriesOf(manifest: Manifest, bossId: string, form: string | undefined): BossEntry[] {
+  const entry = manifest.bosses?.[bossId];
+  if (!entry) return [];
+  const changed = form === undefined ? undefined : entry.forms?.[form];
+  return changed ? [entry, changed] : [entry];
 }
 
 /** One pack: its manifest and a way to turn a file it names into a URL. */
@@ -172,13 +184,15 @@ function resolveSounds(source: PackSource, map: SoundFiles | undefined): SoundSe
 
 /**
  * Pictures for one boss, or null when no pack describes it. A later pack replaces only what it
- * provides: a pack with just a new background keeps the poses from the packs before it.
+ * provides: a pack with just a new background keeps the poses from the packs before it. The
+ * same holds for a form of the boss: it replaces only the pictures it names.
  */
-export function bossArt(bossId: string): BossArt | null {
+export function bossArt(bossId: string, form?: string): BossArt | null {
   let found = null as BossArt | null;
-  for (const { source, manifest } of packs()) {
-    const entry = manifest.bosses?.[bossId];
-    if (!entry) continue;
+  const all = packs().flatMap(({ source, manifest }) =>
+    entriesOf(manifest, bossId, form).map((entry) => ({ source, entry })),
+  );
+  for (const { source, entry } of all) {
     const guards = (entry.guards ?? [])
       .map((file) => resolve(source, file))
       .filter((url) => url !== undefined);
@@ -216,21 +230,24 @@ export function diceArt(): DiceArt | undefined {
 }
 
 /** Sounds for a fight against this boss: every pack's general sounds, then the boss's own. */
-export function bossSounds(bossId: string): SoundSet {
+export function bossSounds(bossId: string, form?: string): SoundSet {
   const general: SoundSet = {};
   const own: SoundSet = {};
   for (const { source, manifest } of packs()) {
     Object.assign(general, resolveSounds(source, manifest.sounds));
-    Object.assign(own, resolveSounds(source, manifest.bosses?.[bossId]?.sounds));
+    for (const entry of entriesOf(manifest, bossId, form)) {
+      Object.assign(own, resolveSounds(source, entry.sounds));
+    }
   }
   return { ...general, ...own };
 }
 
 /** Narrator lines for a fight against this boss: every pack's general lines, then the boss's own. */
-export function bossVoice(bossId: string): VoiceSet {
+export function bossVoice(bossId: string, form?: string): VoiceSet {
   const lines: Record<string, string> = {};
   for (const { source, manifest } of packs()) {
-    for (const map of [manifest.voice, manifest.bosses?.[bossId]?.voice]) {
+    const own = entriesOf(manifest, bossId, form).map((entry) => entry.voice);
+    for (const map of [manifest.voice, ...own]) {
       for (const [line, file] of Object.entries(map ?? {})) {
         const url = resolve(source, file);
         if (url) lines[line] = url;
@@ -241,12 +258,14 @@ export function bossVoice(bossId: string): VoiceSet {
 }
 
 /** Sounds for this boss's attack cards, by card name; a later pack replaces only the cards it names. */
-export function bossAttackSounds(bossId: string): AttackSoundSet {
+export function bossAttackSounds(bossId: string, form?: string): AttackSoundSet {
   const sounds: Record<string, string> = {};
   for (const { source, manifest } of packs()) {
-    for (const [attack, file] of Object.entries(manifest.bosses?.[bossId]?.attacks ?? {})) {
-      const url = resolve(source, file);
-      if (url) sounds[attack] = url;
+    for (const entry of entriesOf(manifest, bossId, form)) {
+      for (const [attack, file] of Object.entries(entry.attacks ?? {})) {
+        const url = resolve(source, file);
+        if (url) sounds[attack] = url;
+      }
     }
   }
   return sounds;

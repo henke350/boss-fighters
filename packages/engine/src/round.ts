@@ -6,6 +6,7 @@ import { castDraft } from "immer";
 import { broodBites, changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abilities";
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
+import { attacksOf, fullAttackDeck } from "./attackdeck";
 import type { BossDefinition } from "./definitions";
 import { beginCubeRound, burnEngulfed } from "./cube";
 import { cashInDice } from "./dice";
@@ -155,7 +156,7 @@ function planAttacks(ctx: Ctx): void {
       boss.attackDiscard = [];
     }
     const index = boss.attackDeck.pop();
-    const attack = index === undefined ? undefined : ctx.boss.attacks[index];
+    const attack = index === undefined ? undefined : attacksOf(ctx.boss, boss.unmasked)[index];
     if (index === undefined || !attack) {
       throw new Error(`Boss "${ctx.boss.id}" has no attacks to draw`);
     }
@@ -165,25 +166,31 @@ function planAttacks(ctx: Ctx): void {
       (boss.enraged ? (ctx.boss.enrage?.attackBonus ?? 0) : 0) +
       CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
     const value = scaleByDifficulty(ctx, attack.value) + bonus;
-    ctx.s.plannedAttacks[hero.id] = { name: attack.name, value, effects: castDraft(effects) };
-    ctx.emit({ type: "attackPlanned", heroId: hero.id, name: attack.name, value, effects });
+    const heal = attack.heal === undefined ? {} : { heal: attack.heal };
+    ctx.s.plannedAttacks[hero.id] = {
+      name: attack.name,
+      value,
+      effects: castDraft(effects),
+      ...heal,
+    };
+    ctx.emit({
+      type: "attackPlanned",
+      heroId: hero.id,
+      name: attack.name,
+      value,
+      effects,
+      ...heal,
+    });
   }
   // Attacks drawn this round go to the discard only now, so they can't be redrawn this round
   // (unless the deck is smaller than the group). Invariant: deck + discard = full attack deck.
   const left = [...boss.attackDeck];
-  boss.attackDiscard = fullAttackDeck(ctx.boss).filter((index) => {
+  boss.attackDiscard = fullAttackDeck(ctx.boss, boss.unmasked).filter((index) => {
     const at = left.indexOf(index);
     if (at === -1) return true;
     left.splice(at, 1);
     return false;
   });
-}
-
-/** Every attack card of a boss, as indices into its attack list (with copies). */
-export function fullAttackDeck(boss: BossDefinition): number[] {
-  return boss.attacks.flatMap((attack, index) =>
-    Array.from({ length: attack.copies ?? 1 }, () => index),
-  );
 }
 
 /** Phase 4: every hero takes their remaining boss attack (p. 7–8). */
@@ -216,7 +223,11 @@ export function startAttackPhase(ctx: Ctx): void {
         effects,
       });
       changeHealth(ctx, hero.id, -planned.value);
-      for (const effect of effects) changeStatus(ctx, hero.id, effect.status, effect.amount);
+      for (const effect of effects) {
+        const targets = effect.everyone ? ctx.s.heroes.map((h) => h.id) : [hero.id];
+        for (const id of targets) changeStatus(ctx, id, effect.status, effect.amount);
+      }
+      healFromAttack(ctx, planned.heal ?? 0);
     } else {
       ctx.emit({ type: "heroUnharmed", heroId: hero.id });
     }
@@ -225,6 +236,16 @@ export function startAttackPhase(ctx: Ctx): void {
   burnEngulfed(ctx);
   grabHeroes(ctx);
   ctx.s.prompt = { kind: "confirm", phase: "attack" };
+}
+
+/** An attack that hit gives the boss life back (our rule), never above its starting life. */
+function healFromAttack(ctx: Ctx, heal: number): void {
+  const boss = ctx.s.boss;
+  if (ctx.s.status !== "fighting" || boss.life <= 0) return;
+  const amount = Math.max(0, Math.min(heal, boss.startingLife - boss.life));
+  if (amount === 0) return;
+  boss.life += amount;
+  ctx.emit({ type: "bossHealed", amount, life: boss.life });
 }
 
 /** A charged attack counts down each Attack phase and hits every hero when it runs out. */
@@ -309,3 +330,5 @@ export function confirm(ctx: Ctx): void {
       reject("wrongTime");
   }
 }
+
+export { attacksOf, fullAttackDeck } from "./attackdeck";

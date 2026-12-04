@@ -145,7 +145,7 @@
       ]
     },
     {
-      "name": "Cornered",
+      "name": "The Meadow Caves In",
       "when": {
         "on": "lifeAtMost",
         "percent": 25
@@ -153,11 +153,14 @@
       "then": [
         {
           "do": "message",
-          "text": "Cornered, Old Starnose bursts out of the ground for good and fights in a frenzy."
+          "text": "The meadow caves in! Everyone drops into Old Starnose's tunnels, and it fights in a frenzy. In the dark, ranged damage is halved for the rest of the fight."
         },
         {
           "do": "emerge",
           "forGood": true
+        },
+        {
+          "do": "caveIn"
         },
         {
           "do": "enrage"

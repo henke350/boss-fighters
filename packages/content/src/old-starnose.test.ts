@@ -106,7 +106,7 @@ describe("scripted fight: Old Starnose", () => {
     let state = nextRound(fight(small)).state;
     expect(state.boss.position).toBe("underground");
 
-    // 4 → 1 is below 25%: Choking Dust and Cornered both go off.
+    // 4 → 1 is below 25%: Choking Dust and The Meadow Caves In both go off.
     const hit = run(state, play(CARD.ironClub));
     expect(hit.events).toContainEqual({ type: "bossEmerged", forGood: true });
     expect(hit.events.filter((e) => e.type === "statusChanged")).not.toHaveLength(0);

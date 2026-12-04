@@ -64,11 +64,21 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 9007199254740991
+                },
+                "everyone": {
+                  "description": "Every hero gets it, not only the one hit.",
+                  "type": "boolean"
                 }
               },
               "required": ["status", "amount"],
               "additionalProperties": false
             }
+          },
+          "heal": {
+            "description": "Life the boss regains when this attack hits, never above its starting life.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
           },
           "copies": {
             "description": "Copies of this attack in the attack deck. Default 1.",
@@ -727,6 +737,30 @@
                   "properties": {
                     "do": {
                       "type": "string",
+                      "const": "caveIn"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The fight moves underground for good: a hero's ranged damage is halved, rounded up, and the app changes the scene."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "unmask"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss shows its true form: charmed heroes are freed and its attack deck is rebuilt from `trueForm`."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
                       "const": "veil"
                     }
                   },
@@ -805,6 +839,76 @@
         }
       },
       "required": ["faces", "enragedFaces", "shakeAt", "holdRounds"],
+      "additionalProperties": false
+    },
+    "trueForm": {
+      "description": "The boss's second self, used once an ability unmasks it: a new name and attack list.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attacks": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991,
+                "description": "Damage the targeted hero takes unless reduced."
+              },
+              "effects": {
+                "description": "Additional effects, applied only if the attack isn't reduced to 0.",
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["poison", "panic", "paralysis", "fire", "curse"],
+                      "description": "Status token a hero receives."
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    },
+                    "everyone": {
+                      "description": "Every hero gets it, not only the one hit.",
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["status", "amount"],
+                  "additionalProperties": false
+                }
+              },
+              "heal": {
+                "description": "Life the boss regains when this attack hits, never above its starting life.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              },
+              "copies": {
+                "description": "Copies of this attack in the attack deck. Default 1.",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": ["name", "value"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["name", "attacks"],
       "additionalProperties": false
     },
     "lastStand": {

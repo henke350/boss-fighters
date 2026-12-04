@@ -225,4 +225,12 @@ describe("sounds of a last stand", () => {
       "halfDestroyed",
     ]);
   });
+
+  it("the cave-in and the unmasking each have a sound", () => {
+    const events: GameEvent[] = [
+      { type: "cavedIn" },
+      { type: "bossUnmasked", name: "The Thing Beneath", freed: [] },
+    ];
+    expect(cuesFor(events).map((c) => c.cue)).toEqual(["caveIn", "unmask"]);
+  });
 });

@@ -205,8 +205,12 @@ export function chargeWhen(roundsLeft: number, phase: RoundPhase): string {
   return `goes off in ${rounds} rounds`;
 }
 
-function statusList(effects: readonly { status: StatusKind; amount: number }[]): string {
-  return effects.map((e) => `${e.amount} ${STATUS_NAME[e.status]}`).join(", ");
+function statusList(
+  effects: readonly { status: StatusKind; amount: number; everyone?: boolean }[],
+): string {
+  return effects
+    .map((e) => `${e.amount} ${STATUS_NAME[e.status]}${e.everyone ? " to everyone" : ""}`)
+    .join(", ");
 }
 
 function plural(n: number, word: string): string {
@@ -298,6 +302,25 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text: `The last ${guardName(before, true)} falls. ${boss} can be hit again.`,
         tone: "good",
       };
+    case "cavedIn":
+      return {
+        text: `The fight is now in the tunnels. In the dark, every ranged hit deals half its damage, rounded up, until the fight ends.`,
+        tone: "boss",
+      };
+    case "rangedHalved":
+      return {
+        text: `In the dark, ${hero(event.heroId)}'s ranged hit is halved: ${event.from} becomes ${event.to}.`,
+        tone: "warn",
+      };
+    case "bossUnmasked": {
+      const freed = event.freed.length
+        ? ` ${event.freed.map(hero).join(" and ")} ${event.freed.length === 1 ? "is" : "are"} no longer charmed.`
+        : "";
+      return {
+        text: `${boss} is now ${event.name}. Her attacks change from the next round: watch for ones that hit everyone or heal her.${freed}`,
+        tone: "boss",
+      };
+    }
     case "bossVeiled":
       return {
         text: `From now on nobody can read ${boss}'s life or shields.`,
@@ -322,7 +345,8 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "roundStarted":
       return { text: `Round ${event.round}.`, tone: "info" };
     case "attackPlanned": {
-      const extra = event.effects.length ? `, plus ${statusList(event.effects)}` : "";
+      const status = event.effects.length ? `, plus ${statusList(event.effects)}` : "";
+      const extra = status + (event.heal ? `, and it heals ${event.heal}` : "");
       return {
         text: `${boss} aims ${event.name} (${event.value}${extra}) at ${hero(event.heroId)}.`,
         tone: "boss",

@@ -10,6 +10,7 @@ import {
 import { chargeWhen } from "../session/describe";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
+import { bossForm } from "./form";
 import { Glyphs } from "../ui/Glyphs";
 import { Tip } from "../ui/Tip";
 import { BossScene, type Placeholder } from "./BossScene";
@@ -24,6 +25,8 @@ interface Props {
   readonly moments: Moments;
   /** Changes with every command, so the same effect can play twice in a row. */
   readonly beat: number;
+  /** The name the boss goes by once it has shown its true form (our rule). */
+  readonly trueName?: string;
   /** Aim at one half of a split boss (our rule). */
   readonly onAim: (half: number) => void;
 }
@@ -68,7 +71,7 @@ const SHARDS = [
 ] as const;
 
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
-export function BossStage({ bossId, boss, phase, events, moments, beat, onAim }: Props) {
+export function BossStage({ bossId, boss, phase, events, moments, beat, trueName, onAim }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   // A last stand (our rule): the exposed core takes the place of the boss's life.
   const core = boss.lastStand?.kind === "meltdown" ? boss.lastStand : null;
@@ -80,7 +83,10 @@ export function BossStage({ bossId, boss, phase, events, moments, beat, onAim }:
   // Veiled (our rule): the players may no longer read its life or shields.
   const veiled = boss.veiled;
   const sceneRef = useRef<BossScene | null>(null);
-  const art = useMemo(() => bossArt(bossId), [bossId]);
+  // Its pictures follow the form it is in: a true form, or a fight moved underground.
+  const form = bossForm(boss);
+  const art = useMemo(() => bossArt(bossId, form), [bossId, form]);
+  const name = boss.unmasked && trueName ? trueName : boss.name;
 
   useEffect(() => {
     const scene = new BossScene({ art, placeholder: PLACEHOLDER[bossId] ?? "golem" });
@@ -129,16 +135,21 @@ export function BossStage({ bossId, boss, phase, events, moments, beat, onAim }:
 
   return (
     <section
-      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""} ${split ? "stage-split" : ""}`}
+      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""} ${split ? "stage-split" : ""} ${form ? `stage-${form}` : ""}`}
       style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
       aria-label={`${boss.name}, ${veiled ? "unreadable" : core ? `core ${core.life}` : boss.life} life${boss.enraged ? ", enraged" : ""}${where ? `, ${where.toLowerCase()}` : ""}`}
     >
       <div class="stage-canvas" ref={hostRef} aria-hidden="true" />
       <header class="stage-head">
         <h1 class="boss-name">
-          {boss.name}
+          {name}
           {boss.enraged && <span class="boss-enraged">Enraged</span>}
           {where && <span class={`boss-where where-${boss.position}`}>{where}</span>}
+          {boss.cavedIn && (
+            <span class="boss-where where-tunnels" title="In the dark, ranged damage is halved">
+              In the tunnels: ranged halved
+            </span>
+          )}
         </h1>
         {split ? (
           <p class="boss-life">

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { addExternalPacks, bossArt, bossAttackSounds, bossSounds } from "./packs";
+import { addExternalPacks, bossArt, bossAttackSounds, bossSounds, bossVoice } from "./packs";
 
 afterEach(() => addExternalPacks([]));
 
@@ -91,5 +91,53 @@ describe("asset packs next to the exe", () => {
     const before = bossArt("cthulhu");
     expect(before?.background).not.toContain("secret");
     expect(before?.poses.idle).not.toBe("asset://mine/x.png");
+  });
+});
+
+describe("a boss that changes late in the fight", () => {
+  it("takes the files its form names and keeps the rest", () => {
+    addExternalPacks([
+      {
+        label: "asset-packs/mine/",
+        order: "mine",
+        manifest: {
+          bosses: {
+            "training-golem": {
+              background: "yard.jpg",
+              poses: { idle: "idle.png", hurt: "hurt.png" },
+              sounds: { music: "calm.mp3", bossHurt: "ow.mp3" },
+              voice: { defeated: "end.mp3", "taunt 1": "ha.mp3" },
+              attacks: { "Stone Fist": "fist.mp3" },
+              forms: {
+                broken: {
+                  background: "rubble.jpg",
+                  poses: { idle: "broken.png" },
+                  sounds: { music: "wild.mp3" },
+                  voice: { defeated: "broken-end.mp3" },
+                  attacks: { "Stone Fist": "crumble.mp3" },
+                },
+              },
+            },
+          },
+        },
+        url: (file) => `asset://mine/${file}`,
+      },
+    ]);
+    const art = bossArt("training-golem", "broken");
+    expect(art?.background).toBe("asset://mine/rubble.jpg");
+    expect(art?.poses.idle).toBe("asset://mine/broken.png");
+    expect(art?.poses.hurt).toBe("asset://mine/hurt.png");
+    const sounds = bossSounds("training-golem", "broken");
+    expect(sounds.music).toEqual(["asset://mine/wild.mp3"]);
+    expect(sounds.bossHurt).toEqual(["asset://mine/ow.mp3"]);
+    const voice = bossVoice("training-golem", "broken");
+    expect(voice.defeated).toBe("asset://mine/broken-end.mp3");
+    expect(voice["taunt 1"]).toBe("asset://mine/ha.mp3");
+    expect(bossAttackSounds("training-golem", "broken")["Stone Fist"]).toBe(
+      "asset://mine/crumble.mp3",
+    );
+    // Without the form, or with one the pack doesn't know, nothing changes.
+    expect(bossArt("training-golem")?.background).toBe("asset://mine/yard.jpg");
+    expect(bossSounds("training-golem", "other").music).toEqual(["asset://mine/calm.mp3"]);
   });
 });

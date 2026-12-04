@@ -192,13 +192,14 @@
         "heroGrabbed": "sounds/tick-grab.mp3",
         "music": "sounds/meadow-music.mp3",
         "musicEnraged": "sounds/meadow-music-enraged.mp3",
-        "ambience": "sounds/meadow-ambience.mp3"
+        "ambience": "sounds/meadow-ambience.mp3",
+        "caveIn": "sounds/starnose-cave-in.mp3"
       },
       "voice": {
         "Dig Down": "voice/starnose-dig-down.mp3",
         "Erupt": "voice/starnose-erupt.mp3",
         "Choking Dust": "voice/starnose-choking-dust.mp3",
-        "Cornered": "voice/starnose-cornered.mp3",
+        "The Meadow Caves In": "voice/starnose-cave-in.mp3",
         "defeated": "voice/starnose-defeated.mp3",
         "taunt 1": "voice/starnose-taunt-1.mp3",
         "taunt 2": "voice/starnose-taunt-2.mp3",
@@ -210,6 +211,16 @@
         "Snout Lash": "sounds/mole-snout-lash.mp3",
         "Burrowing Charge": "sounds/mole-burrowing-charge.mp3",
         "Shrill Squeal": "sounds/mole-shrill-squeal.mp3"
+      },
+      "forms": {
+        "tunnels": {
+          "background": "backgrounds/starnose-tunnels.jpg",
+          "sounds": {
+            "music": "sounds/tunnels-music.mp3",
+            "musicEnraged": "sounds/tunnels-music.mp3",
+            "ambience": "sounds/tunnels-ambience.mp3"
+          }
+        }
       }
     },
     "succubus": {
@@ -232,7 +243,8 @@
         "bossDefeated": "sounds/succubus-defeat.mp3",
         "music": "sounds/rose-music.mp3",
         "musicEnraged": "sounds/rose-music-enraged.mp3",
-        "ambience": "sounds/rose-ambience.mp3"
+        "ambience": "sounds/rose-ambience.mp3",
+        "unmask": "sounds/succubus-unmask.mp3"
       },
       "voice": {
         "Blown Kiss": "voice/succubus-blown-kiss.mp3",
@@ -252,7 +264,32 @@
         "Velvet Slap": "sounds/succubus-velvet-slap.mp3",
         "Sweet Nothings": "sounds/succubus-sweet-nothings.mp3",
         "Lingering Kiss": "sounds/succubus-lingering-kiss.mp3",
-        "Heartbreaker": "sounds/succubus-heartbreaker.mp3"
+        "Heartbreaker": "sounds/succubus-heartbreaker.mp3",
+        "Rending Claws": "sounds/succubus-rending-claws.mp3",
+        "Soul Drain": "sounds/succubus-soul-drain.mp3",
+        "Hellfire Kiss": "sounds/succubus-hellfire-kiss.mp3"
+      },
+      "forms": {
+        "trueForm": {
+          "poses": {
+            "idle": "bosses/succubus/true-idle.png",
+            "hurt": "bosses/succubus/true-hurt.png",
+            "enraged": "bosses/succubus/true-enraged.png",
+            "defeated": "bosses/succubus/true-defeated.png"
+          },
+          "sounds": {
+            "music": "sounds/hellfire-music.mp3",
+            "musicEnraged": "sounds/hellfire-music.mp3"
+          },
+          "voice": {
+            "True Form": "voice/succubus-true-form.mp3",
+            "defeated": "voice/succubus-true-defeated.mp3",
+            "heroesFallen": "voice/succubus-true-heroes-fallen.mp3",
+            "taunt 1": "voice/succubus-true-taunt-1.mp3",
+            "taunt 2": "voice/succubus-true-taunt-2.mp3",
+            "taunt 3": "voice/succubus-true-taunt-3.mp3"
+          }
+        }
       }
     },
     "gambler-djinn": {

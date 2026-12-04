@@ -72,6 +72,8 @@ export function createGame(options: NewGameOptions): GameState {
       brood: null,
       lastStand: null,
       veiled: false,
+      cavedIn: false,
+      unmasked: false,
       attackDeck: [],
       attackDiscard: [],
     },

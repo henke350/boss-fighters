@@ -3,7 +3,7 @@
  * from the top of the attack deck; abilities can still change the numbers when the round starts.
  */
 import { scaleValue } from "./abilities";
-import { CHALLENGE_ATTACK_BONUS, enrageRound } from "./round";
+import { attacksOf, CHALLENGE_ATTACK_BONUS, enrageRound } from "./round";
 import type { GameState } from "./state";
 
 export interface PreviewAttack {
@@ -24,7 +24,7 @@ export function previewAttacks(state: GameState): Record<string, PreviewAttack |
   const preview: Record<string, PreviewAttack | null> = {};
   for (const hero of state.heroes) {
     const index = deck.pop();
-    const attack = index === undefined ? undefined : boss.attacks[index];
+    const attack = index === undefined ? undefined : attacksOf(boss, state.boss.unmasked)[index];
     preview[hero.id] = attack
       ? {
           name: attack.name,
