@@ -265,6 +265,39 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "bossReturned":
       return { text: `${boss} is back with ${event.life} life.`, tone: "bad" };
+    case "bossSplit":
+      return {
+        text: `${boss} is at 0 life, but it bursts into two small cubes of ${event.life} life each, with no shields. Choose on the screen which one your cards hit. Both must be destroyed. The rest of this card is lost.`,
+        tone: "boss",
+      };
+    case "halfDamaged":
+      return {
+        text: `Small cube ${event.half + 1} takes ${event.amount}${event.life > 0 ? `: ${event.life} left` : ""}.`,
+        tone: "good",
+      };
+    case "halfDestroyed":
+      return { text: `Small cube ${event.half + 1} is destroyed!`, tone: "good" };
+    case "aimChanged":
+      return { text: `The heroes now aim at small cube ${event.half + 1}.`, tone: "info" };
+    case "halfShaken":
+      return {
+        text: `Small cube ${event.half + 1} is shaken! It can't hold on to anything for the rest of this round.`,
+        tone: "good",
+      };
+    case "broodCalled": {
+      const young = event.name.toLowerCase();
+      return {
+        text: `${plural(event.count, event.name)} arrive, ${event.life} life each. While a ${young} lives, every hit of every type goes into the ${young}s and none reaches ${boss}. Each one bites a hero for ${event.bite} more damage at the start of every round.`,
+        tone: "boss",
+      };
+    }
+    case "broodBit":
+      return { text: `A ${guardName(game, true)} bites ${hero(event.heroId)}.`, tone: "bad" };
+    case "broodDefeated":
+      return {
+        text: `The last ${guardName(before, true)} falls. ${boss} can be hit again.`,
+        tone: "good",
+      };
     case "bossVeiled":
       return {
         text: `From now on nobody can read ${boss}'s life or shields.`,
@@ -622,7 +655,10 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         tone: "good",
       };
     case "guardCut":
-      return { text: `${guardName(before)} ${event.index + 1} is cut!`, tone: "good" };
+      return {
+        text: `${guardName(before)} ${event.index + 1} ${before.boss.brood ? "falls" : "is cut"}!`,
+        tone: "good",
+      };
     case "guardsSank":
       if (event.count === 0) return null;
       return {

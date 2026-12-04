@@ -179,12 +179,17 @@ the author's calls, not decisions by the user, and can be changed.
   today.
 - The bite is added after attacks are planned, starting the round after the hatchlings arrive.
 - If one hit crosses both 40% and 25%, both abilities run, hatchlings first.
+- As built: a hatchling's life follows the difficulty level the same way Cthulhu's tentacles do
+  (4 as written, 3 on Beginners).
 
 ### Glutton Cube
 
-- The choice of small cube is made once per card, after the card is accepted and before any of
-  its effects. With one small cube left there is no question. For chained free plays the choice
-  is asked for each card in turn.
+- As built: the players tap the small cube they aim at, and every card hits that one until they
+  tap the other. This replaced a question after every card, which would have stopped the game at
+  each scan. When a small cube is destroyed the aim moves to the one that is left.
+- As built: damage beyond what destroys a small cube is lost; it does not carry over to the other.
+  With hatchlings the rest of a hit goes into the next hatchling, and only what is left after the
+  last one falls is lost.
 - Each small cube keeps its own list of held cards, its own damage count for the round and its
   own "shaken" mark. Small cubes have no shields.
 - Direct life loss hits the small cube with more life (the first one on a tie).

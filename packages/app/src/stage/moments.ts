@@ -59,6 +59,18 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
       case "lastRollOffered":
         banners.push({ text: "Double or nothing!", tone: "rage" });
         break;
+      case "bossSplit":
+        banners.push({ text: "It splits in two!", tone: "rage" });
+        break;
+      case "halfDestroyed":
+        banners.push({ text: "One down!", tone: "round" });
+        break;
+      case "halfShaken":
+        banners.push({ text: "Shaken loose!", tone: "round" });
+        break;
+      case "broodDefeated":
+        banners.push({ text: "The mother is exposed!", tone: "round" });
+        break;
       case "bossVeiled":
         banners.push({ text: "Beyond comprehension", tone: "rage" });
         break;

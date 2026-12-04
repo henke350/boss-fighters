@@ -10,7 +10,7 @@
  *   "charmedHit"                 a charmed hero's hit heals the boss
  *   "dice:bust" | "dice:bigPot" | "dice:cashIn"   the boss's dice
  *   "cube:stuck" | "cube:shaken" | "cube:dissolved" | "cube:freed"   the sticky boss
- *   "stand:meltdown" | "stand:lastRoll" | "stand:returned"   a boss's last stand at 0 life
+ *   "stand:meltdown" | "stand:lastRoll" | "stand:returned" | "stand:split"   a last stand at 0 life
  *   "veil"                       the boss's numbers become unreadable
  *   "<ability name>"             e.g. "Dig Down", from the boss's own voice map
  *   "arena:<event name>"         e.g. "arena:Fog"
@@ -35,6 +35,7 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
     else if (event.type === "lost") end.push("heroesFallen");
     else if (event.type === "meltdownStarted") stand.push("stand:meltdown");
     else if (event.type === "lastRollOffered") stand.push("stand:lastRoll");
+    else if (event.type === "bossSplit") stand.push("stand:split");
     else if (event.type === "bossReturned") stand.push("stand:returned");
     else if (event.type === "bossVeiled") stand.push("veil");
     else if (event.type === "bossEnraged") rage.push("enraged");

@@ -94,5 +94,6 @@ describe("voice lines of a last stand", () => {
     expect(voiceLinesFor([{ type: "lastRollOffered", heroId: "hero-1" }])).toEqual([
       "stand:lastRoll",
     ]);
+    expect(voiceLinesFor([{ type: "bossSplit", life: 8 }])).toEqual(["stand:split"]);
   });
 });

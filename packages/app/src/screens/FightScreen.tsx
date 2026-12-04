@@ -50,6 +50,8 @@ interface Props {
   readonly onCashInDice: () => void;
   /** Roll the boss's last die (its last stand at 0 life). */
   readonly onRollLastDie: () => void;
+  /** Aim at one half of a split boss. */
+  readonly onAim: (half: number) => void;
   /** Painted dice from the asset pack, when it has them. */
   readonly diceArt?: DiceArt;
   readonly onContinue: () => void;
@@ -186,6 +188,7 @@ export function FightScreen(props: Props) {
           events={props.events}
           moments={moments}
           beat={beat}
+          onAim={props.onAim}
         />
 
         <ol class="seats" aria-label="Heroes in seating order">

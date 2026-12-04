@@ -34,8 +34,9 @@ It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard ini
 At most one line per command, the most important first (see `packages/app/src/sound/voice.ts`):
 
 1. `defeated` or `heroesFallen`: the fight is over.
-2. `stand:meltdown`, `stand:lastRoll`, `stand:returned` or `veil`: a boss's late surprise (its
-   core counts down, it stakes its life on one die, it comes back, its numbers become unreadable).
+2. `stand:meltdown`, `stand:lastRoll`, `stand:returned`, `stand:split` or `veil`: a boss's late
+   surprise (its core counts down, it stakes its life on one die, it comes back, it bursts in
+   two, its numbers become unreadable).
 3. `enraged`: the boss enrages.
 4. `charmedHit`: a charmed hero's hit heals the boss (the Succubus laughs).
 5. The boss's ability, by its name in the boss file, e.g. `Dig Down`.
@@ -119,3 +120,5 @@ Attack phase where nothing more important happens.
 | `djinn-last-roll.mp3`        | Gambler Djinn  | `stand:lastRoll`        | Not so fast! One last roll. Double or nothing!                 | Callum |
 | `djinn-returned.mp3`         | Gambler Djinn  | `stand:returned`        | Ha! The house always wins. Shall we go again?                  | Callum |
 | `cthulhu-veil.mp3`           | Cthulhu        | `veil`                  | Your eyes fail you. You cannot measure what I am.              | Brian  |
+| `wyvern-mothers-cry.mp3`     | Ash Wyvern     | `The Mother's Cry`      | To me, my little ones! Feast on them!                          | Harry  |
+| `cube-split.mp3`             | Glutton Cube   | `stand:split`           | Two mouths. Twice as hungry.                                   | Daniel |
