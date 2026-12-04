@@ -71,6 +71,12 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
       case "broodDefeated":
         banners.push({ text: "The mother is exposed!", tone: "round" });
         break;
+      case "cavedIn":
+        banners.push({ text: "The meadow caves in!", tone: "rage" });
+        break;
+      case "bossUnmasked":
+        banners.push({ text: "Her true form", tone: "rage" });
+        break;
       case "bossVeiled":
         banners.push({ text: "Beyond comprehension", tone: "rage" });
         break;

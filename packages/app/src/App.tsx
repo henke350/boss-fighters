@@ -23,6 +23,7 @@ import {
   type KeyValueStore,
 } from "./cards/library";
 import { bossAttackSounds, bossSounds, bossVoice, diceArt } from "./assets/packs";
+import { bossForm } from "./stage/form";
 import {
   freshSave,
   isWon,
@@ -328,9 +329,11 @@ export function App({ exeCards }: AppProps) {
       player.dispose();
     };
   }, [player]);
-  useEffect(() => player.setSounds(bossSounds(bossId)), [player, bossId]);
-  useEffect(() => player.setVoice(bossVoice(bossId)), [player, bossId]);
-  useEffect(() => player.setAttackSounds(bossAttackSounds(bossId)), [player, bossId]);
+  // The boss's sounds, lines and music follow the form it is in (see stage/form.ts).
+  const form = bossForm(session.game.boss);
+  useEffect(() => player.setSounds(bossSounds(bossId, form)), [player, bossId, form]);
+  useEffect(() => player.setVoice(bossVoice(bossId, form)), [player, bossId, form]);
+  useEffect(() => player.setAttackSounds(bossAttackSounds(bossId, form)), [player, bossId, form]);
   // The card being played, so its hits sound like its weapon or spell even after a choice.
   const cardSounding = useRef<number | null>(null);
   const libraryNow = useRef(library);

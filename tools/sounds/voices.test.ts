@@ -9,7 +9,18 @@ const manifest = JSON.parse(
   readFileSync(join(ROOT, "asset-packs/default/manifest.json"), "utf8"),
 ) as {
   voice?: Record<string, string>;
-  bosses: Record<string, { voice?: Record<string, string> }>;
+  bosses: Record<
+    string,
+    {
+      voice?: Record<string, string>;
+      forms?: Record<string, { voice?: Record<string, string> }>;
+    }
+  >;
+};
+
+/** Lines of a boss that has changed late in the fight: its boss id and the form's name. */
+const FORM: Record<string, readonly [bossId: string, form: string]> = {
+  "Succubus, true form": ["succubus", "trueForm"],
 };
 
 const BOSS_ID: Record<string, string> = {
@@ -54,8 +65,12 @@ describe("narrator voice lines", () => {
 
   it("are all in the default pack's manifest, under the right boss and line name", () => {
     for (const l of lines) {
-      const map =
-        l.boss === "every boss" ? manifest.voice : manifest.bosses[BOSS_ID[l.boss] ?? ""]?.voice;
+      const form = FORM[l.boss];
+      const map = form
+        ? manifest.bosses[form[0]]?.forms?.[form[1]]?.voice
+        : l.boss === "every boss"
+          ? manifest.voice
+          : manifest.bosses[BOSS_ID[l.boss] ?? ""]?.voice;
       expect(map?.[l.line], `${l.file}`).toBe(`voice/${l.file}`);
     }
   });

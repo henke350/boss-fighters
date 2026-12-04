@@ -17,7 +17,7 @@ describe("sound prompts", () => {
     expect(sounds.find((s) => s.file === "hit-melee.mp3")?.loop).toBe(false);
   });
 
-  it("reads a battle track and an enraged track per boss, longer than an effect may be", () => {
+  it("reads a battle track and an enraged track per boss, and one for each changed boss", () => {
     const markdown = readFileSync(join(import.meta.dirname, "../../docs/SOUND-PROMPTS.md"), "utf8");
     const music = parsePrompts(markdown).sounds.filter((s) => s.music);
     expect(music.map((s) => s.file).sort()).toEqual([
@@ -31,10 +31,12 @@ describe("sound prompts", () => {
       "dungeon-music.mp3",
       "forge-music-enraged.mp3",
       "forge-music.mp3",
+      "hellfire-music.mp3",
       "meadow-music-enraged.mp3",
       "meadow-music.mp3",
       "rose-music-enraged.mp3",
       "rose-music.mp3",
+      "tunnels-music.mp3",
     ]);
     for (const track of music) expect(track.seconds, track.file).toBeGreaterThan(30);
   });

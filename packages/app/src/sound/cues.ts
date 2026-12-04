@@ -79,6 +79,9 @@ export const SOUND_CUES = [
   "broodDefeated",
   "bossSplit",
   "halfDestroyed",
+  // The ground gives way under the fight; a boss shows its true form.
+  "caveIn",
+  "unmask",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -341,6 +344,12 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
         break;
       case "broodDefeated":
         add("broodDefeated", at);
+        break;
+      case "cavedIn":
+        add("caveIn", at + HURT_DELAY);
+        break;
+      case "bossUnmasked":
+        add("unmask", at + HURT_DELAY);
         break;
       case "bossVeiled":
         add("veil", at);

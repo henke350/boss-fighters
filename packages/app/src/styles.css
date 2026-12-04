@@ -3041,3 +3041,13 @@ button.seat-choose:hover {
     animation: none;
   }
 }
+
+/* The fight has moved underground (our rule): a badge by the name says what changed. */
+.where-tunnels {
+  color: #e7c98a;
+  border-color: rgb(231 201 138 / 0.5);
+}
+.incoming-heal {
+  display: block;
+  color: var(--blood, #e0705a);
+}
