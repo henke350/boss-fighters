@@ -13,6 +13,7 @@
  *     "bosses": {
  *       "<boss id>": {
  *         "background": "<file>",
+ *         "guards": ["<file>", ...],                         its tentacles, drawn upright
  *         "poses": { "idle": "<file>", "hurt": "...", "enraged": "...", "defeated": "...",
  *                    "flying": "...", "submerged": "...", "burrowed": "..." },
  *         "sounds": { "<cue>": "<file>", ... },              this boss only; wins over the above
@@ -44,6 +45,11 @@ export interface BossArt {
   readonly background: string | null;
   /** Image URLs by pose. */
   readonly poses: Partial<Record<Pose, string>>;
+  /**
+   * Pictures of the guards that rise around a sunk boss (Cthulhu's tentacles), each upright
+   * with its tip at the top. The scene bends and sways them; with none, they are drawn in code.
+   */
+  readonly guards: readonly string[];
 }
 
 /** Sound URLs by cue: one, or several the player takes turns between. Never an empty list. */
@@ -68,6 +74,7 @@ interface Manifest {
     string,
     {
       readonly background?: string;
+      readonly guards?: readonly string[];
       readonly poses?: FileMap<Pose>;
       readonly sounds?: SoundFiles;
       readonly voice?: Record<string, string>;
@@ -167,9 +174,13 @@ export function bossArt(bossId: string): BossArt | null {
   for (const { source, manifest } of packs()) {
     const entry = manifest.bosses?.[bossId];
     if (!entry) continue;
+    const guards = (entry.guards ?? [])
+      .map((file) => resolve(source, file))
+      .filter((url) => url !== undefined);
     found = {
       background: resolve(source, entry.background) ?? found?.background ?? null,
       poses: { ...found?.poses, ...resolveAll(source, POSES, entry.poses) },
+      guards: guards.length > 0 ? guards : (found?.guards ?? []),
     };
   }
   return found;

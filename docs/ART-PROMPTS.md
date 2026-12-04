@@ -164,6 +164,32 @@ to fully transparent toward the left, right and bottom edges; everything above t
 transparent.
 ```
 
+**`bosses/cthulhu/tentacle-1.png`** and **`bosses/cthulhu/tentacle-2.png`**, 512 × 1536 (upright)
+
+The tentacles that rise around the heroes while he is under water. Each picture is one tentacle
+standing **straight up**: tip at the top, cut-off end at the bottom edge. The app does the rest: it
+bends the picture so it sways, lets the tip come out of the water first, mirrors it on the left
+side, and slides it back under when it is cut. So the picture must be straight, with no curl of its
+own. One picture is enough (remove the second name from `guards` in the manifest); with two, the
+tentacles take turns. Without any, the app draws the tentacles in code, as before.
+
+Attach `bosses/cthulhu/idle.png` as the reference so the skin matches.
+
+```text
+One single giant sea-creature tentacle, standing perfectly straight and vertical like a pillar,
+filling the image from the bottom edge to just below the top edge, centred. Thick at the bottom,
+narrowing evenly to a blunt rounded tip at the top. No bending, no curling, no coiling: a straight
+line from base to tip. The same rubbery, scaly skin as the reference creature, in deep teal and
+slate-green with a wet sheen, lit from the upper left. A row of round pale suckers down the right
+side, each with a faint pale sea-green glow (#9FE6C1). A few thin strands of seaweed clinging to
+it. The tentacle runs off the bottom edge of the image, cut flat by the edge, with no water, no
+splash, no base and no ground. Nothing else in the image: no creature, no body, no second
+tentacle. Fully transparent background.
+```
+
+For `tentacle-2.png`, edit the first one: _"Same tentacle, same straight upright pose, size and
+colours. Make it a little thinner, with barnacles near the bottom and a notched scar halfway up."_
+
 ## 6. Ash Wyvern (third boss, flies), 1024 × 1024
 
 Our own design. It flies in some rounds, so it has a fifth pose, **flying**, shown while melee

@@ -35,12 +35,15 @@ export const STATUS_NAME: Record<StatusKind, string> = {
 
 /** What each status token means at the table (rulebook p. 8, 12–15). */
 export const STATUS_HELP: Record<StatusKind, string> = {
-  poison: "Lose 1 health per token in the Status phase. Kept until the end of the fight.",
-  panic: "Play hand cards at random. Discard 1 Panic after each card. Items are not affected.",
+  poison:
+    "In every Status phase you lose 1 health per Poison token. The tokens stay until the fight ends.",
+  panic:
+    "You can't choose which hand card to play: take one at random. After each hand card you play, 1 Panic token goes away. Items are not affected.",
   paralysis:
-    "Hand limit −1 per token in the Discard and Draw phases. Kept until the end of the fight.",
-  fire: "Status phase, per token: draw a card, then remove it from the fight, or discard it and lose 2 health.",
-  curse: "Drawn face-down; turn it over at the start of the next Action phase.",
+    "Your hand limit is 1 lower per token when you discard and draw. The tokens stay until the fight ends.",
+  fire: "In every Status phase, for each Fire token: draw a card, then either remove it from the fight, or discard it and lose 2 health.",
+  curse:
+    "For each one, take a Curse card from the Curse pile, face-down. Turn it over at the start of the next Action phase and do what it says.",
 };
 
 export const PHASE_NAME: Record<RoundPhase, string> = {
