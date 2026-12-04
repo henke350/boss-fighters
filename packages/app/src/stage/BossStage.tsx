@@ -10,6 +10,7 @@ import {
 import { chargeWhen } from "../session/describe";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
+import { Tip } from "../ui/Tip";
 import { BossScene, type Placeholder } from "./BossScene";
 import { crackLevel, fullShields, type Moments, type ShieldValues } from "./moments";
 
@@ -133,7 +134,17 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
           <div class="life-lost" style={{ width: `${lifeShare * 100}%` }} />
           <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
         </div>
-        {boss.poison > 0 && <p class="boss-poison">Poisoned: {boss.poison} per round</p>}
+        {boss.poison > 0 && (
+          <p class="boss-poison">
+            <Tip
+              title="Poison on the boss"
+              text="In every Status phase the boss loses 1 life per Poison token, whatever its shields."
+              note={`Now: ${boss.poison} life lost in every Status phase.`}
+            >
+              Poisoned: {boss.poison} per round
+            </Tip>
+          </p>
+        )}
         {boss.charge && <Charge charge={boss.charge} phase={phase} />}
       </header>
       <ul class="shields" aria-label="Shields">

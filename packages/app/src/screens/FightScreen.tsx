@@ -28,6 +28,7 @@ import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
 import { momentsOf } from "../stage/moments";
 import { Dialog } from "../ui/Dialog";
+import { StatusTip } from "../ui/Tip";
 
 interface Props {
   readonly game: GameState;
@@ -429,7 +430,19 @@ function Seat(props: SeatProps) {
           <span class="incoming-value">{planned.value}</span>
           {planned.effects.length > 0 && (
             <span class="incoming-effects">
-              {planned.effects.map((e) => `${e.amount} ${STATUS_NAME[e.status]}`).join(", ")}
+              {planned.effects.map((e, i) => (
+                // The seat can be a button (choosing a hero), so this one is for the mouse only.
+                <StatusTip
+                  key={e.status}
+                  status={e.status}
+                  count={e.amount}
+                  when="incoming"
+                  focusable={false}
+                >
+                  {i > 0 && ", "}
+                  {e.amount} {STATUS_NAME[e.status]}
+                </StatusTip>
+              ))}
             </span>
           )}
         </span>
@@ -481,9 +494,15 @@ function Seat(props: SeatProps) {
       {(tokens.length > 0 || onEditTokens) && (
         <div class="seat-tokens">
           {tokens.map((status) => (
-            <span key={status} class={`token status-${status}`} title={STATUS_HELP[status]}>
+            <StatusTip
+              key={status}
+              status={status}
+              count={hero.statuses[status]}
+              when="has"
+              class={`token status-${status}`}
+            >
               {STATUS_NAME[status]} {hero.statuses[status]}
-            </span>
+            </StatusTip>
           ))}
           {onEditTokens && (
             <button
