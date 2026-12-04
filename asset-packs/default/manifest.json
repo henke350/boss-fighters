@@ -46,6 +46,17 @@
     "arena:Falling Rocks": "voice/arena-falling-rocks.mp3",
     "arena:Calm": "voice/arena-calm.mp3"
   },
+  "dice": {
+    "faces": [
+      "dice/die-1.png",
+      "dice/die-2.png",
+      "dice/die-3.png",
+      "dice/die-4.png",
+      "dice/die-5.png",
+      "dice/die-6.png"
+    ],
+    "pot": "dice/pot.png"
+  },
   "bosses": {
     "training-golem": {
       "background": "backgrounds/training-yard.jpg",
@@ -241,10 +252,10 @@
         "defeated": "bosses/gambler-djinn/defeated.png"
       },
       "sounds": {
-        "wheelSpin": "sounds/wheel-spin.mp3",
-        "wheelJackpot": "sounds/wheel-jackpot.mp3",
-        "wheelBust": "sounds/wheel-bust.mp3",
-        "cardStolen": "sounds/card-stolen.mp3",
+        "diceRoll": "sounds/dice-roll.mp3",
+        "diceGood": "sounds/dice-good.mp3",
+        "diceCashIn": "sounds/dice-cash-in.mp3",
+        "diceBust": "sounds/dice-bust.mp3",
         "bossHurt": "sounds/djinn-hurt.mp3",
         "bossAttack": "sounds/djinn-scimitar.mp3",
         "bossEnraged": "sounds/djinn-enrage.mp3",
@@ -254,14 +265,13 @@
         "ambience": "sounds/bazaar-ambience.mp3"
       },
       "voice": {
-        "Wheel of Fortune": "voice/djinn-wheel.mp3",
-        "wheel:jackpot": "voice/djinn-jackpot.mp3",
-        "wheel:houseWins": "voice/djinn-house-wins.mp3",
-        "wheel:loadedDice": "voice/djinn-loaded-dice.mp3",
-        "wheel:stickyFingers": "voice/djinn-sticky-fingers.mp3",
-        "wheel:shuffle": "voice/djinn-shuffle.mp3",
-        "wheel:luckyDay": "voice/djinn-lucky-day.mp3",
-        "wheel:bust": "voice/djinn-bust.mp3",
+        "The Djinn's Dice 1": "voice/djinn-dice-offer-1.mp3",
+        "The Djinn's Dice 2": "voice/djinn-dice-offer-2.mp3",
+        "dice:bigPot": "voice/djinn-dice-big-pot.mp3",
+        "dice:cashIn 1": "voice/djinn-dice-cash-in-1.mp3",
+        "dice:cashIn 2": "voice/djinn-dice-cash-in-2.mp3",
+        "dice:bust 1": "voice/djinn-dice-bust-1.mp3",
+        "dice:bust 2": "voice/djinn-dice-bust-2.mp3",
         "enraged": "voice/djinn-enraged.mp3",
         "defeated": "voice/djinn-defeated.mp3",
         "heroesFallen": "voice/djinn-heroes-fallen.mp3",

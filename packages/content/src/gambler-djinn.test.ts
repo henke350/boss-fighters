@@ -1,15 +1,8 @@
 /**
- * The Gambler Djinn, our wheel-spinning boss: a scripted fight that checks his boss file with the
+ * The Gambler Djinn, our dice-rolling boss: a scripted fight that checks his boss file with the
  * practice deck.
  */
-import {
-  createGame,
-  dispatch,
-  WHEEL_RESULTS,
-  type Command,
-  type GameEvent,
-  type GameState,
-} from "@bfc/engine";
+import { createGame, dispatch, type Command, type GameEvent, type GameState } from "@bfc/engine";
 import { describe, expect, it } from "vitest";
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "./index";
 
@@ -56,31 +49,47 @@ function fight(): GameState {
 }
 
 describe("scripted fight: Gambler Djinn", () => {
-  it("has 46 life against two heroes and no wheel in round 1", () => {
+  it("has 46 life against two heroes and no dice in round 1", () => {
     const state = fight();
     expect(state.boss.life).toBe(46);
-    expect(state.boss.wheel).toBeNull();
+    expect(state.boss.dice).toBeNull();
   });
 
-  it("spins the wheel every round from round 2, and the heroes may spin again once", () => {
+  it("offers the dice every round from round 2", () => {
     let state = fight();
     for (let round = 2; round <= 5; round++) {
       const next = nextRound(state);
       state = next.state;
-      const spins = next.events.filter((event) => event.type === "wheelSpun");
-      expect(spins, `round ${round}`).toHaveLength(1);
-      expect(WHEEL_RESULTS).toContain(state.boss.wheel?.result);
+      const offers = next.events.filter((event) => event.type === "diceOffered");
+      expect(offers, `round ${round}`).toHaveLength(1);
+      expect(state.boss.dice).toMatchObject({ pot: 0, open: true });
     }
-    const again = run(state, { type: "respinWheel" });
-    expect(again.state.boss.wheel).toMatchObject({ respun: true, settled: true });
   });
 
-  it("is enraged from round 6 and then keeps the worse of two spins", () => {
+  it("a roll either grows the pot or busts, and a pot can be cashed in", () => {
+    let state = nextRound(fight()).state;
+    const life = state.boss.life;
+    const rolled = run(state, { type: "rollDice" });
+    state = rolled.state;
+    if (state.boss.dice?.bust) {
+      expect(state.boss.dice).toMatchObject({ pot: 0, open: false });
+      return;
+    }
+    expect(state.boss.dice?.pot).toBe(2);
+    expect(run(state, { type: "cashInDice" }).state.boss.life).toBe(life - 2);
+  });
+
+  it("is enraged from round 6 and then doubles the stakes", () => {
     let state = fight();
-    let events: GameEvent[] = [];
-    for (let round = 2; round <= 6; round++) ({ state, events } = nextRound(state));
+    for (let round = 2; round <= 6; round++) ({ state } = nextRound(state));
     expect(state.boss.enraged).toBe(true);
-    const spin = events.find((event) => event.type === "wheelSpun");
-    expect(spin).toHaveProperty("discarded");
+    const rolled = run(state, { type: "rollDice" });
+    const dice = rolled.state.boss.dice;
+    if (dice?.bust) {
+      const stronger = rolled.events.filter((event) => event.type === "attackStrengthened");
+      for (const event of stronger) expect(event).toMatchObject({ by: 4 });
+    } else {
+      expect(dice?.pot).toBe(4);
+    }
   });
 });

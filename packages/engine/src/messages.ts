@@ -8,7 +8,6 @@ import type {
   DifficultyLevel,
   HeroTarget,
   StatusKind,
-  WheelResult,
 } from "./definitions";
 import type { FightRules, HeroChoiceReason, RoundPhase } from "./state";
 
@@ -43,10 +42,12 @@ export type Command =
    */
   | { readonly type: "pass" }
   /**
-   * Action phase, before the first card of the round: the current hero spends an Action to
-   * spin the boss's wheel of fortune again (our rule). Once per round.
+   * Action phase, before the first card of the round: the current hero rolls the boss's dice
+   * (our rule), as often as they dare. Costs no Action.
    */
-  | { readonly type: "respinWheel" }
+  | { readonly type: "rollDice" }
+  /** Stop rolling: the pot on the boss's dice is dealt to the boss (our rule). */
+  | { readonly type: "cashInDice" }
   /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
@@ -95,8 +96,8 @@ export type RejectReason =
   | "outOfReach"
   /** Chivalrous Assistance: you can't take over your own boss attack. */
   | "notYourself"
-  /** respinWheel when there is no wheel, it was spun again already, or a card was played. */
-  | "noRespin";
+  /** rollDice or cashInDice when the dice are not on offer (any more), or the pot is empty. */
+  | "noDice";
 
 export type GameEvent =
   | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
@@ -252,25 +253,22 @@ export type GameEvent =
       readonly healed: number;
       readonly life: number;
     }
+  /** The boss put its dice on the table for this round (our rule, see dice.ts). */
+  | { readonly type: "diceOffered" }
   /**
-   * The wheel of fortune landed on `result`. `discarded` is the better result an enraged boss
-   * threw away; `respin` and `heroId` say a hero spent an Action to spin again.
+   * A hero rolled `face`. Good: `pot` is the new pot. Bust: the pot of `lost` is gone and the
+   * attackStrengthened events that follow are the price.
    */
   | {
-      readonly type: "wheelSpun";
-      readonly result: WheelResult;
-      readonly respin: boolean;
-      readonly discarded?: WheelResult;
-      readonly heroId?: string;
+      readonly type: "diceRolled";
+      readonly heroId: string;
+      readonly face: number;
+      readonly bust: boolean;
+      readonly pot: number;
+      readonly lost: number;
     }
-  /** The wheel's result pays out now; the events that follow are what it did. */
-  | { readonly type: "wheelSettled"; readonly result: WheelResult }
-  /** Sticky Fingers: this hero loses one hand card, taken blindly at the table. */
-  | { readonly type: "cardStolen"; readonly heroId: string }
-  /** Shuffle: these two heroes swapped their incoming boss attacks. */
-  | { readonly type: "attacksSwapped"; readonly heroIds: readonly [string, string] }
-  /** Bust: the boss's shields are gone for this round. */
-  | { readonly type: "shieldsDropped" }
+  /** The pot was cashed in: the bossDamaged event that follows deals it. */
+  | { readonly type: "diceCashed"; readonly amount: number }
   | { readonly type: "arenaEvent"; readonly name: string }
   | {
       readonly type: "combo";

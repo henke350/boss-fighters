@@ -358,7 +358,7 @@ calm, so a figure can stand there. Low contrast and slightly blurred in the dist
 numbers on top stay readable. No people, no creatures.
 ```
 
-## 9. Gambler Djinn (sixth boss, spins a wheel), 1024 × 1024
+## 9. Gambler Djinn (sixth boss, offers his dice), 1024 × 1024
 
 Our own design: a smug, showy genie who treats the fight as a game of chance. Four poses and a
 background, made with Codex on 2026-12-04. The manifest names them under `bosses.gambler-djinn`.
@@ -409,7 +409,28 @@ can stand there. Low contrast and slightly blurred in the distance, so text and 
 stay readable. No people, no creatures.
 ```
 
-## 10. More bosses later
+## 10. The Djinn's dice, 512 × 512, transparent
+
+For the dice strip (`dice` in the manifest: six faces in order, and the pot). Made with Codex on
+2026-12-04 from this brief. Without them the app draws the die itself.
+
+**`dice/die-1.png` … `dice/die-6.png`**
+
+```text
+One six-sided die seen straight from the front, so the face fills most of the square. Carved
+ivory or bone with rounded corners, a thin gold rim, pips as inset dark-red gems in the standard
+layout. Painted in the same style as the Gambler Djinn's pictures. Identical size, angle and
+lighting in all six files, so they can be swapped during a tumble. No text, no numbers.
+Transparent background.
+```
+
+**`dice/pot.png`**
+
+```text
+A small heap of gold coins on a plum cloth, same painted style. Transparent background.
+```
+
+## 11. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
 edits of idle (plus flying, submerged or burrowed for a boss that moves), and an optional

@@ -6,4 +6,13 @@ export * from "./state";
 export { cardReach, reachOf, type Reach } from "./actions";
 export { previewAttacks, type PreviewAttack } from "./preview";
 export { ARENA_EVENTS } from "./round";
-export { canRespin, WHEEL_BOSS_HEAL, WHEEL_HERO_HEAL, WHEEL_SHIELD_BONUS } from "./wheel";
+export {
+  bustFaces,
+  canCashIn,
+  canRollDice,
+  DICE_BUST_PENALTY,
+  DICE_ENRAGED_FACTOR,
+  DICE_FACES,
+  DICE_MAX_ROLLS,
+  diceGain,
+} from "./dice";

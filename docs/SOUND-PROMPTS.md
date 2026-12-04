@@ -161,23 +161,23 @@ Her spoken lines are in docs/VOICE-LINES.md; these are her sounds. The manifest 
 | `succubus-defeat.mp3` | 3.0 s         | A long fading sigh dissolving into drifting sparkles and soft rose petals falling, then silence.          |
 | `rose-ambience.mp3`   | 20 s, looping | A moonlit rose garden at midnight: crickets, a gentle breeze in leaves, a slow distant music box melody.  |
 
-## Gambler Djinn (sixth boss, spins a wheel)
+## Gambler Djinn (sixth boss, offers his dice)
 
-Our own boss: every round he spins a wheel of fortune, and the heroes may spin again once. His
+Our own boss: every round he offers his dice, and the heroes roll as often as they dare. His
 spoken lines are in docs/VOICE-LINES.md; these are his sounds. The manifest names them under
-`bosses.gambler-djinn.sounds` (wheelSpin, wheelJackpot, wheelBust and cardStolen are new cues).
+`bosses.gambler-djinn.sounds` (diceRoll, diceGood, diceBust and diceCashIn are his own cues).
 
-| File                  | Duration      | Prompt                                                                                                                                               |
-| --------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wheel-spin.mp3`      | 1.3 s         | A big wooden wheel of fortune spinning fast, a ratchet clicking rapidly against pegs, slowing down to one last click.                                |
-| `wheel-jackpot.mp3`   | 1.5 s         | A shower of gold coins pouring onto a wooden table with a bright triumphant casino bell.                                                             |
-| `wheel-bust.mp3`      | 1.2 s         | A comic deflating whoosh as a puff of smoke fizzles out, then one coin spinning to a stop on a table.                                                |
-| `card-stolen.mp3`     | 0.8 s         | A playing card snatched quickly out of a hand, a fast paper swish and a sly little magical poof.                                                     |
-| `djinn-hurt.mp3`      | 0.8 s         | A deep-voiced man's short surprised grunt of pain with a soft puff of smoke.                                                                         |
-| `djinn-scimitar.mp3`  | 0.8 s         | A heavy curved sword slicing through the air with a ringing metallic swish and striking a wooden shield.                                             |
-| `djinn-enrage.mp3`    | 2.5 s         | A djinn bellowing in fury as a whirlwind of sand rises around him, flames crackling, a deep echoing roar.                                            |
-| `djinn-defeat.mp3`    | 3.0 s         | A long groan as a djinn is sucked back into a brass lamp, a whirling whoosh that ends in a metallic clink, then silence.                             |
-| `bazaar-ambience.mp3` | 20 s, looping | A lamp-lit gambling den in a desert palace at night: dice rattling far off, coins clinking, a low murmur of a crowd without words, a small fountain. |
+| File                  | Duration      | Prompt                                                                                                                                                           |
+| --------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `dice-roll.mp3`       | 0.9 s         | A single heavy bone die thrown onto a wooden table: it clatters, tumbles and bounces three times, then comes to rest. Isolated sound effect, no music, no voice. |
+| `dice-good.mp3`       | 0.6 s         | Two gold coins dropped onto a small pile of coins, a bright, pleasant clink. Isolated sound effect, no music, no voice.                                          |
+| `dice-cash-in.mp3`    | 1.5 s         | A shower of gold coins pouring onto a wooden table with a bright triumphant casino bell.                                                                         |
+| `dice-bust.mp3`       | 1.2 s         | A comic deflating whoosh as a puff of smoke fizzles out, then one coin spinning to a stop on a table.                                                            |
+| `djinn-hurt.mp3`      | 0.8 s         | A deep-voiced man's short surprised grunt of pain with a soft puff of smoke.                                                                                     |
+| `djinn-scimitar.mp3`  | 0.8 s         | A heavy curved sword slicing through the air with a ringing metallic swish and striking a wooden shield.                                                         |
+| `djinn-enrage.mp3`    | 2.5 s         | A djinn bellowing in fury as a whirlwind of sand rises around him, flames crackling, a deep echoing roar.                                                        |
+| `djinn-defeat.mp3`    | 3.0 s         | A long groan as a djinn is sucked back into a brass lamp, a whirling whoosh that ends in a metallic clink, then silence.                                         |
+| `bazaar-ambience.mp3` | 20 s, looping | A lamp-lit gambling den in a desert palace at night: dice rattling far off, coins clinking, a low murmur of a crowd without words, a small fountain.             |
 
 ## Attack cards (one sound per boss attack card)
 

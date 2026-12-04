@@ -9,7 +9,14 @@
  */
 import { castDraft, produce } from "immer";
 import { changeStatus } from "./abilities";
-import { chooseHero, chooseStartingHero, pass, playCard, respinWheel } from "./actions";
+import {
+  cashInBossDice,
+  chooseHero,
+  chooseStartingHero,
+  pass,
+  playCard,
+  rollBossDice,
+} from "./actions";
 import { changeHealth, endFight, findHero, reject, Rejection, type Ctx } from "./context";
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
@@ -59,7 +66,7 @@ export function createGame(options: NewGameOptions): GameState {
       guards: [],
       weakSpot: null,
       charge: null,
-      wheel: null,
+      dice: null,
       attackDeck: [],
       attackDiscard: [],
     },
@@ -113,8 +120,10 @@ function handle(ctx: Ctx, command: Command): void {
       return playCard(ctx, command.cardId);
     case "pass":
       return pass(ctx);
-    case "respinWheel":
-      return respinWheel(ctx);
+    case "rollDice":
+      return rollBossDice(ctx);
+    case "cashInDice":
+      return cashInBossDice(ctx);
     case "chooseHero":
       return chooseHero(ctx, command.heroId);
     case "confirm":

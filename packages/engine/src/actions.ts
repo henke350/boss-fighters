@@ -4,9 +4,9 @@ import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
 import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
+import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroChoiceReason, HeroState } from "./state";
-import { canRespin, respin, settleWheel } from "./wheel";
 
 export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   if (ctx.s.status !== "fighting" || ctx.s.prompt.kind !== "chooseStartingHero") {
@@ -26,8 +26,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
   // Our rule: damage that can't reach the boss (and has no guard to hit) is refused, so the
   // card stays in the hand and no action is spent.
   if (cardReach(ctx.s, card) === "blocked") reject("outOfReach");
-  // The wheel of fortune pays out before the first card of the round does anything.
-  settleWheel(ctx);
+  // A pot on the boss's dice is cashed in before the first card of the round does anything.
+  cashInDice(ctx);
+  if (ctx.s.status !== "fighting") return;
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -90,21 +91,26 @@ export function cardReach(state: Pick<GameState, "boss">, card: CardDefinition):
 }
 
 /**
- * Spin the boss's wheel of fortune again (our rule): costs the current hero an Action, once
- * per round, and only before the first card. The new result pays out at once.
+ * Roll the boss's dice (our rule, see dice.ts): the hero whose turn it is, before the first card
+ * of the round, as often as they dare. Costs no Action.
  */
-export function respinWheel(ctx: Ctx): void {
+export function rollBossDice(ctx: Ctx): void {
   const hero = currentHero(ctx);
-  if (!canRespin(ctx.s.boss.wheel) || hero.freePlays > 0) reject("noRespin");
-  spendAction(hero);
-  respin(ctx, hero.id);
-  settleWheel(ctx);
-  finishAction(ctx, hero.id);
+  if (!canRollDice(ctx.s.boss.dice)) reject("noDice");
+  rollDice(ctx, hero.id);
+}
+
+/** Stop rolling and deal the pot to the boss (our rule, see dice.ts). */
+export function cashInBossDice(ctx: Ctx): void {
+  currentHero(ctx);
+  if (!canCashIn(ctx.s.boss.dice)) reject("noDice");
+  cashInDice(ctx);
 }
 
 export function pass(ctx: Ctx): void {
   const hero = currentHero(ctx);
-  settleWheel(ctx);
+  cashInDice(ctx);
+  if (ctx.s.status !== "fighting") return;
   // Passing on a free play (e.g. the top card can't be used) only gives up the free card.
   if (hero.freePlays > 0) hero.freePlays -= 1;
   else spendAction(hero);

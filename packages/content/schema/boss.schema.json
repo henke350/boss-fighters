@@ -673,12 +673,12 @@
                   "properties": {
                     "do": {
                       "type": "string",
-                      "const": "spinWheel"
+                      "const": "offerDice"
                     }
                   },
                   "required": ["do"],
                   "additionalProperties": false,
-                  "description": "The boss spins its wheel of fortune: a random result changes this round. Enraged, it spins twice and keeps the worse one for the heroes."
+                  "description": "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double."
                 }
               ],
               "description": "What the ability does."
