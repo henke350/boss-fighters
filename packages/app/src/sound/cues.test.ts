@@ -1,6 +1,7 @@
 import type { GameEvent } from "@bfc/engine";
 import { describe, expect, it } from "vitest";
-import { cuesFor } from "./cues";
+import { cardInPlay, cuesFor } from "./cues";
+import { hitStyle } from "./hitStyle";
 
 describe("sound cues", () => {
   it("each hit sounds in the rhythm of the damage numbers, the boss groans once", () => {
@@ -13,12 +14,78 @@ describe("sound cues", () => {
     ];
     expect(cuesFor(events)).toEqual([
       { cue: "cardScan", at: 0 },
+      { cue: "hitMelee", at: 0 },
       { cue: "shieldHit", at: 0 },
       { cue: "shieldBreak", at: 80 },
-      { cue: "hitMelee", at: 160 },
       { cue: "bossHurt", at: 280 },
       { cue: "hitMagic", at: 380 },
     ]);
+  });
+
+  it("a card's hits sound like its weapon or spell, with the plain sound as fallback", () => {
+    const names: Record<number, string> = { 1: "Rusty Sword", 2: "Fireball", 3: "Feint" };
+    const cards = { nameOf: (id: number) => names[id], inPlay: null };
+    const hitBy = (cardId: number, source: "melee" | "magic"): GameEvent[] => [
+      { type: "cardPlayed", heroId: "hero-1", cardId },
+      { type: "bossDamaged", amount: 2, source, life: 20 },
+    ];
+    expect(cuesFor(hitBy(1, "melee"), cards)[1]).toEqual({
+      cue: "hitBlade",
+      at: 0,
+      fallback: "hitMelee",
+    });
+    expect(cuesFor(hitBy(2, "magic"), cards)[1]?.cue).toBe("hitFire");
+    expect(cuesFor(hitBy(3, "melee"), cards)[1]).toEqual({ cue: "hitMelee", at: 0 });
+  });
+
+  it("a hit that comes after a choice still sounds like the card that was played", () => {
+    const played: GameEvent[] = [{ type: "cardPlayed", heroId: "hero-1", cardId: 7 }];
+    const later: GameEvent[] = [{ type: "bossDamaged", amount: 2, source: "ranged", life: 9 }];
+    const inPlay = cardInPlay(played, null);
+    expect(inPlay).toBe(7);
+    expect(cuesFor(later, { nameOf: () => "Long Bow", inPlay })[0]?.cue).toBe("hitBow");
+    const next: GameEvent[] = [{ type: "turnStarted", heroId: "hero-2", actionsLeft: 3 }];
+    expect(cardInPlay(next, inPlay)).toBeNull();
+  });
+
+  it("the weapon is heard once when it goes through a shield, and when the shield holds", () => {
+    const cards = { nameOf: () => "Iron Club", inPlay: null };
+    const events: GameEvent[] = [
+      { type: "cardPlayed", heroId: "hero-1", cardId: 1 },
+      { type: "shieldDamaged", damageType: "melee", amount: 3, remaining: 0 },
+      { type: "bossDamaged", amount: 2, source: "melee", life: 20 },
+    ];
+    expect(cuesFor(events, cards).map((c) => c.cue)).toEqual([
+      "cardScan",
+      "hitBlunt",
+      "shieldHit",
+      "bossHurt",
+    ]);
+    expect(cuesFor(events.slice(0, 2), cards).map((c) => c.cue)).toEqual([
+      "cardScan",
+      "hitBlunt",
+      "shieldHit",
+    ]);
+  });
+
+  it("the words in a card's name choose the sound, by damage type", () => {
+    expect(hitStyle("Shadow Blade", "melee")).toBe("hitBlade");
+    expect(hitStyle("Ritual Dagger", "melee")).toBe("hitDagger");
+    expect(hitStyle("Morning Star", "melee")).toBe("hitBlunt");
+    expect(hitStyle("Shoulder Ram", "melee")).toBe("hitBody");
+    expect(hitStyle("Hand Crossbow", "ranged")).toBe("hitCrossbow");
+    expect(hitStyle("Long Bow", "ranged")).toBe("hitBow");
+    expect(hitStyle("Magic Slingshot", "ranged")).toBe("hitStone");
+    expect(hitStyle("Throwing Axe", "ranged")).toBe("hitThrown");
+    expect(hitStyle("Tunnel Blaster", "ranged")).toBe("hitBlast");
+    expect(hitStyle("Murder of Crows", "ranged")).toBe("hitBeast");
+    expect(hitStyle("Lightning Blade", "magic")).toBe("hitLightning");
+    expect(hitStyle("Sunfire", "magic")).toBe("hitFire");
+    expect(hitStyle("Energy Drain", "magic")).toBe("hitShadow");
+    expect(hitStyle("Spirit Spear", "magic")).toBe("hitSpirit");
+    expect(hitStyle("Magic Slingshot", "magic")).toBe("hitArcane");
+    expect(hitStyle("Feint", "melee")).toBe("hitMelee");
+    expect(hitStyle(undefined, "magic")).toBe("hitMagic");
   });
 
   it("each hero hit sounds in turn, named by the attack card that hit them", () => {
