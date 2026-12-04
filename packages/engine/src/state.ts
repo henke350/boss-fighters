@@ -11,6 +11,7 @@ import type {
   DamageType,
   DifficultyLevel,
   StatusKind,
+  WheelResult,
 } from "./definitions";
 import type { RngState } from "./rng";
 
@@ -148,6 +149,8 @@ export interface BossState {
   /** The damage type that deals extra damage, until the next weak spot (our rule). */
   readonly weakSpot: { readonly type: DamageType; readonly bonus: number } | null;
   readonly charge: ChargeState | null;
+  /** This round's wheel of fortune (our rule), or null when the boss has not spun. */
+  readonly wheel: WheelState | null;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
@@ -164,6 +167,15 @@ export interface HeroStats {
 }
 
 export const NO_STATS: HeroStats = { damage: 0, cards: 0, shieldsBroken: 0, bestHit: null };
+
+/** The wheel of fortune's result for this round (our rule, see wheel.ts). */
+export interface WheelState {
+  readonly result: WheelResult;
+  /** The heroes already spun again this round; they may do so once. */
+  readonly respun: boolean;
+  /** The result has paid out: it does so when the first card of the round is played. */
+  readonly settled: boolean;
+}
 
 /** A big attack the boss is charging (our rule). */
 export interface ChargeState {

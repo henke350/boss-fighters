@@ -8,6 +8,7 @@ import type {
   DifficultyLevel,
   HeroTarget,
   StatusKind,
+  WheelResult,
 } from "./definitions";
 import type { FightRules, HeroChoiceReason, RoundPhase } from "./state";
 
@@ -41,6 +42,11 @@ export type Command =
    * no such action; this is a convenience for a hero with nothing useful to play.
    */
   | { readonly type: "pass" }
+  /**
+   * Action phase, before the first card of the round: the current hero spends an Action to
+   * spin the boss's wheel of fortune again (our rule). Once per round.
+   */
+  | { readonly type: "respinWheel" }
   /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
@@ -88,7 +94,9 @@ export type RejectReason =
   /** A card with damage that can't reach the boss where it is (flying, under water). */
   | "outOfReach"
   /** Chivalrous Assistance: you can't take over your own boss attack. */
-  | "notYourself";
+  | "notYourself"
+  /** respinWheel when there is no wheel, it was spun again already, or a card was played. */
+  | "noRespin";
 
 export type GameEvent =
   | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
@@ -244,6 +252,25 @@ export type GameEvent =
       readonly healed: number;
       readonly life: number;
     }
+  /**
+   * The wheel of fortune landed on `result`. `discarded` is the better result an enraged boss
+   * threw away; `respin` and `heroId` say a hero spent an Action to spin again.
+   */
+  | {
+      readonly type: "wheelSpun";
+      readonly result: WheelResult;
+      readonly respin: boolean;
+      readonly discarded?: WheelResult;
+      readonly heroId?: string;
+    }
+  /** The wheel's result pays out now; the events that follow are what it did. */
+  | { readonly type: "wheelSettled"; readonly result: WheelResult }
+  /** Sticky Fingers: this hero loses one hand card, taken blindly at the table. */
+  | { readonly type: "cardStolen"; readonly heroId: string }
+  /** Shuffle: these two heroes swapped their incoming boss attacks. */
+  | { readonly type: "attacksSwapped"; readonly heroIds: readonly [string, string] }
+  /** Bust: the boss's shields are gone for this round. */
+  | { readonly type: "shieldsDropped" }
   | { readonly type: "arenaEvent"; readonly name: string }
   | {
       readonly type: "combo";

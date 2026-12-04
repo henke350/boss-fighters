@@ -25,6 +25,7 @@ import {
 } from "./definitions";
 import { nextInt } from "./rng";
 import type { RoundPhase } from "./state";
+import { spinWheel } from "./wheel";
 
 /** A moment at which boss abilities are checked. */
 export type AbilityMoment =
@@ -205,6 +206,9 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       ctx.emit({ type: "heroCharmed", heroId: target.id });
       return;
     }
+    case "spinWheel":
+      spinWheel(ctx);
+      return;
     case "land": {
       const change = returnToGround(ctx, "air", action.forGood === true);
       if (change === "pinned") ctx.emit({ type: "bossPinned", position: "air" });

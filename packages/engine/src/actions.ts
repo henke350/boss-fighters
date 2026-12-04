@@ -6,6 +6,7 @@ import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./dama
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroChoiceReason, HeroState } from "./state";
+import { canRespin, respin, settleWheel } from "./wheel";
 
 export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   if (ctx.s.status !== "fighting" || ctx.s.prompt.kind !== "chooseStartingHero") {
@@ -25,6 +26,8 @@ export function playCard(ctx: Ctx, cardId: number): void {
   // Our rule: damage that can't reach the boss (and has no guard to hit) is refused, so the
   // card stays in the hand and no action is spent.
   if (cardReach(ctx.s, card) === "blocked") reject("outOfReach");
+  // The wheel of fortune pays out before the first card of the round does anything.
+  settleWheel(ctx);
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -86,8 +89,22 @@ export function cardReach(state: Pick<GameState, "boss">, card: CardDefinition):
   return worst;
 }
 
+/**
+ * Spin the boss's wheel of fortune again (our rule): costs the current hero an Action, once
+ * per round, and only before the first card. The new result pays out at once.
+ */
+export function respinWheel(ctx: Ctx): void {
+  const hero = currentHero(ctx);
+  if (!canRespin(ctx.s.boss.wheel) || hero.freePlays > 0) reject("noRespin");
+  spendAction(hero);
+  respin(ctx, hero.id);
+  settleWheel(ctx);
+  finishAction(ctx, hero.id);
+}
+
 export function pass(ctx: Ctx): void {
   const hero = currentHero(ctx);
+  settleWheel(ctx);
   // Passing on a free play (e.g. the top card can't be used) only gives up the free card.
   if (hero.freePlays > 0) hero.freePlays -= 1;
   else spendAction(hero);

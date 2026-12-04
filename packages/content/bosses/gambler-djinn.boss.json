@@ -1,0 +1,81 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "gambler-djinn",
+  "name": "Gambler Djinn",
+  "life": {
+    "base": 2,
+    "perHero": 22
+  },
+  "attacks": [
+    {
+      "name": "Coin Toss",
+      "value": 4,
+      "copies": 2
+    },
+    {
+      "name": "Scimitar Sweep",
+      "value": 5,
+      "copies": 2
+    },
+    {
+      "name": "Sandstorm",
+      "value": 4,
+      "copies": 2
+    },
+    {
+      "name": "Snake Eyes",
+      "value": 2,
+      "effects": [
+        {
+          "status": "panic",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Cursed Coin",
+      "value": 4,
+      "effects": [
+        {
+          "status": "curse",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "All In",
+      "value": 6
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": {
+      "melee": 3,
+      "ranged": 3,
+      "magic": 4
+    },
+    "perExtraHero": 1
+  },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.175
+  },
+  "enrage": {
+    "round": 6,
+    "attackBonus": 2
+  },
+  "abilities": [
+    {
+      "name": "Wheel of Fortune",
+      "when": {
+        "on": "roundStart",
+        "from": 2
+      },
+      "then": [
+        {
+          "do": "spinWheel"
+        }
+      ]
+    }
+  ]
+}

@@ -667,6 +667,18 @@
                   "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "spinWheel"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss spins its wheel of fortune: a random result changes this round. Enraged, it spins twice and keeps the worse one for the heroes."
                 }
               ],
               "description": "What the ability does."
