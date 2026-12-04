@@ -340,6 +340,7 @@ export function App({ exeCards }: AppProps) {
     player.speak(voiceLinesFor(session.lastEvents));
   }, [player, session.lastEvents]);
   useEffect(() => player.setAmbience(game.status === "fighting"), [player, game.status]);
+  useEffect(() => player.setEnraged(game.boss.enraged), [player, game.boss.enraged]);
   const toggleSound = () => {
     const on = !soundOn;
     setSoundOn(on);

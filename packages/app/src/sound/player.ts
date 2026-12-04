@@ -50,6 +50,7 @@ export class SoundPlayer {
   #enabled: boolean;
   #musicLevel: number;
   #wantAmbience = false;
+  #enraged = false;
   readonly #loops = new Map<LoopCue, Loop>();
 
   constructor(enabled: boolean, musicLevel = MUSIC_LEVEL_DEFAULT) {
@@ -142,6 +143,12 @@ export class SoundPlayer {
     this.#updateLoop("music");
   }
 
+  /** An enraged boss changes to its second, fiercer track (when it has one). */
+  setEnraged(enraged: boolean): void {
+    this.#enraged = enraged;
+    this.#updateLoop("music");
+  }
+
   /** Ambience and music on while a fight is running. */
   setAmbience(on: boolean): void {
     this.#wantAmbience = on;
@@ -227,8 +234,14 @@ export class SoundPlayer {
     return cue === "music" ? (base * this.#musicLevel) / MUSIC_LEVEL_DEFAULT : base;
   }
 
+  /** The file a loop plays now: the music changes track when the boss is enraged. */
+  #loopUrl(cue: LoopCue): string | undefined {
+    const enraged = cue === "music" && this.#enraged ? this.#sounds.musicEnraged?.[0] : undefined;
+    return enraged ?? this.#sounds[cue]?.[0];
+  }
+
   #updateLoop(cue: LoopCue): void {
-    const url = this.#sounds[cue]?.[0];
+    const url = this.#loopUrl(cue);
     const want =
       this.#wantAmbience && this.#enabled && url !== undefined && this.#loopVolume(cue) > 0;
     const playing = this.#loops.get(cue);
@@ -240,7 +253,7 @@ export class SoundPlayer {
     void this.#buffer(url).then((buffer) => {
       // Things may have changed while the file loaded.
       if (!buffer || !this.#master || this.#loops.has(cue)) return;
-      if (this.#sounds[cue]?.[0] !== url || !this.#wantAmbience || !this.#enabled) return;
+      if (this.#loopUrl(cue) !== url || !this.#wantAmbience || !this.#enabled) return;
       if (this.#loopVolume(cue) <= 0) return;
       const source = context.createBufferSource();
       source.buffer = buffer;
