@@ -4,6 +4,7 @@
  * loose, and a hero it has swallowed.
  */
 import {
+  halfShakeAt,
   lastRoundInside,
   roundDamage,
   shakeAt,
@@ -31,6 +32,9 @@ export function CubePanel({ game, cube, sticky, faces }: Props) {
   const needed = shakeAt(sticky, game.heroes.length);
   const dealt = Math.min(needed, roundDamage(game.heroes));
   const roll = cube.lastRoll;
+  // Split in two (our rule): each small cube is shaken on its own, at half the mark.
+  const split = game.boss.lastStand?.kind === "split" ? game.boss.lastStand : null;
+  const halfMark = halfShakeAt(sticky, game.heroes.length);
 
   let status: string;
   if (tumbling) status = "Rolling…";
@@ -54,7 +58,7 @@ export function CubePanel({ game, cube, sticky, faces }: Props) {
 
       <div class="cube-text">
         <p class="arena-title">
-          <span class="arena-label">Inside the cube</span>
+          <span class="arena-label">{split ? "Inside the small cubes" : "Inside the cube"}</span>
           <strong class="arena-name">
             {inside === 0 ? "Nothing" : inside === 1 ? "1 card" : `${inside} cards`}
           </strong>
@@ -62,7 +66,22 @@ export function CubePanel({ game, cube, sticky, faces }: Props) {
         <p class="cube-status" aria-live="polite">
           {status}
         </p>
-        {!cube.shaken && (
+        {split &&
+          split.halves.map((half, index) =>
+            half.life <= 0 ? null : (
+              <p class="cube-shake" key={index}>
+                <span>
+                  {half.shaken
+                    ? `Small cube ${index + 1} is shaken: it can't hold on this round`
+                    : `Shake small cube ${index + 1} loose: ${Math.min(halfMark, half.damageThisRound)} of ${halfMark} damage this round`}
+                </span>
+                {!half.shaken && (
+                  <progress max={halfMark} value={Math.min(halfMark, half.damageThisRound)} />
+                )}
+              </p>
+            ),
+          )}
+        {!split && !cube.shaken && (
           <p class="cube-shake">
             <span>
               Shake it loose: {dealt} of {needed} damage this round
@@ -98,6 +117,7 @@ export function CubePanel({ game, cube, sticky, faces }: Props) {
                 <strong>{cardName(held.cardId)}</strong>
                 <span>
                   {heroName(held.heroId)} ·{" "}
+                  {held.half !== undefined && `small cube ${held.half + 1} · `}
                   {left <= 0 ? "dissolves after this round" : `dissolves in ${left + 1} rounds`}
                 </span>
               </li>

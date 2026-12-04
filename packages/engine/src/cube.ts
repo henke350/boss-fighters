@@ -61,6 +61,13 @@ export function beginCubeRound(ctx: Ctx, round: number): void {
   const cube = (ctx.s.boss.cube ??= castDraft(emptyCube()));
   cube.shaken = false;
   cube.lastRoll = null;
+  const stand = ctx.s.boss.lastStand;
+  if (stand?.kind === "split") {
+    for (const half of stand.halves) {
+      half.shaken = false;
+      half.damageThisRound = 0;
+    }
+  }
   const kept: typeof cube.swallowed = [];
   for (const held of cube.swallowed) {
     if (lastRoundInside(sticky, held.round) >= round) {
@@ -81,6 +88,65 @@ function release(ctx: Ctx, reason: "shaken" | "defeated"): void {
   ctx.emit({ type: "cardsReleased", cards, reason });
 }
 
+/** The cube split in two (see laststand.ts): its cards are shared out, a swallowed hero is free. */
+export function splitCube(ctx: Ctx): void {
+  const cube = ctx.s.boss.cube;
+  if (!cube) return;
+  cube.swallowed.forEach((held, index) => {
+    held.half = index % 2;
+  });
+  cube.shaken = false;
+  const held = cube.engulfed;
+  if (held) {
+    cube.engulfed = null;
+    ctx.emit({ type: "heroFreed", heroId: held.heroId });
+  }
+}
+
+/** One half gives back the cards it holds. */
+export function releaseFromHalf(ctx: Ctx, half: number, reason: "shaken" | "defeated"): void {
+  const cube = ctx.s.boss.cube;
+  if (!cube) return;
+  const mine = cube.swallowed.filter((held) => held.half === half);
+  if (mine.length === 0) return;
+  cube.swallowed = cube.swallowed.filter((held) => held.half !== half);
+  const cards = mine.map(({ heroId, cardId }) => ({ heroId, cardId }));
+  ctx.emit({ type: "cardsReleased", cards, reason });
+}
+
+/** Damage in one round that shakes one half of a split cube: half the usual, rounded up. */
+export function halfShakeAt(sticky: BossStickyDefinition, heroes: number): number {
+  return Math.ceil(shakeAt(sticky, heroes) / 2);
+}
+
+/**
+ * After a card on a split cube: a half that took enough this round is shaken, then the die
+ * is rolled for a melee card that hit a half which can still grip.
+ */
+function afterCardOnHalves(ctx: Ctx, heroId: string, cardId: number): void {
+  const sticky = ctx.boss.sticky;
+  const cube = ctx.s.boss.cube;
+  const stand = ctx.s.boss.lastStand;
+  if (!sticky || !cube || stand?.kind !== "split") return;
+  const mark = halfShakeAt(sticky, ctx.s.heroes.length);
+  stand.halves.forEach((half, index) => {
+    if (half.life <= 0 || half.shaken || half.damageThisRound < mark) return;
+    half.shaken = true;
+    ctx.emit({ type: "halfShaken", half: index });
+    releaseFromHalf(ctx, index, "shaken");
+  });
+  const hit = stand.lastHit === null ? undefined : stand.halves[stand.lastHit];
+  if (stand.lastHit === null || !hit || hit.life <= 0 || hit.shaken) return;
+  if (!isMeleeCard(ctx.cards[cardId])) return;
+  const [face, rng] = nextInt(ctx.s.rng, 1, STICKY_DIE_FACES);
+  ctx.s.rng = rng;
+  const stuck = face <= stickyFaces(sticky, ctx.s.boss.enraged);
+  cube.rolls += 1;
+  cube.lastRoll = { face, stuck, heroId, cardId };
+  if (stuck) cube.swallowed.push({ heroId, cardId, round: ctx.s.round, half: stand.lastHit });
+  ctx.emit({ type: "stickyRolled", heroId, cardId, face, stuck });
+}
+
 /** The cube died: everything it still holds comes back. */
 export function emptyCubeOnDefeat(ctx: Ctx): void {
   release(ctx, "defeated");
@@ -94,6 +160,10 @@ export function afterCardOnCube(ctx: Ctx, heroId: string, cardId: number): void 
   const sticky = ctx.boss.sticky;
   const cube = ctx.s.boss.cube;
   if (!sticky || !cube || ctx.s.status !== "fighting") return;
+  if (ctx.s.boss.lastStand?.kind === "split") {
+    afterCardOnHalves(ctx, heroId, cardId);
+    return;
+  }
 
   if (!cube.shaken && roundDamage(ctx.s.heroes) >= shakeAt(sticky, ctx.s.heroes.length)) {
     cube.shaken = true;

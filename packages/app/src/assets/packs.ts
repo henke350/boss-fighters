@@ -50,6 +50,8 @@ export interface BossArt {
    * with its tip at the top. The scene bends and sways them; with none, they are drawn in code.
    */
   readonly guards: readonly string[];
+  /** A picture of one of the boss's small helpers: a hatchling, or one half of a split boss. */
+  readonly minion: string | null;
 }
 
 /** Sound URLs by cue: one, or several the player takes turns between. Never an empty list. */
@@ -77,6 +79,7 @@ interface Manifest {
     {
       readonly background?: string;
       readonly guards?: readonly string[];
+      readonly minion?: string;
       readonly poses?: FileMap<Pose>;
       readonly sounds?: SoundFiles;
       readonly voice?: Record<string, string>;
@@ -183,6 +186,7 @@ export function bossArt(bossId: string): BossArt | null {
       background: resolve(source, entry.background) ?? found?.background ?? null,
       poses: { ...found?.poses, ...resolveAll(source, POSES, entry.poses) },
       guards: guards.length > 0 ? guards : (found?.guards ?? []),
+      minion: resolve(source, entry.minion) ?? found?.minion ?? null,
     };
   }
   return found;

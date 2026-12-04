@@ -205,4 +205,24 @@ describe("sounds of a last stand", () => {
       { cue: "bossReturned", at: 900 },
     ]);
   });
+
+  it("the young and the two halves each have their sounds", () => {
+    const brood: GameEvent[] = [
+      { type: "broodCalled", name: "Hatchling", count: 2, life: 4, bite: 1 },
+      { type: "broodBit", heroId: "hero-1", amount: 1 },
+      { type: "broodDefeated" },
+    ];
+    expect(cuesFor(brood).map((c) => c.cue)).toEqual(["broodCalled", "broodBite", "broodDefeated"]);
+    const halves: GameEvent[] = [
+      { type: "bossSplit", life: 8 },
+      { type: "halfDamaged", half: 0, amount: 8, life: 0, source: "ranged" },
+      { type: "halfDestroyed", half: 0 },
+    ];
+    expect(cuesFor(halves).map((c) => c.cue)).toEqual([
+      "bossSplit",
+      "hitRanged",
+      "bossHurt",
+      "halfDestroyed",
+    ]);
+  });
 });

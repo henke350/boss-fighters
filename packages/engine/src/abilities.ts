@@ -25,7 +25,7 @@ import {
 } from "./definitions";
 import { engulf } from "./cube";
 import { offerDice } from "./dice";
-import { awaitingLastRoll, meltingDown } from "./laststand";
+import { awaitingLastRoll, meltingDown, splitInTwo } from "./laststand";
 import { nextInt } from "./rng";
 import type { RoundPhase } from "./state";
 
@@ -42,7 +42,8 @@ const BEFORE_ATTACK: readonly RoundPhase[] = ["planning", "shield", "action"];
 /** Fire every boss ability whose trigger matches this moment, in the order of the boss file. */
 export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
   // A boss making its last stand has stopped everything else.
-  if (meltingDown(ctx.s.boss) || awaitingLastRoll(ctx.s.boss)) return;
+  const boss = ctx.s.boss;
+  if (meltingDown(boss) || awaitingLastRoll(boss) || splitInTwo(boss)) return;
   const abilities = ctx.boss.abilities ?? [];
   abilities.forEach((ability, index) => {
     if (ctx.s.status !== "fighting") return;
@@ -218,6 +219,16 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       boss.veiled = true;
       ctx.emit({ type: "bossVeiled" });
       return;
+    case "callBrood": {
+      if (boss.brood) return;
+      const { name, perHero } = action.guards;
+      const life = scaleByDifficulty(ctx, action.guards.life);
+      const count = perHero * ctx.s.heroes.length;
+      boss.guards = Array.from({ length: count }, () => ({ name, life, startingLife: life }));
+      boss.brood = { bite: action.bite };
+      ctx.emit({ type: "broodCalled", name, count, life, bite: action.bite });
+      return;
+    }
     case "engulf":
       engulf(ctx, action.damage, action.freeAt);
       return;
@@ -255,6 +266,21 @@ function raiseGuards(ctx: Ctx, guards: GuardsDefinition | undefined): void {
   const count = perHero * ctx.s.heroes.length;
   ctx.s.boss.guards = Array.from({ length: count }, () => ({ name, life, startingLife: life }));
   ctx.emit({ type: "guardsRose", name, count, life });
+}
+
+/** Round start, once attacks are planned: every one of the boss's young bites a random hero. */
+export function broodBites(ctx: Ctx): void {
+  const brood = ctx.s.boss.brood;
+  if (!brood || ctx.s.heroes.length === 0) return;
+  for (const guard of ctx.s.boss.guards) {
+    if (guard.life <= 0) continue;
+    const [index, rng] = nextInt(ctx.s.rng, 0, ctx.s.heroes.length - 1);
+    ctx.s.rng = rng;
+    const hero = ctx.s.heroes[index];
+    if (!hero) continue;
+    ctx.emit({ type: "broodBit", heroId: hero.id, amount: brood.bite });
+    strengthenAttack(ctx, hero.id, brood.bite);
+  }
 }
 
 /** The hero who dealt the most damage last round (ties: random), or none if nobody did. */

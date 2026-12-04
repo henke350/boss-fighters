@@ -21,7 +21,7 @@ import { changeHealth, endFight, findHero, reject, Rejection, type Ctx } from ".
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
-import { awaitingLastRoll, rollLastDie } from "./laststand";
+import { aimAt, awaitingLastRoll, rollLastDie } from "./laststand";
 import { confirm } from "./round";
 import { addHero, removeHero, startFight } from "./setup";
 import { DEFAULT_RULES, type GameState } from "./state";
@@ -69,6 +69,7 @@ export function createGame(options: NewGameOptions): GameState {
       charge: null,
       dice: null,
       cube: null,
+      brood: null,
       lastStand: null,
       veiled: false,
       attackDeck: [],
@@ -120,6 +121,8 @@ function handle(ctx: Ctx, command: Command): void {
   switch (command.type) {
     case "rollLastDie":
       return rollLastDie(ctx);
+    case "aimAt":
+      return aimAt(ctx, command.half);
     case "addHero":
       return addHero(ctx, command.name, command.heroCardId, command.classCardId);
     case "removeHero":

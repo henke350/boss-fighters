@@ -180,6 +180,7 @@ export function simulateFight(setup: FightSetup): FightResult {
     for (const e of events) {
       if (e.type === "shieldDamaged") value += e.amount * 0.35;
       else if (e.type === "guardDamaged") value += e.amount * 0.8;
+      else if (e.type === "coreDamaged" || e.type === "halfDamaged") value += e.amount;
       else if (e.type === "chargeBroken") value += 4;
       else if (e.type === "bossPoisoned") value += e.added * 2.5;
       else if (e.type === "extraActions") value += e.actions * 2.5;

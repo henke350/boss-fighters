@@ -141,6 +141,7 @@
         "defeated": "bosses/ash-wyvern/defeated.png",
         "flying": "bosses/ash-wyvern/flying.png"
       },
+      "minion": "bosses/ash-wyvern/hatchling.png",
       "sounds": {
         "bossTakeOff": "sounds/wing-takeoff.mp3",
         "bossLand": "sounds/wyvern-land.mp3",
@@ -148,6 +149,9 @@
         "bossAttack": "sounds/fire-breath.mp3",
         "bossEnraged": "sounds/wyvern-roar.mp3",
         "bossDefeated": "sounds/wyvern-defeat.mp3",
+        "broodCalled": "sounds/wyvern-hatchlings.mp3",
+        "broodBite": "sounds/hatchling-bite.mp3",
+        "broodDefeated": "sounds/wyvern-brood-lost.mp3",
         "music": "sounds/crag-music.mp3",
         "musicEnraged": "sounds/crag-music-enraged.mp3",
         "ambience": "sounds/crag-ambience.mp3"
@@ -155,6 +159,7 @@
       "voice": {
         "Inferno": "voice/wyvern-inferno.mp3",
         "Broken Wings": "voice/wyvern-broken-wings.mp3",
+        "The Mother's Cry": "voice/wyvern-mothers-cry.mp3",
         "taunt 1": "voice/wyvern-taunt-1.mp3",
         "taunt 2": "voice/wyvern-taunt-2.mp3",
         "taunt 3": "voice/wyvern-taunt-3.mp3"
@@ -307,6 +312,7 @@
         "enraged": "bosses/glutton-cube/enraged.png",
         "defeated": "bosses/glutton-cube/defeated.png"
       },
+      "minion": "bosses/glutton-cube/small-cube.png",
       "sounds": {
         "diceRoll": "sounds/dice-roll.mp3",
         "cardStuck": "sounds/card-stuck.mp3",
@@ -320,6 +326,8 @@
         "bossAttack": "sounds/cube-slam.mp3",
         "bossEnraged": "sounds/cube-enrage.mp3",
         "bossDefeated": "sounds/cube-defeat.mp3",
+        "bossSplit": "sounds/cube-split.mp3",
+        "halfDestroyed": "sounds/cube-half-pop.mp3",
         "music": "sounds/dungeon-music.mp3",
         "musicEnraged": "sounds/dungeon-music-enraged.mp3",
         "ambience": "sounds/dungeon-ambience.mp3"
@@ -331,6 +339,7 @@
         "cube:shaken": "voice/cube-shaken.mp3",
         "cube:dissolved": "voice/cube-dissolved.mp3",
         "cube:freed": "voice/cube-freed.mp3",
+        "stand:split": "voice/cube-split.mp3",
         "enraged": "voice/cube-enraged.mp3",
         "defeated": "voice/cube-defeated.mp3",
         "heroesFallen": "voice/cube-heroes-fallen.mp3",

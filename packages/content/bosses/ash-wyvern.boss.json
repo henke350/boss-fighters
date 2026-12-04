@@ -163,6 +163,28 @@
       ]
     },
     {
+      "name": "The Mother's Cry",
+      "when": {
+        "on": "lifeAtMost",
+        "percent": 40
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Ash Wyvern shrieks, and its hatchlings come out of the smoke. Nothing reaches the mother while one of them lives."
+        },
+        {
+          "do": "callBrood",
+          "guards": {
+            "name": "Hatchling",
+            "perHero": 1,
+            "life": 4
+          },
+          "bite": 1
+        }
+      ]
+    },
+    {
       "name": "Broken Wings",
       "when": {
         "on": "lifeAtMost",

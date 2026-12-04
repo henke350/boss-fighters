@@ -73,6 +73,12 @@ export const SOUND_CUES = [
   "bossReturned",
   // The boss's numbers become unreadable.
   "veil",
+  // The boss's young arrive, bite and are gone; a boss bursts in two and loses a half.
+  "broodCalled",
+  "broodBite",
+  "broodDefeated",
+  "bossSplit",
+  "halfDestroyed",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -311,6 +317,30 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
         add("diceRoll", 0, true);
         at = Math.max(at, DICE_TUMBLE);
         if (event.returns) add("bossReturned", at);
+        break;
+      case "bossSplit":
+        add("bossSplit", at + HURT_DELAY);
+        break;
+      case "halfDamaged":
+        if (!swung) hit(event.source === "direct" ? "magic" : event.source, true);
+        swung = false;
+        add("bossHurt", at + HURT_DELAY);
+        at += HIT_GAP;
+        break;
+      case "halfDestroyed":
+        add("halfDestroyed", at);
+        break;
+      case "halfShaken":
+        add("cubeShaken", at);
+        break;
+      case "broodCalled":
+        add("broodCalled", at + HURT_DELAY);
+        break;
+      case "broodBit":
+        add("broodBite");
+        break;
+      case "broodDefeated":
+        add("broodDefeated", at);
         break;
       case "bossVeiled":
         add("veil", at);

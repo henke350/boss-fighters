@@ -152,6 +152,8 @@ export interface BossState {
   readonly dice: DiceState | null;
   /** What a sticky boss holds (our rule, see cube.ts), or null for every other boss. */
   readonly cube: CubeState | null;
+  /** The boss's young stand in front of it (our rule): `bite` per living one each round. */
+  readonly brood: { readonly bite: number } | null;
   /** The boss's last stand (our rule, see laststand.ts); null until it reaches 0 life. */
   readonly lastStand: LastStandState | null;
   /** The app hides the boss's numbers from the players (our rule). */
@@ -211,7 +213,28 @@ export type LastStandState =
       readonly face: number | null;
       /** The Attack phase was due while the roll was open; it runs if the boss returns. */
       readonly attackWaiting: boolean;
+    }
+  | {
+      readonly kind: "split";
+      /** The two halves the boss burst into; a destroyed one stays with life 0. */
+      readonly halves: readonly HalfState[];
+      /** The half the heroes' cards hit; the players may change it. */
+      readonly aim: number;
+      /** The half the card in play has hit, for the sticky die. */
+      readonly lastHit: number | null;
+      /** The card that split the boss is still resolving: its damage is lost. */
+      readonly sealed: boolean;
     };
+
+/** One half of a boss that split in two (our rule). */
+export interface HalfState {
+  readonly life: number;
+  readonly startingLife: number;
+  /** Damage it took this round, for shaking its cards loose. */
+  readonly damageThisRound: number;
+  /** Shaken this round: it gave its cards back and can't grip until the next round. */
+  readonly shaken: boolean;
+}
 
 /** What a sticky boss has swallowed (our rule, see cube.ts). */
 export interface CubeState {
@@ -220,6 +243,8 @@ export interface CubeState {
     readonly heroId: string;
     readonly cardId: number;
     readonly round: number;
+    /** Once the boss has split: which half holds the card. */
+    readonly half?: number;
   }[];
   /** The heroes shook it this round: it gave everything back and can't grip until next round. */
   readonly shaken: boolean;

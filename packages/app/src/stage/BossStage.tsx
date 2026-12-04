@@ -24,6 +24,8 @@ interface Props {
   readonly moments: Moments;
   /** Changes with every command, so the same effect can play twice in a row. */
   readonly beat: number;
+  /** Aim at one half of a split boss (our rule). */
+  readonly onAim: (half: number) => void;
 }
 
 /** Code-drawn stand-ins for bosses that have no pictures yet. Others use the golem. */
@@ -66,10 +68,15 @@ const SHARDS = [
 ] as const;
 
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
-export function BossStage({ bossId, boss, phase, events, moments, beat }: Props) {
+export function BossStage({ bossId, boss, phase, events, moments, beat, onAim }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   // A last stand (our rule): the exposed core takes the place of the boss's life.
   const core = boss.lastStand?.kind === "meltdown" ? boss.lastStand : null;
+  // Split in two (our rule): two halves, each with its own life, one of them aimed at.
+  const split = boss.lastStand?.kind === "split" ? boss.lastStand : null;
+  const halvesHit = new Set(
+    events.flatMap((event) => (event.type === "halfDamaged" ? [event.half] : [])),
+  );
   // Veiled (our rule): the players may no longer read its life or shields.
   const veiled = boss.veiled;
   const sceneRef = useRef<BossScene | null>(null);
@@ -95,8 +102,9 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
   }, [boss.position, art]);
 
   useEffect(() => {
-    sceneRef.current?.setGuards(boss.guards.map((guard) => guard.life));
-  }, [boss.guards, art]);
+    // The scene draws the guards of a sunk boss; a brood is shown as pictures on top instead.
+    sceneRef.current?.setGuards(boss.brood ? [] : boss.guards.map((guard) => guard.life));
+  }, [boss.guards, boss.brood, art]);
 
   useEffect(() => {
     sceneRef.current?.setCharging(boss.charge !== null || core !== null);
@@ -121,7 +129,7 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
 
   return (
     <section
-      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""}`}
+      class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""} ${split ? "stage-split" : ""}`}
       style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
       aria-label={`${boss.name}, ${veiled ? "unreadable" : core ? `core ${core.life}` : boss.life} life${boss.enraged ? ", enraged" : ""}${where ? `, ${where.toLowerCase()}` : ""}`}
     >
@@ -132,25 +140,33 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
           {boss.enraged && <span class="boss-enraged">Enraged</span>}
           {where && <span class={`boss-where where-${boss.position}`}>{where}</span>}
         </h1>
-        <p class="boss-life">
-          <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
-            {veiled ? <Glyphs /> : life}
-          </span>
-          <span class="life-of">
-            {veiled
-              ? "life, unreadable"
-              : core
-                ? `of ${fullLife} core life`
-                : `of ${fullLife} life`}
-          </span>
-        </p>
-        <div
-          class={`life-bar${veiled ? " life-veiled" : ""}${core ? " life-core" : ""}`}
-          aria-hidden="true"
-        >
-          <div class="life-lost" style={{ width: `${lifeShare * 100}%` }} />
-          <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
-        </div>
+        {split ? (
+          <p class="boss-life">
+            <span class="life-of">Split in two: destroy both small cubes</span>
+          </p>
+        ) : (
+          <>
+            <p class="boss-life">
+              <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
+                {veiled ? <Glyphs /> : life}
+              </span>
+              <span class="life-of">
+                {veiled
+                  ? "life, unreadable"
+                  : core
+                    ? `of ${fullLife} core life`
+                    : `of ${fullLife} life`}
+              </span>
+            </p>
+            <div
+              class={`life-bar${veiled ? " life-veiled" : ""}${core ? " life-core" : ""}`}
+              aria-hidden="true"
+            >
+              <div class="life-lost" style={{ width: `${lifeShare * 100}%` }} />
+              <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
+            </div>
+          </>
+        )}
         {boss.poison > 0 && (
           <p class="boss-poison">
             <Tip
@@ -189,20 +205,64 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
           />
         ))}
       </ul>
+      {split && (
+        <ul class="halves" aria-label="The two small cubes">
+          {split.halves.map((half, index) => {
+            const gone = half.life <= 0;
+            const aimed = !gone && split.aim === index;
+            const hit = halvesHit.has(index);
+            return (
+              <li key={hit ? `${index}-${beat}` : index}>
+                <button
+                  type="button"
+                  class={`half${aimed ? " half-aimed" : ""}${gone ? " half-gone" : ""}${hit ? " half-hit" : ""}`}
+                  disabled={gone}
+                  aria-pressed={aimed}
+                  onClick={() => onAim(index)}
+                >
+                  {art?.minion ? (
+                    <img class="half-art" src={art.minion} alt="" />
+                  ) : (
+                    <span class="half-art half-drawn" aria-hidden="true" />
+                  )}
+                  <span class="half-name">Small cube {index + 1}</span>
+                  <span class="half-life">
+                    {gone ? "Destroyed" : `${half.life} of ${half.startingLife} life`}
+                  </span>
+                  <span class="half-bar" aria-hidden="true">
+                    <span style={{ width: `${(half.life / half.startingLife) * 100}%` }} />
+                  </span>
+                  <span class="half-aim">
+                    {gone ? "" : aimed ? "Your cards hit this one" : "Tap to aim here"}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {boss.guards.length > 0 && (
-        <ul class="guards" aria-label={`${boss.guards[0]?.name ?? "Guard"}s`}>
+        <ul
+          class={`guards${boss.brood ? " guards-brood" : ""}`}
+          aria-label={`${boss.guards[0]?.name ?? "Guard"}s`}
+        >
           {boss.guards.map((guard, index) => {
             const hit = guardsHit.has(index);
             return (
               <li
                 key={hit ? `${index}-${beat}` : index}
-                class={`guard ${guard.life === 0 ? "guard-cut" : ""} ${hit ? "guard-hit" : ""}`}
+                class={`guard ${guard.life === 0 ? "guard-cut" : ""} ${hit ? "guard-hit" : ""} ${boss.brood ? "guard-brood" : ""}`}
               >
+                {boss.brood && art?.minion && <img class="guard-art" src={art.minion} alt="" />}
                 <span class="guard-name">
                   {guard.name} {index + 1}
                 </span>
                 <span class="guard-life">
-                  {guard.life === 0 ? "Cut" : `${guard.life} of ${guard.startingLife}`}
+                  {guard.life === 0
+                    ? boss.brood
+                      ? "Down"
+                      : "Cut"
+                    : `${guard.life} of ${guard.startingLife}`}
                 </span>
               </li>
             );

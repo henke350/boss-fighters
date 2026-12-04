@@ -185,18 +185,25 @@ Our own rule: each boss has one surprise late in the fight (see
 docs/superpowers/specs/2026-12-04-boss-surprises-design.md). The Training Golem's core counts
 down at 0 life (`meltdownStart`, `coreTick`, `coreExplode`, `coreDefused`), the Gambler Djinn
 stakes his life on one die (`lastRoll`, `bossReturned`; the die is `dice-roll.mp3`), and
-Cthulhu's numbers become unreadable (`veil`). Each is named under its boss's `sounds` in the
+Cthulhu's numbers become unreadable (`veil`). The Ash Wyvern calls her hatchlings
+(`broodCalled`, `broodBite`, `broodDefeated`) and the Glutton Cube bursts into two small cubes
+at 0 life (`bossSplit`, `halfDestroyed`). Each is named under its boss's `sounds` in the
 manifest.
 
-| File                     | Duration | Prompt                                                                                                                                                        |
-| ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `golem-core-alarm.mp3`   | 2.0 s    | A stone golem's chest cracking open with a grinding crunch, then a rising magical whine and a harsh warning hum. Isolated sound effect, no music, no voice.   |
-| `golem-core-tick.mp3`    | 1.2 s    | A glowing magical core pulsing faster: three rising hums, each ending in a sharp electric crackle. Isolated sound effect, no music, no voice.                 |
-| `golem-core-explode.mp3` | 2.5 s    | A huge magical explosion of stone and fire: a deep boom, then rubble and gravel raining down. Isolated sound effect, no music, no voice.                      |
-| `golem-core-defused.mp3` | 1.5 s    | A humming magical core powering down, its pitch falling to silence, then one small puff of steam. Isolated sound effect, no music, no voice.                  |
-| `djinn-last-roll.mp3`    | 2.0 s    | A tense roll on a hand drum with a shimmering magical swell, building and ending held, unresolved. Isolated sound effect, no music, no voice.                 |
-| `djinn-return.mp3`       | 1.8 s    | A burst of magical smoke and a whoosh of sand as a genie reappears, with bright chiming coins. Isolated sound effect, no music, no voice.                     |
-| `cthulhu-veil.mp3`       | 2.5 s    | Reality warping: a deep underwater groan swelling into overlapping reversed whispers, then sudden muffled silence. Isolated sound effect, no music, no voice. |
+| File                     | Duration | Prompt                                                                                                                                                                              |
+| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `golem-core-alarm.mp3`   | 2.0 s    | A stone golem's chest cracking open with a grinding crunch, then a rising magical whine and a harsh warning hum. Isolated sound effect, no music, no voice.                         |
+| `golem-core-tick.mp3`    | 1.2 s    | A glowing magical core pulsing faster: three rising hums, each ending in a sharp electric crackle. Isolated sound effect, no music, no voice.                                       |
+| `golem-core-explode.mp3` | 2.5 s    | A huge magical explosion of stone and fire: a deep boom, then rubble and gravel raining down. Isolated sound effect, no music, no voice.                                            |
+| `golem-core-defused.mp3` | 1.5 s    | A humming magical core powering down, its pitch falling to silence, then one small puff of steam. Isolated sound effect, no music, no voice.                                        |
+| `djinn-last-roll.mp3`    | 2.0 s    | A tense roll on a hand drum with a shimmering magical swell, building and ending held, unresolved. Isolated sound effect, no music, no voice.                                       |
+| `djinn-return.mp3`       | 1.8 s    | A burst of magical smoke and a whoosh of sand as a genie reappears, with bright chiming coins. Isolated sound effect, no music, no voice.                                           |
+| `cthulhu-veil.mp3`       | 2.5 s    | Reality warping: a deep underwater groan swelling into overlapping reversed whispers, then sudden muffled silence. Isolated sound effect, no music, no voice.                       |
+| `wyvern-hatchlings.mp3`  | 2.2 s    | A dragon's long piercing call echoing over rock, answered by several small shrill reptile chirps and a flutter of little leathery wings. Isolated sound effect, no music, no voice. |
+| `hatchling-bite.mp3`     | 0.8 s    | A small reptile's quick shrill squeak and a sharp snapping bite. Isolated sound effect, no music, no voice.                                                                         |
+| `wyvern-brood-lost.mp3`  | 2.0 s    | A last small reptile squeal cut short, then a huge dragon's furious, grieving roar. Isolated sound effect, no music, no voice.                                                      |
+| `cube-split.mp3`         | 1.8 s    | A big block of jelly tearing itself wetly in two: a long stretching squelch, a rubbery snap, then two smaller wobbling plops. Isolated sound effect, no music, no voice.            |
+| `cube-half-pop.mp3`      | 1.2 s    | A small blob of jelly bursting with a wet pop and a spatter of slime on stone. Isolated sound effect, no music, no voice.                                                           |
 
 ## Glutton Cube (seventh boss, swallows melee cards)
 

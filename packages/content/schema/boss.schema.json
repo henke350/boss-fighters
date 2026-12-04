@@ -685,6 +685,48 @@
                   "properties": {
                     "do": {
                       "type": "string",
+                      "const": "callBrood"
+                    },
+                    "guards": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "e.g. Tentacle"
+                        },
+                        "perHero": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "How many per hero."
+                        },
+                        "life": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "Life of each, scaled by difficulty."
+                        }
+                      },
+                      "required": ["name", "perHero", "life"],
+                      "additionalProperties": false
+                    },
+                    "bite": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991,
+                      "description": "Added to a random hero's attack per living one, every round."
+                    }
+                  },
+                  "required": ["do", "guards", "bite"],
+                  "additionalProperties": false,
+                  "description": "The boss calls its young: while one lives, every hit of every type goes into them and none reaches the boss, and each one bites a random hero at the start of every round."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
                       "const": "veil"
                     }
                   },
@@ -821,6 +863,24 @@
           "required": ["kind", "returnFaces", "returnLifePerHero"],
           "additionalProperties": false,
           "description": "One hero rolls a die: the boss is defeated, or comes back enraged with a little life."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "split"
+            },
+            "lifePerHero": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Life of each of the two halves, per hero."
+            }
+          },
+          "required": ["kind", "lifePerHero"],
+          "additionalProperties": false,
+          "description": "The boss bursts into two halves; the players choose which one to hit, and both must be destroyed."
         }
       ]
     }

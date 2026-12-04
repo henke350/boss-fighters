@@ -406,6 +406,16 @@ export const abilityActionSchema = z
         "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double.",
       ),
     z
+      .object({
+        do: z.literal("callBrood"),
+        guards: guardsSchema,
+        bite: positive.describe("Added to a random hero's attack per living one, every round."),
+      })
+      .strict()
+      .describe(
+        "The boss calls its young: while one lives, every hit of every type goes into them and none reaches the boss, and each one bites a random hero at the start of every round.",
+      ),
+    z
       .object({ do: z.literal("veil") })
       .strict()
       .describe(
@@ -524,6 +534,15 @@ export const bossFileSchema = z
           .strict()
           .describe(
             "One hero rolls a die: the boss is defeated, or comes back enraged with a little life.",
+          ),
+        z
+          .object({
+            kind: z.literal("split"),
+            lifePerHero: positive.describe("Life of each of the two halves, per hero."),
+          })
+          .strict()
+          .describe(
+            "The boss bursts into two halves; the players choose which one to hit, and both must be destroyed.",
           ),
       ])
       .optional()

@@ -16,8 +16,10 @@ export {
   DICE_MAX_ROLLS,
   diceGain,
 } from "./dice";
-export { awaitingLastRoll, LAST_ROLL_FACES, meltingDown } from "./laststand";
+export { awaitingLastRoll, LAST_ROLL_FACES, meltingDown, splitInTwo } from "./laststand";
+export { broodStanding } from "./damage";
 export {
+  halfShakeAt,
   isMeleeCard,
   lastRoundInside,
   roundDamage,

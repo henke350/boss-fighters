@@ -2,11 +2,11 @@
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
-import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
+import { broodStanding, damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { afterCardOnCube } from "./cube";
 import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
-import { awaitingLastRoll, unsealCore } from "./laststand";
+import { awaitingLastRoll, meltingDown, splitInTwo, unsealLastStand } from "./laststand";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroChoiceReason, HeroState } from "./state";
 
@@ -32,7 +32,7 @@ export function playCard(ctx: Ctx, cardId: number): void {
   cashInDice(ctx);
   // The pot ended the fight, or brought the boss to its last die: this card is not played.
   if (ctx.s.status !== "fighting" || awaitingLastRoll(ctx.s.boss)) return;
-  unsealCore(ctx);
+  unsealLastStand(ctx);
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -78,6 +78,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
 export type Reach = "boss" | "guard" | "blocked";
 
 export function reachOf(state: Pick<GameState, "boss">, damageType: DamageType): Reach {
+  // A core or two halves can always be hit; the boss's young take every hit themselves.
+  if (meltingDown(state.boss) || splitInTwo(state.boss)) return "boss";
+  if (broodStanding(state.boss)) return "guard";
   if (!OUT_OF_REACH[state.boss.position].includes(damageType)) return "boss";
   return state.boss.guards.some((guard) => guard.life > 0) ? "guard" : "blocked";
 }
