@@ -23,6 +23,7 @@ import {
   type ItemCardDefinition,
   type StatusKind,
 } from "./definitions";
+import { engulf } from "./cube";
 import { offerDice } from "./dice";
 import { nextInt } from "./rng";
 import type { RoundPhase } from "./state";
@@ -208,6 +209,9 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     }
     case "offerDice":
       offerDice(ctx);
+      return;
+    case "engulf":
+      engulf(ctx, action.damage, action.freeAt);
       return;
     case "land": {
       const change = returnToGround(ctx, "air", action.forGood === true);

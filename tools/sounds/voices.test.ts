@@ -19,6 +19,7 @@ const BOSS_ID: Record<string, string> = {
   "Training Golem": "training-golem",
   Succubus: "succubus",
   "Gambler Djinn": "gambler-djinn",
+  "Glutton Cube": "glutton-cube",
 };
 
 describe("narrator voice lines", () => {

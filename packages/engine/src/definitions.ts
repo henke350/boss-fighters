@@ -305,7 +305,13 @@ export type AbilityAction =
    * The boss offers its dice for this round (our rule): the heroes may push their luck for
    * damage past its shields, at the risk of stronger attacks. See dice.ts.
    */
-  | { readonly do: "offerDice" };
+  | { readonly do: "offerDice" }
+  /**
+   * The boss swallows a hero, chosen at random (our rule): they take `damage` every Attack
+   * phase until the heroes have dealt `freeAt` damage to the boss. Both scale with difficulty.
+   * Ignored while a hero is already inside. See cube.ts.
+   */
+  | { readonly do: "engulf"; readonly damage: number; readonly freeAt: number };
 
 /** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
 export interface GuardsDefinition {
@@ -337,6 +343,20 @@ export interface BossAbilityDefinition {
   readonly once?: boolean;
 }
 
+/**
+ * A sticky boss swallows melee cards (our rule, see cube.ts): after a card with melee damage a
+ * die is rolled, and on `faces` of its six faces (`enragedFaces` once enraged) the card stays in
+ * the boss. `shakeAt` damage in one round (plus `shakeAtPerExtraHero` per hero above two) gets
+ * every card back. A card is lost for the fight after `holdRounds` full rounds inside.
+ */
+export interface BossStickyDefinition {
+  readonly faces: number;
+  readonly enragedFaces: number;
+  readonly shakeAt: number;
+  readonly shakeAtPerExtraHero?: number;
+  readonly holdRounds: number;
+}
+
 export interface BossDefinition {
   readonly id: string;
   readonly name: string;
@@ -352,4 +372,5 @@ export interface BossDefinition {
   readonly difficulty?: BossDifficultyDefinition;
   readonly enrage?: BossEnrageDefinition;
   readonly abilities?: readonly BossAbilityDefinition[];
+  readonly sticky?: BossStickyDefinition;
 }

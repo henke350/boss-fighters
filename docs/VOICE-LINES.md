@@ -24,7 +24,8 @@ It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard ini
 `tools/sounds/voices.ts`): George (`JBFqnCBsd6RMkjVDRZzb`, a warm narrator), Lily
 (`pFZP5JQG7iQjIQuC4Bku`, the Succubus), Adam (`pNInz6obpgDQGcFmaJgB`, the Training Golem), Brian
 (`nPczCjzI2devNBz1zQrb`, Cthulhu), Harry (`SOYHLrjzK2X1ezoPC6cr`, the Ash Wyvern), Bill
-(`pqHfZKP75CvOlQylNhV4`, Old Starnose) or Callum (`N2lVS1w4EtoT3dr4eOWO`, the Gambler Djinn). Empty means George. Files go to
+(`pqHfZKP75CvOlQylNhV4`, Old Starnose), Callum (`N2lVS1w4EtoT3dr4eOWO`, the Gambler Djinn) or Daniel
+(`onwK4e9ZLuTAKqWW03F9`, the Glutton Cube). Empty means George. Files go to
 `asset-packs/default/voice/`. Each one is listed in `asset-packs/default/manifest.json` under
 `voice` (every boss) or `bosses.<id>.voice` (that boss only), by its line name.
 
@@ -100,3 +101,15 @@ Attack phase where nothing more important happens.
 | `djinn-taunt-1.mp3`          | Gambler Djinn  | `taunt 1`               | Care to double down?                                           | Callum |
 | `djinn-taunt-2.mp3`          | Gambler Djinn  | `taunt 2`               | You should see your faces. Priceless.                          | Callum |
 | `djinn-taunt-3.mp3`          | Gambler Djinn  | `taunt 3`               | I would fold, if I were you.                                   | Callum |
+| `cube-engulf.mp3`            | Glutton Cube   | `Engulf`                | Come in. There is room.                                        | Daniel |
+| `cube-stuck-1.mp3`           | Glutton Cube   | `cube:stuck 1`          | Mine now.                                                      | Daniel |
+| `cube-stuck-2.mp3`           | Glutton Cube   | `cube:stuck 2`          | Mmm. Crunchy.                                                  | Daniel |
+| `cube-shaken.mp3`            | Glutton Cube   | `cube:shaken`           | Bleugh! Take them. Take them!                                  | Daniel |
+| `cube-dissolved.mp3`         | Glutton Cube   | `cube:dissolved`        | All gone. Delicious.                                           | Daniel |
+| `cube-freed.mp3`             | Glutton Cube   | `cube:freed`            | No! I was not finished.                                        | Daniel |
+| `cube-enraged.mp3`           | Glutton Cube   | `enraged`               | So... hungry. Give me everything!                              | Daniel |
+| `cube-defeated.mp3`          | Glutton Cube   | `defeated`              | I only... wanted... a snack.                                   | Daniel |
+| `cube-heroes-fallen.mp3`     | Glutton Cube   | `heroesFallen`          | Lunch is served.                                               | Daniel |
+| `cube-taunt-1.mp3`           | Glutton Cube   | `taunt 1`               | You look tasty.                                                | Daniel |
+| `cube-taunt-2.mp3`           | Glutton Cube   | `taunt 2`               | Closer. Come closer.                                           | Daniel |
+| `cube-taunt-3.mp3`           | Glutton Cube   | `taunt 3`               | I can wait. I always wait.                                     | Daniel |

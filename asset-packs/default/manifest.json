@@ -287,6 +287,54 @@
         "Cursed Coin": "sounds/djinn-cursed-coin.mp3",
         "All In": "sounds/djinn-all-in.mp3"
       }
+    },
+    "glutton-cube": {
+      "background": "backgrounds/dungeon-corridor.jpg",
+      "poses": {
+        "idle": "bosses/glutton-cube/idle.png",
+        "hurt": "bosses/glutton-cube/hurt.png",
+        "enraged": "bosses/glutton-cube/enraged.png",
+        "defeated": "bosses/glutton-cube/defeated.png"
+      },
+      "sounds": {
+        "diceRoll": "sounds/dice-roll.mp3",
+        "cardStuck": "sounds/card-stuck.mp3",
+        "cardSlipped": "sounds/card-slipped.mp3",
+        "cubeShaken": "sounds/cube-shaken.mp3",
+        "cardDissolved": "sounds/card-dissolved.mp3",
+        "heroEngulfed": "sounds/hero-engulfed.mp3",
+        "heroFreed": "sounds/hero-freed.mp3",
+        "acidBurn": "sounds/acid-burn.mp3",
+        "bossHurt": "sounds/cube-hurt.mp3",
+        "bossAttack": "sounds/cube-slam.mp3",
+        "bossEnraged": "sounds/cube-enrage.mp3",
+        "bossDefeated": "sounds/cube-defeat.mp3",
+        "music": "sounds/dungeon-music.mp3",
+        "musicEnraged": "sounds/dungeon-music-enraged.mp3",
+        "ambience": "sounds/dungeon-ambience.mp3"
+      },
+      "voice": {
+        "Engulf": "voice/cube-engulf.mp3",
+        "cube:stuck 1": "voice/cube-stuck-1.mp3",
+        "cube:stuck 2": "voice/cube-stuck-2.mp3",
+        "cube:shaken": "voice/cube-shaken.mp3",
+        "cube:dissolved": "voice/cube-dissolved.mp3",
+        "cube:freed": "voice/cube-freed.mp3",
+        "enraged": "voice/cube-enraged.mp3",
+        "defeated": "voice/cube-defeated.mp3",
+        "heroesFallen": "voice/cube-heroes-fallen.mp3",
+        "taunt 1": "voice/cube-taunt-1.mp3",
+        "taunt 2": "voice/cube-taunt-2.mp3",
+        "taunt 3": "voice/cube-taunt-3.mp3"
+      },
+      "attacks": {
+        "Slow Squeeze": "sounds/cube-slow-squeeze.mp3",
+        "Acid Splash": "sounds/cube-acid-splash.mp3",
+        "Jelly Slam": "sounds/cube-slam.mp3",
+        "Sticky Grip": "sounds/cube-sticky-grip.mp3",
+        "Sour Burp": "sounds/cube-sour-burp.mp3",
+        "Acid Bath": "sounds/cube-acid-bath.mp3"
+      }
     }
   }
 }

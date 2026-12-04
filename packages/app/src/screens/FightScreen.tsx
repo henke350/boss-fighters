@@ -24,6 +24,7 @@ import {
   STATUS_NAME,
 } from "../session/describe";
 import { recapOf, type Recap } from "../session/recap";
+import { CubePanel } from "../ui/CubePanel";
 import { DiceStrip } from "../ui/DiceStrip";
 import type { DiceArt } from "../assets/packs";
 import type { LogLine } from "../session/session";
@@ -131,6 +132,15 @@ export function FightScreen(props: Props) {
               onRoll={props.onRollDice}
               onCashIn={props.onCashInDice}
               art={props.diceArt}
+            />
+          )}
+
+          {game.boss.cube && game.bossDefinition.sticky && (
+            <CubePanel
+              game={game}
+              cube={game.boss.cube}
+              sticky={game.bossDefinition.sticky}
+              faces={props.diceArt?.faces}
             />
           )}
         </div>

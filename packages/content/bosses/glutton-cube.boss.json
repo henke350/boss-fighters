@@ -1,0 +1,91 @@
+{
+  "$schema": "../schema/boss.schema.json",
+  "id": "glutton-cube",
+  "name": "Glutton Cube",
+  "life": {
+    "base": 2,
+    "perHero": 24
+  },
+  "attacks": [
+    {
+      "name": "Slow Squeeze",
+      "value": 5,
+      "copies": 2
+    },
+    {
+      "name": "Acid Splash",
+      "value": 4,
+      "copies": 2
+    },
+    {
+      "name": "Jelly Slam",
+      "value": 5,
+      "copies": 2
+    },
+    {
+      "name": "Sticky Grip",
+      "value": 3,
+      "effects": [
+        {
+          "status": "paralysis",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Sour Burp",
+      "value": 2,
+      "effects": [
+        {
+          "status": "panic",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "name": "Acid Bath",
+      "value": 7
+    }
+  ],
+  "shields": {
+    "fromRound": 2,
+    "values": {
+      "melee": 0,
+      "ranged": 4,
+      "magic": 4
+    },
+    "perExtraHero": 1
+  },
+  "difficulty": {
+    "base": 0.8,
+    "perLevel": 0.175
+  },
+  "enrage": {
+    "round": 6,
+    "attackBonus": 2
+  },
+  "sticky": {
+    "faces": 2,
+    "enragedFaces": 3,
+    "shakeAt": 8,
+    "shakeAtPerExtraHero": 3,
+    "holdRounds": 2
+  },
+  "abilities": [
+    {
+      "name": "Engulf",
+      "when": {
+        "on": "roundStart",
+        "from": 3,
+        "every": 3
+      },
+      "then": [
+        {
+          "do": "engulf",
+          "damage": 3,
+          "freeAt": 10
+        }
+      ]
+    }
+  ]
+}

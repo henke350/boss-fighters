@@ -7,6 +7,7 @@ import { changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abili
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
+import { beginCubeRound, burnEngulfed } from "./cube";
 import { cashInDice } from "./dice";
 import { nextInt, shuffle } from "./rng";
 import { ACTIONS_PER_ROUND, type ArenaState, type Challenge, type FightRules } from "./state";
@@ -58,10 +59,13 @@ export function beginRound(ctx: Ctx, round: number): void {
     const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
     // Shields grow with the group (our rule): perExtraHero for each hero above two.
     const grown = (shields.perExtraHero ?? 0) * Math.max(0, ctx.s.heroes.length - 2);
+    // A shield written as 0 is a type the boss doesn't guard: it stays 0 in a bigger group.
+    const shield = (value: number) =>
+      scaleByDifficulty(ctx, value === 0 ? 0 : value + grown) + extra;
     const values = {
-      melee: scaleByDifficulty(ctx, shields.values.melee + grown) + extra,
-      ranged: scaleByDifficulty(ctx, shields.values.ranged + grown) + extra,
-      magic: scaleByDifficulty(ctx, shields.values.magic + grown) + extra,
+      melee: shield(shields.values.melee),
+      ranged: shield(shields.values.ranged),
+      magic: shield(shields.values.magic),
     };
     ctx.s.boss.shields = values;
     ctx.emit({ type: "shieldsRaised", shields: { ...values } });
@@ -95,6 +99,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   ctx.s.attacksThisRound = [];
   ctx.s.pendingCard = null;
   ctx.s.boss.dice = null;
+  beginCubeRound(ctx, round);
   ctx.s.prompt = { kind: "chooseStartingHero" };
 
   checkAbilities(ctx, { on: "roundStart", round });
@@ -193,6 +198,7 @@ export function startAttackPhase(ctx: Ctx): void {
     }
   }
   unleashCharge(ctx);
+  burnEngulfed(ctx);
   grabHeroes(ctx);
   ctx.s.prompt = { kind: "confirm", phase: "attack" };
 }

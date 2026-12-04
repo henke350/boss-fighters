@@ -9,6 +9,7 @@
  *   "enraged"                    the boss enrages
  *   "charmedHit"                 a charmed hero's hit heals the boss
  *   "dice:bust" | "dice:bigPot" | "dice:cashIn"   the boss's dice
+ *   "cube:stuck" | "cube:shaken" | "cube:dissolved" | "cube:freed"   the sticky boss
  *   "<ability name>"             e.g. "Dig Down", from the boss's own voice map
  *   "arena:<event name>"         e.g. "arena:Fog"
  *   "taunt"                      the boss strikes in the Attack phase (its own taunts, in its voice)
@@ -35,6 +36,10 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
       if (event.bust) dice.push("dice:bust");
       else if (event.pot >= DICE_BIG_POT) dice.push("dice:bigPot");
     } else if (event.type === "diceCashed") dice.push("dice:cashIn");
+    else if (event.type === "stickyRolled" && event.stuck) dice.push("cube:stuck");
+    else if (event.type === "cubeShaken") dice.push("cube:shaken");
+    else if (event.type === "cardDissolved") dice.push("cube:dissolved");
+    else if (event.type === "heroFreed") dice.push("cube:freed");
     else if (event.type === "abilityTriggered") abilities.push(event.name);
     else if (event.type === "arenaEvent") arena.push(`arena:${event.name}`);
     else if (event.type === "heroHit") attacked = true;

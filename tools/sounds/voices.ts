@@ -43,6 +43,8 @@ export const VOICES: Readonly<Record<string, { readonly id: string; readonly sta
     Bill: { id: "pqHfZKP75CvOlQylNhV4", stability: 0.35 },
     /** The Gambler Djinn: "Husky Trickster", smug and showy. */
     Callum: { id: "N2lVS1w4EtoT3dr4eOWO", stability: 0.35 },
+    /** The Glutton Cube: deep and slow, a few hungry words at a time. */
+    Daniel: { id: "onwK4e9ZLuTAKqWW03F9", stability: 0.3 },
   };
 /** Used when a line's Voice column is empty. */
 const NARRATOR = "George";

@@ -27,6 +27,8 @@ describe("sound prompts", () => {
       "bazaar-music.mp3",
       "crag-music-enraged.mp3",
       "crag-music.mp3",
+      "dungeon-music-enraged.mp3",
+      "dungeon-music.mp3",
       "forge-music-enraged.mp3",
       "forge-music.mp3",
       "meadow-music-enraged.mp3",

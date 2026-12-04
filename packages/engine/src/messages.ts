@@ -269,6 +269,43 @@ export type GameEvent =
     }
   /** The pot was cashed in: the bossDamaged event that follows deals it. */
   | { readonly type: "diceCashed"; readonly amount: number }
+  /**
+   * A sticky boss rolled `face` for a melee card (our rule, see cube.ts). `stuck`: the card did
+   * its damage but stays in the boss instead of going to the discard pile.
+   */
+  | {
+      readonly type: "stickyRolled";
+      readonly heroId: string;
+      readonly cardId: number;
+      readonly face: number;
+      readonly stuck: boolean;
+    }
+  /** The heroes dealt enough this round: the boss can't grip until the next round. */
+  | { readonly type: "cubeShaken" }
+  /** These swallowed cards go back to their owners' discard piles. */
+  | {
+      readonly type: "cardsReleased";
+      readonly cards: readonly { readonly heroId: string; readonly cardId: number }[];
+      readonly reason: "shaken" | "defeated";
+    }
+  /** A swallowed card was inside too long: it is out of the fight. */
+  | { readonly type: "cardDissolved"; readonly heroId: string; readonly cardId: number }
+  /** The boss swallowed this hero: `damage` every Attack phase until `needed` is dealt. */
+  | {
+      readonly type: "heroEngulfed";
+      readonly heroId: string;
+      readonly damage: number;
+      readonly needed: number;
+    }
+  | {
+      readonly type: "engulfProgress";
+      readonly heroId: string;
+      readonly dealt: number;
+      readonly needed: number;
+    }
+  | { readonly type: "heroFreed"; readonly heroId: string }
+  /** Attack phase: the hero inside takes the acid (a healthChanged event follows). */
+  | { readonly type: "engulfBurn"; readonly heroId: string; readonly damage: number }
   | { readonly type: "arenaEvent"; readonly name: string }
   | {
       readonly type: "combo";
