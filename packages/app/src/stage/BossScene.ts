@@ -70,6 +70,11 @@ const WATER = 0x0f3a3c;
 const FOAM = 0xbfe9dd;
 /** Where guards (tentacles) rise around the boss, in scene units from its middle. */
 const GUARD_SPOTS = [-170, 175, -235, 240, -110, 115] as const;
+/**
+ * Pictured tentacles stand closer in, beside the boss's head: further out they would be behind the
+ * stage's life and shield panels.
+ */
+const PICTURE_SPOTS = [-95, 100, -150, 155, -205, 210] as const;
 /** Tints for the moment the boss is hit or enrages. */
 const HIT_FLASH = 0xffc9b8;
 
@@ -97,7 +102,7 @@ export interface SceneOptions {
 }
 
 /** A pictured tentacle: how tall it stands in scene units, and how many slices bend it. */
-const TENTACLE_HEIGHT = 170;
+const TENTACLE_HEIGHT = 140;
 const TENTACLE_SLICES = 16;
 
 /** Where a sunk boss is: under water (tentacles) or underground (tunnel ticks). */
@@ -281,7 +286,8 @@ export class BossScene {
         const strip = texture ? tentacleStrip(texture) : null;
         if (strip) this.#guardLayer.addChild(strip);
         this.#guardLayer.addChild(view);
-        const spot = GUARD_SPOTS[index % GUARD_SPOTS.length] ?? 0;
+        const spots = strip ? PICTURE_SPOTS : GUARD_SPOTS;
+        const spot = spots[index % spots.length] ?? 0;
         return {
           view,
           strip,
