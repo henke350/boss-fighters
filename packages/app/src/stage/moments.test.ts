@@ -111,3 +111,10 @@ describe("arena banners", () => {
     ]);
   });
 });
+
+describe("wheel banners", () => {
+  it("name what the wheel of fortune landed on", () => {
+    const spun = momentsOf([{ type: "wheelSpun", result: "houseWins", respin: false }], "X");
+    expect(spun.banners).toEqual([{ text: "House Wins!", tone: "ability" }]);
+  });
+});

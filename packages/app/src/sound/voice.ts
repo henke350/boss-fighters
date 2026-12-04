@@ -8,6 +8,7 @@
  *   "defeated", "heroesFallen"   the end of the fight
  *   "enraged"                    the boss enrages
  *   "charmedHit"                 a charmed hero's hit heals the boss
+ *   "wheel:<result>"             e.g. "wheel:jackpot", the wheel of fortune lands
  *   "<ability name>"             e.g. "Dig Down", from the boss's own voice map
  *   "arena:<event name>"         e.g. "arena:Fog"
  *   "taunt"                      the boss strikes in the Attack phase (its own taunts, in its voice)
@@ -19,6 +20,7 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
   const rage: string[] = [];
   const charmed: string[] = [];
   const abilities: string[] = [];
+  const wheel: string[] = [];
   const arena: string[] = [];
   let attacked = false;
   for (const event of events) {
@@ -26,11 +28,21 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
     else if (event.type === "lost") end.push("heroesFallen");
     else if (event.type === "bossEnraged") rage.push("enraged");
     else if (event.type === "charmedHit") charmed.push("charmedHit");
+    else if (event.type === "wheelSpun") wheel.push(`wheel:${event.result}`);
     else if (event.type === "abilityTriggered") abilities.push(event.name);
     else if (event.type === "arenaEvent") arena.push(`arena:${event.name}`);
     else if (event.type === "heroHit") attacked = true;
   }
-  return [...end, ...rage, ...charmed, ...abilities, ...arena, ...(attacked ? ["taunt"] : [])];
+  // A wheel result outranks the ability that spun it, so the result is what gets said.
+  return [
+    ...end,
+    ...rage,
+    ...charmed,
+    ...wheel,
+    ...abilities,
+    ...arena,
+    ...(attacked ? ["taunt"] : []),
+  ];
 }
 
 /**

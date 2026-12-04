@@ -94,7 +94,7 @@ const MAX_SCALE = 3.2;
 const HURT_FRAMES = 40;
 
 /** Which code-drawn figure stands in for a boss without pictures. */
-export type Placeholder = "golem" | "deep-one" | "wyvern" | "mole" | "succubus";
+export type Placeholder = "golem" | "deep-one" | "wyvern" | "mole" | "succubus" | "djinn";
 
 export interface SceneOptions {
   readonly art: BossArt | null;
@@ -196,6 +196,9 @@ export class BossScene {
     } else if (this.#options.placeholder === "mole") {
       this.#figure.addChild(drawMole(), this.#eyes);
       drawMoleEyes(this.#eyes);
+    } else if (this.#options.placeholder === "djinn") {
+      this.#figure.addChild(drawDjinn(), this.#eyes);
+      drawDjinnEyes(this.#eyes);
     } else if (this.#options.placeholder === "succubus") {
       this.#figure.addChild(drawSuccubus(), this.#eyes);
       drawSuccubusEyes(this.#eyes);
@@ -767,13 +770,56 @@ const MOUND_CLODS = [
   [195, 2, 14],
 ] as const;
 
+const DJINN_SKIN = 0x2f8f9d;
+const DJINN_DARK = 0x1c5a66;
+const DJINN_GOLD = 0xe0b040;
+const DJINN_SILK = 0x6a3fa0;
+
 const BURST_COLOR: Record<Placeholder, number> = {
   golem: STONE_LIGHT,
   "deep-one": ABYSS_LIGHT,
   wyvern: ASH_LIGHT,
   mole: SOIL_LIGHT,
   succubus: KISS,
+  djinn: DJINN_GOLD,
 };
+
+/**
+ * The Gambler Djinn: a broad-shouldered genie rising out of a smoke tail, arms crossed, in a
+ * jewelled turban and gold bracers, with a coin floating over one shoulder (original
+ * placeholder art).
+ */
+function drawDjinn(): Graphics {
+  const g = new Graphics();
+  // Smoke tail, curling down to a point
+  g.poly([-60, 40, 60, 40, 40, 100, 5, 150, 30, 185, -15, 160, -45, 100]).fill(DJINN_DARK);
+  g.poly([-40, 40, 40, 40, 22, 95, -8, 135, -28, 95]).fill({ color: DJINN_SKIN, alpha: 0.6 });
+  // Sash and torso
+  g.roundRect(-70, 20, 140, 30, 10).fill(DJINN_SILK);
+  g.poly([-95, -70, 95, -70, 70, 25, -70, 25]).fill(DJINN_SKIN);
+  // Crossed arms with gold bracers
+  g.roundRect(-100, -40, 200, 34, 16).fill(DJINN_DARK);
+  g.roundRect(-104, -42, 30, 38, 8).fill(DJINN_GOLD);
+  g.roundRect(74, -42, 30, 38, 8).fill(DJINN_GOLD);
+  // Head, pointed beard, turban with a jewel
+  g.circle(0, -100, 34).fill(DJINN_SKIN);
+  g.poly([-16, -76, 16, -76, 0, -48]).fill(DJINN_DARK);
+  g.ellipse(0, -128, 46, 26).fill(DJINN_SILK);
+  g.circle(0, -146, 16).fill(DJINN_SILK);
+  g.circle(0, -126, 8).fill(DJINN_GOLD);
+  // A lucky coin over his shoulder
+  g.circle(130, -110, 16).fill(DJINN_GOLD);
+  g.circle(130, -110, 9).fill({ color: 0xfff2c0, alpha: 0.7 });
+  return g;
+}
+
+/** Narrow, gleaming gold eyes: he knows the odds. */
+function drawDjinnEyes(g: Graphics): void {
+  for (const x of [-12, 12]) {
+    g.ellipse(x, -102, 7, 3).fill(DJINN_GOLD);
+    g.circle(x, -102, 1.6).fill(DJINN_DARK);
+  }
+}
 
 /**
  * The Succubus: bat wings, curled horns, long dark hair and a floor-length velvet gown, with a

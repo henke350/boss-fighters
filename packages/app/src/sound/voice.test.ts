@@ -57,3 +57,14 @@ describe("picking a voice file", () => {
     );
   });
 });
+
+describe("wheel of fortune lines", () => {
+  it("the result is spoken rather than the ability that spun the wheel", () => {
+    expect(
+      voiceLinesFor([
+        { type: "abilityTriggered", index: 0, name: "Wheel of Fortune" },
+        { type: "wheelSpun", result: "bust", respin: false },
+      ]),
+    ).toEqual(["wheel:bust", "Wheel of Fortune"]);
+  });
+});

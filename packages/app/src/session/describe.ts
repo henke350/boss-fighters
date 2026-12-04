@@ -14,6 +14,10 @@ import {
   type RejectReason,
   type RoundPhase,
   type StatusKind,
+  type WheelResult,
+  WHEEL_BOSS_HEAL,
+  WHEEL_HERO_HEAL,
+  WHEEL_SHIELD_BONUS,
 } from "@bfc/engine";
 
 export type Tone = "info" | "boss" | "good" | "bad" | "warn";
@@ -91,6 +95,7 @@ const REJECTED: Record<RejectReason, string> = {
   playTopCardFirst: "First play the top card of your draw pile (or pass it).",
   outOfReach: "Out of reach. Keep the card.",
   badRules: "Those extra rules aren't valid.",
+  noRespin: "The wheel can only be spun again once, before the first card of the round.",
 };
 
 export function rejectionText(reason: RejectReason, game?: GameState): string {
@@ -171,6 +176,40 @@ export function arenaEffects(name: string): ArenaEffect[] {
   }
   if (effects.length === 0) effects.push({ text: "Nothing changes", tone: "calm" });
   return effects;
+}
+
+/** The name on each wedge of the wheel of fortune (our rule; see wheel.ts in the engine). */
+export const WHEEL_NAME: Record<WheelResult, string> = {
+  jackpot: "Jackpot",
+  houseWins: "House Wins",
+  loadedDice: "Loaded Dice",
+  stickyFingers: "Sticky Fingers",
+  shuffle: "Shuffle",
+  luckyDay: "Your Lucky Day",
+  bust: "Bust",
+};
+
+/** What a wheel result does this round, as one sentence, and whether that is good news. */
+export function wheelEffect(result: WheelResult): {
+  readonly text: string;
+  readonly tone: "hurt" | "good" | "calm";
+} {
+  switch (result) {
+    case "jackpot":
+      return { text: "Every boss attack deals double damage", tone: "hurt" };
+    case "houseWins":
+      return { text: `The boss heals ${WHEEL_BOSS_HEAL} life`, tone: "hurt" };
+    case "loadedDice":
+      return { text: `Every shield is ${WHEEL_SHIELD_BONUS} higher`, tone: "hurt" };
+    case "stickyFingers":
+      return { text: "One hero loses a card from their hand", tone: "hurt" };
+    case "shuffle":
+      return { text: "Two heroes swap their incoming attacks", tone: "calm" };
+    case "luckyDay":
+      return { text: `Every hero heals ${WHEEL_HERO_HEAL} health`, tone: "good" };
+    case "bust":
+      return { text: "The boss has no shields this round", tone: "good" };
+  }
 }
 
 /** What an arena event does at the table (our rule; see ARENA_EVENTS in the engine). */
@@ -480,6 +519,41 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
           };
     case "arenaEvent":
       return { text: `Arena: ${event.name}. ${arenaHelp(event.name)}`, tone: "info" };
+    case "wheelSpun": {
+      const landed = `${WHEEL_NAME[event.result]}: ${wheelEffect(event.result).text.toLowerCase()}.`;
+      if (event.respin) {
+        return {
+          text: `${event.heroId ? hero(event.heroId) : "A hero"} spends an action to spin the wheel again. ${landed}`,
+          tone: "info",
+        };
+      }
+      const kept = event.discarded
+        ? ` (enraged: it threw away ${WHEEL_NAME[event.discarded]})`
+        : "";
+      return {
+        text: `${boss} spins the wheel${kept}. ${landed} One hero may spend an action to spin again before the first card.`,
+        tone: "boss",
+      };
+    }
+    case "wheelSettled":
+      return {
+        text: `The wheel pays out: ${WHEEL_NAME[event.result]}. ${wheelEffect(event.result).text}${
+          event.result === "luckyDay" ? " (add it on your counters)" : ""
+        }.`,
+        tone: wheelEffect(event.result).tone === "hurt" ? "bad" : "good",
+      };
+    case "cardStolen":
+      return {
+        text: `${boss} picks ${hero(event.heroId)}'s pocket: the player on their left takes one card from their hand without looking and puts it on their discard pile.`,
+        tone: "bad",
+      };
+    case "attacksSwapped":
+      return {
+        text: `${hero(event.heroIds[0])} and ${hero(event.heroIds[1])} swap their incoming attacks.`,
+        tone: "warn",
+      };
+    case "shieldsDropped":
+      return { text: `${boss} has no shields this round.`, tone: "good" };
     case "combo":
       return {
         text: `Team combo! ${hero(event.heroId)}'s ${event.damageType} attack deals ${event.bonus} more.`,

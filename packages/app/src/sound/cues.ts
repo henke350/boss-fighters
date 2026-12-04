@@ -50,6 +50,11 @@ export const SOUND_CUES = [
   "bossHealed",
   "kiss",
   "charmedHit",
+  // The wheel of fortune: the spin, its best and worst results, and a stolen card.
+  "wheelSpin",
+  "wheelJackpot",
+  "wheelBust",
+  "cardStolen",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -100,6 +105,8 @@ const SHIELD_GAP = 160;
 const ATTACK_GAP = 420;
 /** The boss groans a moment after the blow lands. */
 const HURT_DELAY = 120;
+/** The wheel rattles this long before the result's own sound. */
+const WHEEL_SPIN = 1100;
 
 /**
  * The sounds for the events of one command, in order. Each cue plays at most once per command,
@@ -235,6 +242,17 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
       case "heroCharmed":
         add("kiss");
         break;
+      case "wheelSpun":
+        add("wheelSpin", 0);
+        if (event.result === "jackpot") add("wheelJackpot", WHEEL_SPIN);
+        if (event.result === "bust") add("wheelBust", WHEEL_SPIN);
+        break;
+      case "cardStolen":
+        add("cardStolen");
+        break;
+      case "shieldsDropped":
+        add("shieldBreak");
+        break;
       case "charmedHit":
         add("charmedHit", at);
         at += HIT_GAP;
@@ -250,6 +268,8 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
     }
   }
   // The card's own blow says it was read: the scan chime on top of it only drowns the weapon.
-  const struck = cues.some(({ cue }) => cue.startsWith("hit") || cue === "shieldHit");
+  const struck = cues.some(
+    ({ cue }) => cue.startsWith("hit") || cue === "shieldHit" || cue === "wheelSpin",
+  );
   return struck ? cues.filter(({ cue }) => cue !== "cardScan") : cues;
 }

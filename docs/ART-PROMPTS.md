@@ -358,7 +358,58 @@ calm, so a figure can stand there. Low contrast and slightly blurred in the dist
 numbers on top stay readable. No people, no creatures.
 ```
 
-## 9. More bosses later
+## 9. Gambler Djinn (sixth boss, spins a wheel), 1024 × 1024
+
+Our own design: a smug, showy genie who treats the fight as a game of chance. Four poses and a
+background, made with Codex on 2026-12-04. The manifest names them under `bosses.gambler-djinn`.
+
+**`bosses/gambler-djinn/idle.png`**
+
+```text
+A big, broad-shouldered genie rising out of a curling plume of teal smoke instead of legs, the
+smoke trailing down into a small dented brass oil lamp on the floor. Teal-blue skin, a pointed
+black beard, a wide smug grin with one gold tooth. A plum-purple turban with a large amber jewel
+and a single feather, gold bracers, gold hoop earrings and a purple sash. Arms crossed, one hand
+idly flipping a large gold coin that hangs in the air above his fingers. Two dice and a few
+playing cards float lazily around him. Confident, amused, sure that he will win.
+```
+
+**`bosses/gambler-djinn/hurt.png`** (edit of idle)
+
+```text
+Same character, same design, colours and framing. He flinches back, surprised and offended: eyes
+wide, turban knocked askew, the coin dropped, the floating cards and dice scattering, a puff of
+smoke bursting off his shoulder.
+```
+
+**`bosses/gambler-djinn/enraged.png`** (edit of idle)
+
+```text
+Same character, same framing. Furious: grown larger, arms spread wide with fingers clawed, eyes
+burning amber, the grin turned into a roar, his smoke tail whipped into a whirlwind of sand and
+embers, coins, cards and dice spinning violently around him.
+```
+
+**`bosses/gambler-djinn/defeated.png`** (edit of idle)
+
+```text
+Same character shrunk and deflated, being pulled back down into the brass lamp: only his head,
+shoulders and one limp arm still out, a sour, beaten look, the turban slipping off, a few last
+coins lying around the lamp. His outline thins into wisps of smoke. Same framing and palette.
+```
+
+**`backgrounds/gambling-den.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+A lamp-lit gambling den inside a desert palace at night: carved sandstone arches, hanging brass
+lanterns, heaped cushions and low tables with dice, cards and stacks of coins, a large wooden
+wheel of fortune on the back wall, sheer curtains moving in a warm draught, stars and dunes seen
+through an arch. The centre is an open, darker patch of patterned floor tiles, calm, so a figure
+can stand there. Low contrast and slightly blurred in the distance, so text and numbers on top
+stay readable. No people, no creatures.
+```
+
+## 10. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
 edits of idle (plus flying, submerged or burrowed for a boss that moves), and an optional

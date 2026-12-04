@@ -300,7 +300,29 @@ export type AbilityAction =
    * The hero who dealt the most damage last round (chosen as for huntPrey) is charmed this round:
    * the first Attack or Support damage they deal heals the boss instead (our rule).
    */
-  | { readonly do: "charm" };
+  | { readonly do: "charm" }
+  /**
+   * The boss spins its wheel of fortune (our rule): one of WHEEL_RESULTS changes this round.
+   * Enraged, it spins twice and keeps the result that is worse for the heroes. See wheel.ts.
+   */
+  | { readonly do: "spinWheel" };
+
+/**
+ * What the wheel of fortune can land on, from worst to best for the heroes (our rule):
+ * jackpot (the boss's attacks deal double), houseWins (the boss heals), loadedDice (higher
+ * shields), stickyFingers (a hero loses a hand card), shuffle (two heroes swap incoming
+ * attacks), luckyDay (every hero heals), bust (no shields this round).
+ */
+export const WHEEL_RESULTS = [
+  "jackpot",
+  "houseWins",
+  "loadedDice",
+  "stickyFingers",
+  "shuffle",
+  "luckyDay",
+  "bust",
+] as const;
+export type WheelResult = (typeof WHEEL_RESULTS)[number];
 
 /** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
 export interface GuardsDefinition {

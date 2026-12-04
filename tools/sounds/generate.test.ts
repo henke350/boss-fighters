@@ -23,6 +23,8 @@ describe("sound prompts", () => {
     expect(music.map((s) => s.file).sort()).toEqual([
       "abyss-music-enraged.mp3",
       "abyss-music.mp3",
+      "bazaar-music-enraged.mp3",
+      "bazaar-music.mp3",
       "crag-music-enraged.mp3",
       "crag-music.mp3",
       "forge-music-enraged.mp3",

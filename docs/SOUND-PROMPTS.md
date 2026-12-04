@@ -161,6 +161,24 @@ Her spoken lines are in docs/VOICE-LINES.md; these are her sounds. The manifest 
 | `succubus-defeat.mp3` | 3.0 s         | A long fading sigh dissolving into drifting sparkles and soft rose petals falling, then silence.          |
 | `rose-ambience.mp3`   | 20 s, looping | A moonlit rose garden at midnight: crickets, a gentle breeze in leaves, a slow distant music box melody.  |
 
+## Gambler Djinn (sixth boss, spins a wheel)
+
+Our own boss: every round he spins a wheel of fortune, and the heroes may spin again once. His
+spoken lines are in docs/VOICE-LINES.md; these are his sounds. The manifest names them under
+`bosses.gambler-djinn.sounds` (wheelSpin, wheelJackpot, wheelBust and cardStolen are new cues).
+
+| File                  | Duration      | Prompt                                                                                                                                               |
+| --------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wheel-spin.mp3`      | 1.3 s         | A big wooden wheel of fortune spinning fast, a ratchet clicking rapidly against pegs, slowing down to one last click.                                |
+| `wheel-jackpot.mp3`   | 1.5 s         | A shower of gold coins pouring onto a wooden table with a bright triumphant casino bell.                                                             |
+| `wheel-bust.mp3`      | 1.2 s         | A comic deflating whoosh as a puff of smoke fizzles out, then one coin spinning to a stop on a table.                                                |
+| `card-stolen.mp3`     | 0.8 s         | A playing card snatched quickly out of a hand, a fast paper swish and a sly little magical poof.                                                     |
+| `djinn-hurt.mp3`      | 0.8 s         | A deep-voiced man's short surprised grunt of pain with a soft puff of smoke.                                                                         |
+| `djinn-scimitar.mp3`  | 0.8 s         | A heavy curved sword slicing through the air with a ringing metallic swish and striking a wooden shield.                                             |
+| `djinn-enrage.mp3`    | 2.5 s         | A djinn bellowing in fury as a whirlwind of sand rises around him, flames crackling, a deep echoing roar.                                            |
+| `djinn-defeat.mp3`    | 3.0 s         | A long groan as a djinn is sucked back into a brass lamp, a whirling whoosh that ends in a metallic clink, then silence.                             |
+| `bazaar-ambience.mp3` | 20 s, looping | A lamp-lit gambling den in a desert palace at night: dice rattling far off, coins clinking, a low murmur of a crowd without words, a small fountain. |
+
 ## Attack cards (one sound per boss attack card)
 
 Each boss attack card has its own sound, played once per hero it hits, one after another. The
@@ -169,27 +187,32 @@ manifest names them under `bosses.<id>.attacks` by card name; a card without one
 Lash (`tentacle-lash.mp3`), Fire Breath (`fire-breath.mp3`), Raking Claws (`claw-rake.mp3`) and
 Thorned Whip (`whip-crack.mp3`).
 
-| File                          | Duration | Prompt                                                                                                           |
-| ----------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `golem-boulder-toss.mp3`      | 1.2 s    | A heavy boulder heaved through the air with a low whoosh, then a deep crashing thud onto a wooden shield.        |
-| `golem-mud-spit.mp3`          | 0.8 s    | A thick wet glob of mud spat out with a gurgle, then a sloppy splat against armour.                              |
-| `cthulhu-crushing-coils.mp3`  | 1.5 s    | Huge slimy coils wrapping tight around someone, wet rubbery squeezing and creaking leather armour.               |
-| `cthulhu-whispers.mp3`        | 2.0 s    | Many eerie overlapping whispers rising from deep water, unintelligible and unsettling, with a low droning hum.   |
-| `cthulhu-brine-torrent.mp3`   | 1.5 s    | A powerful blast of seawater gushing out and drenching someone, a roaring splash and dripping.                   |
-| `cthulhu-gaze.mp3`            | 2.0 s    | A deep ominous pulsing hum swelling up, an otherworldly glowing resonance, a heartbeat thud underneath.          |
-| `wyvern-talon-rake.mp3`       | 0.8 s    | Huge sharp talons raking across a metal shield, a harsh scraping screech and a heavy swipe.                      |
-| `wyvern-tail-lash.mp3`        | 0.8 s    | A thick scaly tail whipping through the air with a low whoosh and slamming into a wooden shield.                 |
-| `wyvern-wing-buffet.mp3`      | 1.2 s    | Great leathery wings beating down hard, a powerful gust of wind, ash and dust swirling.                          |
-| `wyvern-diving-strike.mp3`    | 1.5 s    | A large winged beast diving from high above with a rising whistling rush of air, then a huge crashing impact.    |
-| `mole-tunnel-collapse.mp3`    | 1.5 s    | The ground caving in under someone, rumbling earth, cracking roots and dirt pouring down.                        |
-| `mole-snout-lash.mp3`         | 0.8 s    | A fleshy snout whipping out with a wet snuffling snort and a soft slap.                                          |
-| `mole-burrowing-charge.mp3`   | 1.5 s    | A giant creature tearing through soil underground at speed, a rising rumble, then bursting up with a heavy thud. |
-| `mole-shrill-squeal.mp3`      | 1.0 s    | A giant mole letting out a piercing shrill squeal, ear-splitting and frantic.                                    |
-| `succubus-tail-flick.mp3`     | 0.6 s    | A thin whip-like tail flicking fast through the air, a sharp swish and a light snap.                             |
-| `succubus-velvet-slap.mp3`    | 0.6 s    | A sharp open-handed slap on a cheek, crisp and stinging, with a soft rustle of velvet.                           |
-| `succubus-sweet-nothings.mp3` | 1.5 s    | A woman's soft breathy whisper with no clear words, close to the ear, and a faint dreamy magical shimmer.        |
-| `succubus-lingering-kiss.mp3` | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                          |
-| `succubus-heartbreaker.mp3`   | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                            |
+| File                          | Duration | Prompt                                                                                                             |
+| ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `golem-boulder-toss.mp3`      | 1.2 s    | A heavy boulder heaved through the air with a low whoosh, then a deep crashing thud onto a wooden shield.          |
+| `golem-mud-spit.mp3`          | 0.8 s    | A thick wet glob of mud spat out with a gurgle, then a sloppy splat against armour.                                |
+| `cthulhu-crushing-coils.mp3`  | 1.5 s    | Huge slimy coils wrapping tight around someone, wet rubbery squeezing and creaking leather armour.                 |
+| `cthulhu-whispers.mp3`        | 2.0 s    | Many eerie overlapping whispers rising from deep water, unintelligible and unsettling, with a low droning hum.     |
+| `cthulhu-brine-torrent.mp3`   | 1.5 s    | A powerful blast of seawater gushing out and drenching someone, a roaring splash and dripping.                     |
+| `cthulhu-gaze.mp3`            | 2.0 s    | A deep ominous pulsing hum swelling up, an otherworldly glowing resonance, a heartbeat thud underneath.            |
+| `wyvern-talon-rake.mp3`       | 0.8 s    | Huge sharp talons raking across a metal shield, a harsh scraping screech and a heavy swipe.                        |
+| `wyvern-tail-lash.mp3`        | 0.8 s    | A thick scaly tail whipping through the air with a low whoosh and slamming into a wooden shield.                   |
+| `wyvern-wing-buffet.mp3`      | 1.2 s    | Great leathery wings beating down hard, a powerful gust of wind, ash and dust swirling.                            |
+| `wyvern-diving-strike.mp3`    | 1.5 s    | A large winged beast diving from high above with a rising whistling rush of air, then a huge crashing impact.      |
+| `mole-tunnel-collapse.mp3`    | 1.5 s    | The ground caving in under someone, rumbling earth, cracking roots and dirt pouring down.                          |
+| `mole-snout-lash.mp3`         | 0.8 s    | A fleshy snout whipping out with a wet snuffling snort and a soft slap.                                            |
+| `mole-burrowing-charge.mp3`   | 1.5 s    | A giant creature tearing through soil underground at speed, a rising rumble, then bursting up with a heavy thud.   |
+| `mole-shrill-squeal.mp3`      | 1.0 s    | A giant mole letting out a piercing shrill squeal, ear-splitting and frantic.                                      |
+| `succubus-tail-flick.mp3`     | 0.6 s    | A thin whip-like tail flicking fast through the air, a sharp swish and a light snap.                               |
+| `succubus-velvet-slap.mp3`    | 0.6 s    | A sharp open-handed slap on a cheek, crisp and stinging, with a soft rustle of velvet.                             |
+| `succubus-sweet-nothings.mp3` | 1.5 s    | A woman's soft breathy whisper with no clear words, close to the ear, and a faint dreamy magical shimmer.          |
+| `succubus-lingering-kiss.mp3` | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                            |
+| `succubus-heartbreaker.mp3`   | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                              |
+| `djinn-coin-toss.mp3`         | 0.8 s    | A heavy gold coin flicked into the air with a bright metallic ping, spinning, then striking a helmet with a clang. |
+| `djinn-sandstorm.mp3`         | 1.5 s    | A sudden blast of wind hurling sand, a harsh hissing gust that scours wood and metal.                              |
+| `djinn-snake-eyes.mp3`        | 1.0 s    | Two dice rattling in a cup and thrown on a table, landing with two sharp knocks, followed by a snake's hiss.       |
+| `djinn-cursed-coin.mp3`       | 1.2 s    | A coin spinning on a table that slows into a dark, low magical hum and a cold whisper of wind.                     |
+| `djinn-all-in.mp3`            | 1.5 s    | A huge pile of coins and chips shoved across a table and crashing down in a heavy avalanche with a deep thud.      |
 
 ## Hero hits by weapon and spell
 
@@ -254,18 +277,20 @@ credits (measured 2026-12-04: five tracks, 4000 credits).
 The API's tracks have a beginning and an end, so each file is made into a seamless loop afterwards
 with ffmpeg: the last 4 seconds are crossfaded into the first 4 (run `tools/sounds/loop-music.sh`).
 
-| File                       | Length      | Prompt                                                                                                                                                                                                                                                                                                                                        |
-| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `forge-music.mp3`          | 64 s, music | Instrumental epic fantasy battle soundtrack for a duel with a stone golem: pounding taiko and anvil strikes, driving staccato low strings, heroic brass fanfares, fast and dramatic, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                          |
-| `forge-music-enraged.mp3`  | 64 s, music | Instrumental furious boss battle soundtrack, a stone golem in a burning rage: thunderous double-time drums and hammering anvils, roaring low brass, frantic strings, a wordless shouting choir, 160 bpm, overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop. |
-| `abyss-music.mp3`          | 64 s, music | Instrumental dark epic battle soundtrack against a sea monster from the deep: heavy slow war drums, menacing low brass blasts, churning cellos, dissonant string stabs, ominous and dramatic, 110 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                 |
-| `abyss-music-enraged.mp3`  | 64 s, music | Instrumental terrifying boss battle soundtrack, an ancient sea god in a rage: massive pounding drums, a huge wordless dark choir, pipe organ, screaming brass clusters and frantic strings, 150 bpm, apocalyptic, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.      |
-| `crag-music.mp3`           | 64 s, music | Instrumental epic fantasy battle soundtrack against a wyvern on a mountain: galloping war drums, soaring heroic horns, fast driving strings, crashing cymbals, urgent and dramatic, 140 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                           |
-| `crag-music-enraged.mp3`   | 64 s, music | Instrumental blazing boss battle soundtrack, a wyvern in a rage breathing fire: frantic double-time drums, blaring trumpets and horns, racing violins, a wordless choir, crashing cymbals, 170 bpm, desperate, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.         |
-| `meadow-music.mp3`         | 64 s, music | Instrumental tense battle soundtrack against a huge burrowing beast: stomping tribal drums, aggressive staccato cellos and basses, growling low brass, sharp woodblock hits, dramatic and dangerous, 125 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.          |
-| `meadow-music-enraged.mp3` | 64 s, music | Instrumental frenzied boss battle soundtrack, a giant beast in a blind rage: wild pounding tribal drums, snarling low brass, shrieking fast violins, heavy bass hits, chaotic and savage, 165 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                     |
-| `rose-music.mp3`           | 64 s, music | Instrumental dramatic gothic battle soundtrack against a demon queen: driving harpsichord arpeggios, fierce virtuoso solo violin, pounding timpani, dark sweeping strings, seductive and dangerous, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.           |
-| `rose-music-enraged.mp3`   | 64 s, music | Instrumental furious gothic boss battle soundtrack, a demon queen in a rage: thundering pipe organ and timpani, a wordless operatic choir, frantic virtuoso violin, pounding drums, 160 bpm, wild and overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.    |
+| File                       | Length      | Prompt                                                                                                                                                                                                                                                                                                                                                            |
+| -------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forge-music.mp3`          | 64 s, music | Instrumental epic fantasy battle soundtrack for a duel with a stone golem: pounding taiko and anvil strikes, driving staccato low strings, heroic brass fanfares, fast and dramatic, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                                              |
+| `forge-music-enraged.mp3`  | 64 s, music | Instrumental furious boss battle soundtrack, a stone golem in a burning rage: thunderous double-time drums and hammering anvils, roaring low brass, frantic strings, a wordless shouting choir, 160 bpm, overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                     |
+| `abyss-music.mp3`          | 64 s, music | Instrumental dark epic battle soundtrack against a sea monster from the deep: heavy slow war drums, menacing low brass blasts, churning cellos, dissonant string stabs, ominous and dramatic, 110 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                                     |
+| `abyss-music-enraged.mp3`  | 64 s, music | Instrumental terrifying boss battle soundtrack, an ancient sea god in a rage: massive pounding drums, a huge wordless dark choir, pipe organ, screaming brass clusters and frantic strings, 150 bpm, apocalyptic, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                          |
+| `crag-music.mp3`           | 64 s, music | Instrumental epic fantasy battle soundtrack against a wyvern on a mountain: galloping war drums, soaring heroic horns, fast driving strings, crashing cymbals, urgent and dramatic, 140 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                                               |
+| `crag-music-enraged.mp3`   | 64 s, music | Instrumental blazing boss battle soundtrack, a wyvern in a rage breathing fire: frantic double-time drums, blaring trumpets and horns, racing violins, a wordless choir, crashing cymbals, 170 bpm, desperate, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                             |
+| `meadow-music.mp3`         | 64 s, music | Instrumental tense battle soundtrack against a huge burrowing beast: stomping tribal drums, aggressive staccato cellos and basses, growling low brass, sharp woodblock hits, dramatic and dangerous, 125 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                              |
+| `meadow-music-enraged.mp3` | 64 s, music | Instrumental frenzied boss battle soundtrack, a giant beast in a blind rage: wild pounding tribal drums, snarling low brass, shrieking fast violins, heavy bass hits, chaotic and savage, 165 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                                         |
+| `rose-music.mp3`           | 64 s, music | Instrumental dramatic gothic battle soundtrack against a demon queen: driving harpsichord arpeggios, fierce virtuoso solo violin, pounding timpani, dark sweeping strings, seductive and dangerous, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                               |
+| `rose-music-enraged.mp3`   | 64 s, music | Instrumental furious gothic boss battle soundtrack, a demon queen in a rage: thundering pipe organ and timpani, a wordless operatic choir, frantic virtuoso violin, pounding drums, 160 bpm, wild and overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                        |
+| `bazaar-music.mp3`         | 64 s, music | Instrumental dramatic desert battle soundtrack against a gambling djinn: racing darbuka and frame drums, fierce oud riffs, a snarling double-reed melody, low strings and finger cymbals, cunning and dangerous, 135 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                  |
+| `bazaar-music-enraged.mp3` | 64 s, music | Instrumental furious desert boss battle soundtrack, a djinn in a rage inside a sandstorm: thundering war drums and frantic darbuka, blaring brass, screaming double-reed pipes, a wordless shouting choir, 165 bpm, wild and overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop. |
 
 ## Checklist
 
