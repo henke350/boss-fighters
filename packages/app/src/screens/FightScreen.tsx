@@ -1,5 +1,6 @@
 import {
   ACTIONS_PER_ROUND,
+  canRespin,
   effectiveHandLimit,
   previewAttacks,
   ROUND_PHASES,
@@ -22,6 +23,8 @@ import {
   PHASE_NAME,
   STATUS_HELP,
   STATUS_NAME,
+  WHEEL_NAME,
+  wheelEffect,
 } from "../session/describe";
 import { recapOf, type Recap } from "../session/recap";
 import type { LogLine } from "../session/session";
@@ -38,6 +41,8 @@ interface Props {
   readonly onChooseHero: (heroId: string) => void;
   readonly onPickCard: () => void;
   readonly onPass: () => void;
+  /** Spend the current hero's action to spin the boss's wheel again. */
+  readonly onRespin: () => void;
   readonly onContinue: () => void;
   readonly onGiveUp: () => void;
   readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
@@ -111,6 +116,38 @@ export function FightScreen(props: Props) {
                   </li>
                 ))}
               </ul>
+            </section>
+          )}
+
+          {game.boss.wheel && (
+            // Keyed by result, so a new spin flashes as it lands.
+            <section
+              class="arena wheel"
+              aria-label="Wheel of fortune this round"
+              key={`${game.round}-${game.boss.wheel.result}-${game.boss.wheel.respun}`}
+            >
+              <p class="arena-title">
+                <span class="arena-label">
+                  {game.boss.wheel.settled ? "The wheel paid out" : "The wheel landed on"}
+                </span>
+                <strong class="arena-name">{WHEEL_NAME[game.boss.wheel.result]}</strong>
+              </p>
+              <ul class="arena-effects">
+                <li class={`arena-effect arena-${wheelEffect(game.boss.wheel.result).tone}`}>
+                  {wheelEffect(game.boss.wheel.result).text}
+                </li>
+              </ul>
+              {canRespin(game.boss.wheel) &&
+                (prompt.kind === "action" ? (
+                  <button type="button" class="quiet wheel-respin" onClick={props.onRespin}>
+                    Spin again (1 action)
+                  </button>
+                ) : (
+                  <p class="wheel-hint">
+                    It pays out with the first card. Before that, one hero may spend an action to
+                    spin again.
+                  </p>
+                ))}
             </section>
           )}
         </div>

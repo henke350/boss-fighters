@@ -2084,6 +2084,32 @@ button.seat-choose:hover {
   font-weight: 400;
 }
 
+/* Good news from the wheel of fortune; a plus sign, so colour is not the only sign. */
+.arena-good {
+  --effect: var(--ember);
+}
+
+.arena-good::before {
+  content: "+";
+}
+
+/* The wheel of fortune strip sits under the arena strip and shares its look. */
+.wheel {
+  margin-top: 0.5rem;
+}
+
+.wheel-respin {
+  margin-left: auto;
+  font-size: var(--step-1);
+}
+
+.wheel-hint {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--bone-dim);
+  font-size: var(--step-table);
+}
+
 @keyframes arena-arrives {
   0% {
     background: var(--ember-deep);
