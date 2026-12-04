@@ -23,8 +23,8 @@ It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard ini
 `eleven_v4`. The Voice column names a premade voice (the list is `VOICES` in
 `tools/sounds/voices.ts`): George (`JBFqnCBsd6RMkjVDRZzb`, a warm narrator), Lily
 (`pFZP5JQG7iQjIQuC4Bku`, the Succubus), Adam (`pNInz6obpgDQGcFmaJgB`, the Training Golem), Brian
-(`nPczCjzI2devNBz1zQrb`, Cthulhu), Harry (`SOYHLrjzK2X1ezoPC6cr`, the Ash Wyvern) or Bill
-(`pqHfZKP75CvOlQylNhV4`, Old Starnose). Empty means George. Files go to
+(`nPczCjzI2devNBz1zQrb`, Cthulhu), Harry (`SOYHLrjzK2X1ezoPC6cr`, the Ash Wyvern), Bill
+(`pqHfZKP75CvOlQylNhV4`, Old Starnose) or Callum (`N2lVS1w4EtoT3dr4eOWO`, the Gambler Djinn). Empty means George. Files go to
 `asset-packs/default/voice/`. Each one is listed in `asset-packs/default/manifest.json` under
 `voice` (every boss) or `bosses.<id>.voice` (that boss only), by its line name.
 
@@ -87,3 +87,17 @@ Attack phase where nothing more important happens.
 | `succubus-taunt-1.mp3`       | Succubus       | `taunt 1`               | Ooh, did that sting? Come here, let me kiss it better.         | Lily   |
 | `succubus-taunt-2.mp3`       | Succubus       | `taunt 2`               | You are adorable when you flinch.                              | Lily   |
 | `succubus-taunt-3.mp3`       | Succubus       | `taunt 3`               | Is that all, darling? I barely felt it.                        | Lily   |
+| `djinn-wheel.mp3`            | Gambler Djinn  | `Wheel of Fortune`      | Round and round she goes. Place your bets!                     | Callum |
+| `djinn-jackpot.mp3`          | Gambler Djinn  | `wheel:jackpot`         | Jackpot! Oh, this is going to hurt. You, I mean. Not me.       | Callum |
+| `djinn-house-wins.mp3`       | Gambler Djinn  | `wheel:houseWins`       | The house always wins, my friends.                             | Callum |
+| `djinn-loaded-dice.mp3`      | Gambler Djinn  | `wheel:loadedDice`      | Loaded dice? Me? I am shocked. Shocked!                        | Callum |
+| `djinn-sticky-fingers.mp3`   | Gambler Djinn  | `wheel:stickyFingers`   | Is this your card? Not anymore.                                | Callum |
+| `djinn-shuffle.mp3`          | Gambler Djinn  | `wheel:shuffle`         | Let us shuffle things up a little, shall we?                   | Callum |
+| `djinn-lucky-day.mp3`        | Gambler Djinn  | `wheel:luckyDay`        | Hmph. Beginner's luck. Enjoy it while it lasts.                | Callum |
+| `djinn-bust.mp3`             | Gambler Djinn  | `wheel:bust`            | Bust?! This wheel is rigged! And I should know.                | Callum |
+| `djinn-enraged.mp3`          | Gambler Djinn  | `enraged`               | Enough games! From now on, I spin twice.                       | Callum |
+| `djinn-defeated.mp3`         | Gambler Djinn  | `defeated`              | Cleaned out... Fine. Take your winnings and go.                | Callum |
+| `djinn-heroes-fallen.mp3`    | Gambler Djinn  | `heroesFallen`          | Thank you for playing. Do come again.                          | Callum |
+| `djinn-taunt-1.mp3`          | Gambler Djinn  | `taunt 1`               | Care to double down?                                           | Callum |
+| `djinn-taunt-2.mp3`          | Gambler Djinn  | `taunt 2`               | You should see your faces. Priceless.                          | Callum |
+| `djinn-taunt-3.mp3`          | Gambler Djinn  | `taunt 3`               | I would fold, if I were you.                                   | Callum |

@@ -231,6 +231,45 @@
         "Lingering Kiss": "sounds/succubus-lingering-kiss.mp3",
         "Heartbreaker": "sounds/succubus-heartbreaker.mp3"
       }
+    },
+    "gambler-djinn": {
+      "sounds": {
+        "wheelSpin": "sounds/wheel-spin.mp3",
+        "wheelJackpot": "sounds/wheel-jackpot.mp3",
+        "wheelBust": "sounds/wheel-bust.mp3",
+        "cardStolen": "sounds/card-stolen.mp3",
+        "bossHurt": "sounds/djinn-hurt.mp3",
+        "bossAttack": "sounds/djinn-scimitar.mp3",
+        "bossEnraged": "sounds/djinn-enrage.mp3",
+        "bossDefeated": "sounds/djinn-defeat.mp3",
+        "music": "sounds/bazaar-music.mp3",
+        "musicEnraged": "sounds/bazaar-music-enraged.mp3",
+        "ambience": "sounds/bazaar-ambience.mp3"
+      },
+      "voice": {
+        "Wheel of Fortune": "voice/djinn-wheel.mp3",
+        "wheel:jackpot": "voice/djinn-jackpot.mp3",
+        "wheel:houseWins": "voice/djinn-house-wins.mp3",
+        "wheel:loadedDice": "voice/djinn-loaded-dice.mp3",
+        "wheel:stickyFingers": "voice/djinn-sticky-fingers.mp3",
+        "wheel:shuffle": "voice/djinn-shuffle.mp3",
+        "wheel:luckyDay": "voice/djinn-lucky-day.mp3",
+        "wheel:bust": "voice/djinn-bust.mp3",
+        "enraged": "voice/djinn-enraged.mp3",
+        "defeated": "voice/djinn-defeated.mp3",
+        "heroesFallen": "voice/djinn-heroes-fallen.mp3",
+        "taunt 1": "voice/djinn-taunt-1.mp3",
+        "taunt 2": "voice/djinn-taunt-2.mp3",
+        "taunt 3": "voice/djinn-taunt-3.mp3"
+      },
+      "attacks": {
+        "Coin Toss": "sounds/djinn-coin-toss.mp3",
+        "Scimitar Sweep": "sounds/djinn-scimitar.mp3",
+        "Sandstorm": "sounds/djinn-sandstorm.mp3",
+        "Snake Eyes": "sounds/djinn-snake-eyes.mp3",
+        "Cursed Coin": "sounds/djinn-cursed-coin.mp3",
+        "All In": "sounds/djinn-all-in.mp3"
+      }
     }
   }
 }

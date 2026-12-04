@@ -65,6 +65,21 @@ describe("sound cues", () => {
     expect(cuesFor([...played, hit]).map((c) => c.cue)).toEqual(["hitMelee", "bossHurt"]);
   });
 
+  it("the wheel of fortune rattles, then rings for a jackpot or fizzles for a bust", () => {
+    const spun = (result: "jackpot" | "bust" | "shuffle"): GameEvent[] => [
+      { type: "wheelSpun", result, respin: false },
+    ];
+    expect(cuesFor(spun("jackpot"))).toEqual([
+      { cue: "wheelSpin", at: 0 },
+      { cue: "wheelJackpot", at: 1100 },
+    ]);
+    expect(cuesFor(spun("bust")).map((c) => c.cue)).toEqual(["wheelSpin", "wheelBust"]);
+    expect(cuesFor(spun("shuffle")).map((c) => c.cue)).toEqual(["wheelSpin"]);
+    expect(cuesFor([{ type: "cardStolen", heroId: "hero-1" }]).map((c) => c.cue)).toEqual([
+      "cardStolen",
+    ]);
+  });
+
   it("the words in a card's name choose the sound, by damage type", () => {
     expect(hitStyle("Shadow Blade", "melee")).toBe("hitBlade");
     expect(hitStyle("Ritual Dagger", "melee")).toBe("hitDagger");

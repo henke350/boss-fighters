@@ -41,6 +41,8 @@ export const VOICES: Readonly<Record<string, { readonly id: string; readonly sta
     Harry: { id: "SOYHLrjzK2X1ezoPC6cr", stability: 0.3 },
     /** Old Starnose: "Wise, Mature", a cranky old mole. */
     Bill: { id: "pqHfZKP75CvOlQylNhV4", stability: 0.35 },
+    /** The Gambler Djinn: "Husky Trickster", smug and showy. */
+    Callum: { id: "N2lVS1w4EtoT3dr4eOWO", stability: 0.35 },
   };
 /** Used when a line's Voice column is empty. */
 const NARRATOR = "George";
