@@ -236,9 +236,20 @@ export const bossAttackSchema = z
     name: z.string().min(1),
     value: nonNegative.describe("Damage the targeted hero takes unless reduced."),
     effects: z
-      .array(z.object({ status: statusKindSchema, amount: positive }).strict())
+      .array(
+        z
+          .object({
+            status: statusKindSchema,
+            amount: positive,
+            everyone: z.boolean().optional().describe("Every hero gets it, not only the one hit."),
+          })
+          .strict(),
+      )
       .optional()
       .describe("Additional effects, applied only if the attack isn't reduced to 0."),
+    heal: positive
+      .optional()
+      .describe("Life the boss regains when this attack hits, never above its starting life."),
     copies: positive.optional().describe("Copies of this attack in the attack deck. Default 1."),
   })
   .strict();
@@ -416,6 +427,18 @@ export const abilityActionSchema = z
         "The boss calls its young: while one lives, every hit of every type goes into them and none reaches the boss, and each one bites a random hero at the start of every round.",
       ),
     z
+      .object({ do: z.literal("caveIn") })
+      .strict()
+      .describe(
+        "The fight moves underground for good: a hero's ranged damage is halved, rounded up, and the app changes the scene.",
+      ),
+    z
+      .object({ do: z.literal("unmask") })
+      .strict()
+      .describe(
+        "The boss shows its true form: charmed heroes are freed and its attack deck is rebuilt from `trueForm`.",
+      ),
+    z
       .object({ do: z.literal("veil") })
       .strict()
       .describe(
@@ -507,6 +530,16 @@ export const bossFileSchema = z
       .strict()
       .optional()
       .describe("A sticky boss swallows melee cards: a die is rolled after each one."),
+    trueForm: z
+      .object({
+        name: z.string().min(1),
+        attacks: z.array(bossAttackSchema).min(1),
+      })
+      .strict()
+      .optional()
+      .describe(
+        "The boss's second self, used once an ability unmasks it: a new name and attack list.",
+      ),
     lastStand: z
       .discriminatedUnion("kind", [
         z

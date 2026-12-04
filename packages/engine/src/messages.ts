@@ -3,6 +3,7 @@
  * animate. They carry data, not display text, so the UI can translate and style them.
  */
 import type {
+  BossAttackEffect,
   CardDefinition,
   DamageType,
   DifficultyLevel,
@@ -127,7 +128,8 @@ export type GameEvent =
       readonly heroId: string;
       readonly name: string;
       readonly value: number;
-      readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
+      readonly effects: readonly BossAttackEffect[];
+      readonly heal?: number;
     }
   | { readonly type: "shieldsRaised"; readonly shields: Readonly<Record<DamageType, number>> }
   | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
@@ -176,7 +178,7 @@ export type GameEvent =
       /** The boss attack card that hit, e.g. "Tail Flick". */
       readonly attack: string;
       readonly damage: number;
-      readonly effects: readonly { readonly status: StatusKind; readonly amount: number }[];
+      readonly effects: readonly BossAttackEffect[];
     }
   | { readonly type: "heroUnharmed"; readonly heroId: string }
   | {
@@ -330,6 +332,17 @@ export type GameEvent =
   | { readonly type: "broodDefeated" }
   /** From now on the app hides the boss's numbers. */
   | { readonly type: "bossVeiled" }
+  /** The fight moved underground: ranged damage is halved from now on (our rule). */
+  | { readonly type: "cavedIn" }
+  /** A hero's ranged damage was halved in the dark, from `from` to `to`. */
+  | {
+      readonly type: "rangedHalved";
+      readonly heroId: string;
+      readonly from: number;
+      readonly to: number;
+    }
+  /** The boss showed its true form, under a new name; `freed` heroes are no longer charmed. */
+  | { readonly type: "bossUnmasked"; readonly name: string; readonly freed: readonly string[] }
   /**
    * A sticky boss rolled `face` for a melee card (our rule, see cube.ts). `stuck`: the card did
    * its damage but stays in the boss instead of going to the discard pile.

@@ -543,8 +543,14 @@ function combo(ctx: Ctx, heroId: string, damageType: DamageType): number {
  * A hero's Attack or Support damage. A charmed hero's first hit heals the boss instead (our rule):
  * never above its starting life, and it deals no damage for hunting or the recap.
  */
-function hitBoss(ctx: Ctx, heroId: string, damageType: DamageType, amount: number): void {
+function hitBoss(ctx: Ctx, heroId: string, damageType: DamageType, full: number): void {
   const hero = findHero(ctx, heroId);
+  // Underground (our rule): arrows fly half blind. The last step, after every bonus.
+  let amount = full;
+  if (ctx.s.boss.cavedIn && damageType === "ranged" && full > 1) {
+    amount = Math.ceil(full / 2);
+    ctx.emit({ type: "rangedHalved", heroId, from: full, to: amount });
+  }
   if (hero.charmed && amount > 0 && ctx.s.status === "fighting") {
     hero.charmed = false;
     const boss = ctx.s.boss;

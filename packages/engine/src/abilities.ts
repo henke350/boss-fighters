@@ -26,7 +26,8 @@ import {
 import { engulf } from "./cube";
 import { offerDice } from "./dice";
 import { awaitingLastRoll, meltingDown, splitInTwo } from "./laststand";
-import { nextInt } from "./rng";
+import { fullAttackDeck } from "./attackdeck";
+import { nextInt, shuffle } from "./rng";
 import type { RoundPhase } from "./state";
 
 /** A moment at which boss abilities are checked. */
@@ -214,6 +215,25 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     case "offerDice":
       offerDice(ctx);
       return;
+    case "caveIn":
+      if (boss.cavedIn) return;
+      boss.cavedIn = true;
+      ctx.emit({ type: "cavedIn" });
+      return;
+    case "unmask": {
+      if (boss.unmasked) return;
+      boss.unmasked = true;
+      const freed = ctx.s.heroes.filter((hero) => hero.charmed).map((hero) => hero.id);
+      for (const hero of ctx.s.heroes) hero.charmed = false;
+      if (ctx.boss.trueForm) {
+        const [deck, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss, true));
+        ctx.s.rng = rng;
+        boss.attackDeck = deck;
+        boss.attackDiscard = [];
+      }
+      ctx.emit({ type: "bossUnmasked", name: ctx.boss.trueForm?.name ?? boss.name, freed });
+      return;
+    }
     case "veil":
       if (boss.veiled) return;
       boss.veiled = true;

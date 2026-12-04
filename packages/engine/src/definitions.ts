@@ -153,12 +153,21 @@ export type CardDefinition = HeroCardDefinition | ActionCardDefinition | ItemCar
 /** All known cards, keyed by QR id. */
 export type CardCatalog = Readonly<Record<number, CardDefinition>>;
 
+/** A status the attack gives: to the hero it hits, or to every hero (`everyone`, our rule). */
+export interface BossAttackEffect {
+  readonly status: StatusKind;
+  readonly amount: number;
+  readonly everyone?: boolean;
+}
+
 export interface BossAttackDefinition {
   readonly name: string;
   /** Damage the targeted hero takes in the Attack phase unless reduced (p. 6). */
   readonly value: number;
   /** Additional effects, applied only if the attack was not reduced to 0 (p. 8). */
-  readonly effects?: readonly { readonly status: StatusKind; readonly amount: number }[];
+  readonly effects?: readonly BossAttackEffect[];
+  /** Life the boss regains when this attack hits (our rule), never above its starting life. */
+  readonly heal?: number;
   /** How many copies of this attack are in the boss's attack deck. Default 1. */
   readonly copies?: number;
 }
@@ -312,6 +321,16 @@ export type AbilityAction =
    */
   | { readonly do: "veil" }
   /**
+   * The ground gives way and the fight moves underground for good (our rule): from now on a
+   * hero's ranged damage is halved, rounded up. The app changes the scene.
+   */
+  | { readonly do: "caveIn" }
+  /**
+   * The boss shows its true form (our rule): charmed heroes are freed and its attack deck is
+   * rebuilt from the boss's `trueForm` attacks. Attacks already planned stay.
+   */
+  | { readonly do: "unmask" }
+  /**
    * The boss calls its young (our rule): guards that stand in front of it wherever it is.
    * While one lives, all damage of every type goes into them and none reaches the boss, and
    * each one adds `bite` to a random hero's attack at the start of every round.
@@ -412,4 +431,9 @@ export interface BossDefinition {
   readonly abilities?: readonly BossAbilityDefinition[];
   readonly sticky?: BossStickyDefinition;
   readonly lastStand?: BossLastStandDefinition;
+  /** The boss's second self (our rule), used once an ability unmasks it. */
+  readonly trueForm?: {
+    readonly name: string;
+    readonly attacks: readonly BossAttackDefinition[];
+  };
 }

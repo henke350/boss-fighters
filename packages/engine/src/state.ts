@@ -127,6 +127,8 @@ export interface PlannedAttack {
   /** Remaining damage; Protection reduces it (p. 7). */
   readonly value: number;
   readonly effects: NonNullable<BossAttackDefinition["effects"]>;
+  /** Life the boss regains if this attack hits (our rule). */
+  readonly heal?: number;
 }
 
 export interface BossState {
@@ -158,6 +160,10 @@ export interface BossState {
   readonly lastStand: LastStandState | null;
   /** The app hides the boss's numbers from the players (our rule). */
   readonly veiled: boolean;
+  /** The fight has moved underground (our rule): ranged damage is halved. */
+  readonly cavedIn: boolean;
+  /** The boss has shown its true form (our rule): it uses its `trueForm` attacks. */
+  readonly unmasked: boolean;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
