@@ -139,6 +139,40 @@ export function reachNote(
   return { text: `Out of reach: the boss is ${WHERE[game.boss.position]}`, blocked: true };
 }
 
+/** One thing an arena event does this round, for the fight screen's arena panel. */
+export interface ArenaEffect {
+  readonly text: string;
+  /** more / less: a damage type's attacks change; hurt: the heroes lose health; calm: nothing. */
+  readonly tone: "more" | "less" | "hurt" | "calm";
+  readonly damageType?: DamageType;
+}
+
+/** What an arena event does, one line per effect, in whole sentences a player can act on. */
+export function arenaEffects(name: string): ArenaEffect[] {
+  const event = ARENA_EVENTS.find((e) => e.name === name);
+  if (!event) return [];
+  const effects: ArenaEffect[] = DAMAGE_TYPES.flatMap((damageType) => {
+    const change = event.modifiers[damageType];
+    if (!change) return [];
+    const tone = change > 0 ? "more" : "less";
+    return [
+      {
+        text: `${TYPE_NAME[damageType]} attacks deal ${Math.abs(change)} ${tone}`,
+        tone,
+        damageType,
+      },
+    ];
+  });
+  if (event.heroDamage > 0) {
+    effects.push({
+      text: `Every hero loses ${event.heroDamage} health as the round starts`,
+      tone: "hurt",
+    });
+  }
+  if (effects.length === 0) effects.push({ text: "Nothing changes", tone: "calm" });
+  return effects;
+}
+
 /** What an arena event does at the table (our rule; see ARENA_EVENTS in the engine). */
 export function arenaHelp(name: string): string {
   const event = ARENA_EVENTS.find((e) => e.name === name);

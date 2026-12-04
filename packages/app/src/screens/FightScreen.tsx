@@ -15,7 +15,7 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardLabel, type CardLibrary } from "../cards/library";
 import {
-  arenaHelp,
+  arenaEffects,
   nextAttackText,
   PHASE_HELP,
   PHASE_HELP_TRACKED,
@@ -74,28 +74,46 @@ export function FightScreen(props: Props) {
   return (
     <main class="fight">
       <div class="fight-main">
-        <nav class="phases" aria-label={`Round ${game.round}`}>
-          <span class="round">Round {game.round}</span>
+        <div class="fight-top">
+          <nav class="phases" aria-label={`Round ${game.round}`}>
+            <span class="round">Round {game.round}</span>
+            <ol>
+              {ROUND_PHASES.map((phase) => (
+                <li
+                  key={phase}
+                  class={phase === game.phase ? "phase-now" : undefined}
+                  aria-current={phase === game.phase ? "step" : undefined}
+                  title={PHASE_NAME[phase]}
+                >
+                  <span class="phase-name">{PHASE_NAME[phase]}</span>
+                </li>
+              ))}
+            </ol>
+            {props.soundToggle}
+          </nav>
+
           {game.arena && (
-            <span class="arena" title={arenaHelp(game.arena.name)}>
-              <span class="arena-name">{game.arena.name}</span>
-              <span class="arena-help">{arenaHelp(game.arena.name)}</span>
-            </span>
+            // Keyed by round, so each new event flashes once as it arrives.
+            <section class="arena" aria-label="Arena event this round" key={game.round}>
+              <p class="arena-title">
+                <span class="arena-label">Arena this round</span>
+                <strong class="arena-name">{game.arena.name}</strong>
+              </p>
+              <ul class="arena-effects">
+                {arenaEffects(game.arena.name).map((effect) => (
+                  <li
+                    key={effect.text}
+                    class={`arena-effect arena-${effect.tone}${
+                      effect.damageType ? ` type-${effect.damageType}` : ""
+                    }`}
+                  >
+                    {effect.text}
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
-          <ol>
-            {ROUND_PHASES.map((phase) => (
-              <li
-                key={phase}
-                class={phase === game.phase ? "phase-now" : undefined}
-                aria-current={phase === game.phase ? "step" : undefined}
-                title={PHASE_NAME[phase]}
-              >
-                <span class="phase-name">{PHASE_NAME[phase]}</span>
-              </li>
-            ))}
-          </ol>
-          {props.soundToggle}
-        </nav>
+        </div>
 
         <BossStage
           bossId={game.bossDefinition.id}

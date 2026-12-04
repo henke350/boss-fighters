@@ -468,6 +468,13 @@ legend {
   container-type: inline-size;
 }
 
+/* The round bar, and under it the round's arena event when there is one. */
+.fight-top {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
 /* A narrow fight column: the phase bar keeps one line. Only the current phase is spelled out
    (the others keep their number, their name on hover and for screen readers). */
 @container (max-width: 40rem) {
@@ -1972,22 +1979,103 @@ button.seat-choose:hover {
 
 /* Arena events (our rule): beside the round number, where the players look first. */
 
+/* The round's arena event: its own strip above the boss, readable from across the table. */
 .arena {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  padding: 0.1rem 0.6rem;
-  border-left: 3px solid var(--ember);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--ember-deep);
+  border-left: 6px solid var(--ember);
+  border-radius: var(--radius-small);
+  background: var(--slate-raised);
+  animation: arena-arrives 1.4s ease-out;
+}
+
+.arena-title {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  line-height: 1.1;
+}
+
+.arena-label {
+  color: var(--bone-dim);
+  font-size: var(--step-table);
 }
 
 .arena-name {
   font-family: var(--display);
-  font-size: var(--step-1);
-  color: var(--bone);
+  font-size: var(--step-2);
+  font-weight: 400;
+  color: var(--ember);
 }
 
-.arena-help {
+.arena-effects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.arena-effect {
+  /* A damage type's own colour (.type-melee and friends set --type). */
+  --effect: var(--type, var(--bone-dim));
+  padding: 0.3rem 0.8rem;
+  border: 2px solid var(--effect);
+  border-radius: var(--radius-small);
+  background: var(--slate);
+  color: var(--bone);
+  font-size: var(--step-1);
+  font-weight: 700;
+}
+
+/* An arrow says which way it goes, so the colour is never the only sign. */
+.arena-effect::before {
+  margin-right: 0.45rem;
+  color: var(--effect);
+}
+
+.arena-more::before {
+  content: "\25B2";
+}
+
+.arena-less::before {
+  content: "\25BC";
+}
+
+.arena-hurt::before {
+  content: "\2212";
+}
+
+.arena-hurt {
+  --effect: var(--rage);
+}
+
+.arena-calm {
+  border-style: dashed;
   color: var(--bone-dim);
+  font-weight: 400;
+}
+
+@keyframes arena-arrives {
+  0% {
+    background: var(--ember-deep);
+    transform: scale(1.02);
+  }
+  100% {
+    background: var(--slate-raised);
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena {
+    animation: none;
+  }
 }
 
 /* Seats: the boss's prey, and what each hero faces next round. */
