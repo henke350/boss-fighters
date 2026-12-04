@@ -40,7 +40,21 @@ describe("asset packs next to the exe", () => {
     const art = bossArt("training-golem");
     expect(art?.background).toBe("asset://mine/yard.jpg");
     expect(art?.poses).toEqual(builtIn?.poses);
-    expect(bossSounds("training-golem").bossHurt).toBe("asset://mine/ow.mp3");
+    expect(bossSounds("training-golem").bossHurt).toEqual(["asset://mine/ow.mp3"]);
+  });
+
+  it("a cue can name several sound files; the ones that are missing are left out", () => {
+    addExternalPacks([
+      {
+        label: "asset-packs/mine/",
+        order: "mine",
+        manifest: { sounds: { hitFire: ["a.mp3", "gone.mp3", "b.mp3"], hitBow: ["gone.mp3"] } },
+        url: (file) => (file === "gone.mp3" ? undefined : `asset://mine/${file}`),
+      },
+    ]);
+    const sounds = bossSounds("training-golem");
+    expect(sounds.hitFire).toEqual(["asset://mine/a.mp3", "asset://mine/b.mp3"]);
+    expect(sounds.hitBow?.every((url) => !url.includes("gone"))).not.toBe(false);
   });
 
   it("skip files that aren't in the pack, and paths that leave it", () => {

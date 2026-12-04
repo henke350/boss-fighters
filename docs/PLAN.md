@@ -272,6 +272,7 @@ Tests: `packages/engine/src/mechanics.test.ts`. Boss file fields: `difficulty`, 
 | Cues        | `packages/app/src/sound/cues.ts` maps engine events to named cues (hit per damage type, shield hit/break, boss hurt/attack/enraged/ability/healed/defeated, round start, turn change, card scan, fight lost) with delays that follow the damage numbers. | Our choice      |
 | Which file  | The manifest's top-level `sounds` apply to every boss; a boss's own `sounds` win (the Golem groans, Cthulhu lashes and whispers). A cue without a file is silent.                                                                                        | Our choice      |
 | Player      | Web Audio (`sound/player.ts`): files load once; each boss has a quiet looping background during the fight. Sound starts after the first click or key press (browser rule). "Sound on/off" on both screens, remembered.                                   | Our choice      |
+| Hero hits   | A hero's hit sounds like the card's weapon or spell (15 kinds, chosen by words in the card's name, `sound/hitStyle.ts`); a kind can have several files and the app takes turns. Unknown names keep the plain melee, ranged or magic sound.               | Our choice      |
 
 ---
 

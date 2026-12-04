@@ -6,7 +6,9 @@
  * manifest.json:
  *   {
  *     "name": "...",
- *     "sounds": { "<cue>": "<file>", ... },                  every boss
+ *     "sounds": { "<cue>": "<file>", ... },                  every boss; a cue may also name
+ *                                                             several files, ["<file>", ...]:
+ *                                                             the app takes turns between them
  *     "voice": { "<line>": "<file>", ... },                  narrator lines, every boss
  *     "bosses": {
  *       "<boss id>": {
@@ -44,8 +46,11 @@ export interface BossArt {
   readonly poses: Partial<Record<Pose, string>>;
 }
 
-/** Sound URLs by cue. */
-export type SoundSet = Partial<Record<SoundCue, string>>;
+/** Sound URLs by cue: one, or several the player takes turns between. Never an empty list. */
+export type SoundSet = Partial<Record<SoundCue, readonly string[]>>;
+
+/** How a manifest names a cue's sound: one file, or several variants. */
+type SoundFiles = Partial<Record<SoundCue, string | readonly string[]>>;
 
 /** Narrator line URLs by line name (see sound/voice.ts). */
 export type VoiceSet = Readonly<Record<string, string>>;
@@ -57,14 +62,14 @@ type FileMap<K extends string> = Partial<Record<K, string>>;
 
 interface Manifest {
   readonly name?: string;
-  readonly sounds?: FileMap<SoundCue>;
+  readonly sounds?: SoundFiles;
   readonly voice?: Record<string, string>;
   readonly bosses?: Record<
     string,
     {
       readonly background?: string;
       readonly poses?: FileMap<Pose>;
-      readonly sounds?: FileMap<SoundCue>;
+      readonly sounds?: SoundFiles;
       readonly voice?: Record<string, string>;
       readonly attacks?: Record<string, string>;
     }
@@ -140,6 +145,19 @@ function resolveAll<K extends string>(
   return out;
 }
 
+/** The files a manifest names for each cue, as URLs; a cue with none of its files is left out. */
+function resolveSounds(source: PackSource, map: SoundFiles | undefined): SoundSet {
+  const out: SoundSet = {};
+  for (const cue of SOUND_CUES) {
+    const named = map?.[cue];
+    const urls = (typeof named === "string" ? [named] : (named ?? []))
+      .map((file) => resolve(source, file))
+      .filter((url) => url !== undefined);
+    if (urls.length > 0) out[cue] = urls;
+  }
+  return out;
+}
+
 /**
  * Pictures for one boss, or null when no pack describes it. A later pack replaces only what it
  * provides: a pack with just a new background keeps the poses from the packs before it.
@@ -162,8 +180,8 @@ export function bossSounds(bossId: string): SoundSet {
   const general: SoundSet = {};
   const own: SoundSet = {};
   for (const { source, manifest } of packs()) {
-    Object.assign(general, resolveAll(source, SOUND_CUES, manifest.sounds));
-    Object.assign(own, resolveAll(source, SOUND_CUES, manifest.bosses?.[bossId]?.sounds));
+    Object.assign(general, resolveSounds(source, manifest.sounds));
+    Object.assign(own, resolveSounds(source, manifest.bosses?.[bossId]?.sounds));
   }
   return { ...general, ...own };
 }

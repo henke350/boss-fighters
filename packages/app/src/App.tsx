@@ -41,7 +41,7 @@ import { RewardScreen } from "./screens/RewardScreen";
 import { EMPTY_DRAFT, SetupScreen, type HeroDraft, type PlayMode } from "./screens/SetupScreen";
 import { reachNote } from "./session/describe";
 import { routeScan, Session } from "./session/session";
-import { cuesFor } from "./sound/cues";
+import { cardInPlay, cuesFor } from "./sound/cues";
 import { SoundPlayer } from "./sound/player";
 import { voiceLinesFor } from "./sound/voice";
 import { CardPicker, type CardKind } from "./ui/CardPicker";
@@ -323,8 +323,17 @@ export function App({ exeCards }: AppProps) {
   useEffect(() => player.setSounds(bossSounds(bossId)), [player, bossId]);
   useEffect(() => player.setVoice(bossVoice(bossId)), [player, bossId]);
   useEffect(() => player.setAttackSounds(bossAttackSounds(bossId)), [player, bossId]);
+  // The card being played, so its hits sound like its weapon or spell even after a choice.
+  const cardSounding = useRef<number | null>(null);
+  const libraryNow = useRef(library);
+  libraryNow.current = library;
   useEffect(() => {
-    player.play(cuesFor(session.lastEvents));
+    const cards = {
+      nameOf: (cardId: number) => cardLabel(libraryNow.current, cardId),
+      inPlay: cardSounding.current,
+    };
+    player.play(cuesFor(session.lastEvents, cards));
+    cardSounding.current = cardInPlay(session.lastEvents, cardSounding.current);
     player.speak(voiceLinesFor(session.lastEvents));
   }, [player, session.lastEvents]);
   useEffect(() => player.setAmbience(game.status === "fighting"), [player, game.status]);

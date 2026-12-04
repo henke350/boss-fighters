@@ -34,6 +34,8 @@ export class SoundPlayer {
   #master: GainNode | null = null;
   readonly #buffers = new Map<string, Promise<AudioBuffer | null>>();
   #sounds: SoundSet = {};
+  /** The variant each cue played last, so the next one differs. */
+  readonly #lastVariant = new Map<SoundCue, string>();
   #voice: VoiceSet = {};
   #attacks: AttackSoundSet = {};
   #speaking: AudioBufferSourceNode | null = null;
@@ -130,8 +132,11 @@ export class SoundPlayer {
     const context = this.#context;
     if (!context || !this.#enabled || context.state !== "running") return;
     const start = context.currentTime;
-    for (const { cue, at, attack } of cues) {
-      const url = (attack !== undefined ? this.#attacks[attack] : undefined) ?? this.#sounds[cue];
+    for (const { cue, at, attack, fallback } of cues) {
+      const url =
+        (attack !== undefined ? this.#attacks[attack] : undefined) ??
+        this.#variant(cue) ??
+        (fallback ? this.#variant(fallback) : undefined);
       if (!url) continue;
       void this.#buffer(url).then((buffer) => {
         if (!buffer || !this.#master) return;
@@ -153,12 +158,24 @@ export class SoundPlayer {
     this.#master = null;
   }
 
+  /** One of the cue's files: at random, but not the one it played last when there are others. */
+  #variant(cue: SoundCue): string | undefined {
+    const files = this.#sounds[cue] ?? [];
+    const last = this.#lastVariant.get(cue);
+    const others = files.length > 1 ? files.filter((file) => file !== last) : files;
+    const url = others[Math.floor(Math.random() * others.length)];
+    if (url) this.#lastVariant.set(cue, url);
+    return url;
+  }
+
   #preload(): void {
     if (!this.#context) return;
-    const all = [this.#sounds, this.#voice, this.#attacks].flatMap((set) => Object.values(set));
-    for (const url of all) {
-      if (url) void this.#buffer(url);
-    }
+    const all = [
+      ...Object.values(this.#sounds).flat(),
+      ...Object.values(this.#voice),
+      ...Object.values(this.#attacks),
+    ];
+    for (const url of all) void this.#buffer(url);
   }
 
   #buffer(url: string): Promise<AudioBuffer | null> {
@@ -180,7 +197,7 @@ export class SoundPlayer {
 
   /** Start, keep or stop the background loop to match the current wishes. */
   #updateAmbience(): void {
-    const url = this.#sounds.ambience;
+    const url = this.#sounds.ambience?.[0];
     const want = this.#wantAmbience && this.#enabled && url !== undefined;
     if (this.#loop && (!want || this.#loop.url !== url)) this.#stopLoop();
     if (!want || this.#loop || !url) return;
@@ -189,7 +206,7 @@ export class SoundPlayer {
 
     void this.#buffer(url).then((buffer) => {
       // Things may have changed while the file loaded.
-      if (!buffer || !this.#master || this.#loop || this.#sounds.ambience !== url) return;
+      if (!buffer || !this.#master || this.#loop || this.#sounds.ambience?.[0] !== url) return;
       if (!this.#wantAmbience || !this.#enabled) return;
       const source = context.createBufferSource();
       source.buffer = buffer;

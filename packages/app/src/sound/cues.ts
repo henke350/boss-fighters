@@ -3,12 +3,29 @@
  * files is done by player.ts. Sound files are named per cue in the asset pack manifest.
  */
 import type { GameEvent } from "@bfc/engine";
+import { hitStyle, PLAIN_HIT } from "./hitStyle";
 
 /** Every sound the app can play. A boss may give its own file for any cue. */
 export const SOUND_CUES = [
   "hitMelee",
   "hitRanged",
   "hitMagic",
+  // Hits by weapon or spell, chosen from the card's name (hitStyle.ts).
+  "hitBlade",
+  "hitDagger",
+  "hitBlunt",
+  "hitBody",
+  "hitBow",
+  "hitCrossbow",
+  "hitThrown",
+  "hitStone",
+  "hitBlast",
+  "hitBeast",
+  "hitFire",
+  "hitLightning",
+  "hitArcane",
+  "hitSpirit",
+  "hitShadow",
   "poison",
   "shieldHit",
   "shieldBreak",
@@ -49,13 +66,29 @@ export interface TimedCue {
   readonly at: number;
   /** For bossAttack: the attack card, whose own sound wins over the boss's general one. */
   readonly attack?: string;
+  /** For a weapon or spell hit: the plain sound of its damage type, used when it has no file. */
+  readonly fallback?: SoundCue;
 }
 
-const HIT: Record<"melee" | "ranged" | "magic", SoundCue> = {
-  melee: "hitMelee",
-  ranged: "hitRanged",
-  magic: "hitMagic",
-};
+/** What the sounds need to know about the cards: their names, and the card still being played. */
+export interface CardSounds {
+  readonly nameOf: (cardId: number) => string | undefined;
+  /** The card played by an earlier command of this turn, if any (see `cardInPlay`). */
+  readonly inPlay: number | null;
+}
+
+/**
+ * The card whose hits are sounding after these events: the last one played, until the turn passes.
+ * A card's damage can come in a later command (after a choice), so the app carries this along.
+ */
+export function cardInPlay(events: readonly GameEvent[], before: number | null): number | null {
+  let card = before;
+  for (const event of events) {
+    if (event.type === "cardPlayed") card = event.cardId;
+    else if (event.type === "turnStarted" || event.type === "roundStarted") card = null;
+  }
+  return card;
+}
 
 /** Gap between hits, the same rhythm as the damage numbers on the boss stage (BossScene). */
 const HIT_GAP = 220;
@@ -70,22 +103,36 @@ const HURT_DELAY = 120;
  * except hits and shield knocks, which follow the damage numbers one by one, and the boss's
  * attacks, one per hero hit.
  */
-export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
+export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): TimedCue[] {
   const cues: TimedCue[] = [];
   const once = new Set<SoundCue>();
   let at = 0;
   let attackAt = 0;
+  let card = cards?.inPlay ?? null;
+  /** The weapon already sounded on the shield, so the blow that got through isn't heard twice. */
+  let swung = false;
 
   const add = (cue: SoundCue, delay = at, repeat = false) => {
     if (!repeat && once.has(cue)) return;
     once.add(cue);
     cues.push({ cue, at: delay });
   };
+  /** A hit of this damage type by the card in play: its weapon's or spell's own sound. */
+  const hit = (damageType: "melee" | "ranged" | "magic", repeat: boolean) => {
+    const plain = PLAIN_HIT[damageType];
+    const cue = card === null ? plain : hitStyle(cards?.nameOf(card), damageType);
+    if (!repeat && once.has(cue)) return;
+    once.add(cue);
+    cues.push(cue === plain ? { cue, at } : { cue, at, fallback: plain });
+  };
 
   for (const event of events) {
     switch (event.type) {
       case "heroAdded":
+        add("cardScan", 0);
+        break;
       case "cardPlayed":
+        card = event.cardId;
         add("cardScan", 0);
         break;
       case "passed":
@@ -93,12 +140,19 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         add("click");
         break;
       case "roundStarted":
+        card = null;
         add("roundStart");
         break;
       case "turnStarted":
+        card = null;
         add("turnChange");
         break;
       case "shieldDamaged":
+        // The weapon is heard even when the shield takes all of it.
+        if (card !== null && !swung) {
+          hit(event.damageType, true);
+          swung = true;
+        }
         add("shieldHit", at, true);
         at += SHIELD_GAP;
         break;
@@ -110,7 +164,8 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
           add("poison");
         } else {
           // Life lost past the shields (a curse) sounds like a magic hit.
-          add(HIT[event.source === "direct" ? "magic" : event.source], at, true);
+          if (!swung) hit(event.source === "direct" ? "magic" : event.source, true);
+          swung = false;
           add("bossHurt", at + HURT_DELAY);
         }
         at += HIT_GAP;
@@ -159,7 +214,7 @@ export function cuesFor(events: readonly GameEvent[]): TimedCue[] {
         add("arenaEvent");
         break;
       case "guardDamaged":
-        add(HIT[event.damageType]);
+        hit(event.damageType, false);
         break;
       case "guardCut":
         add("guardCut");

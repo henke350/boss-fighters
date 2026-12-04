@@ -190,6 +190,46 @@ Thorned Whip (`whip-crack.mp3`).
 | `succubus-lingering-kiss.mp3` | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                          |
 | `succubus-heartbreaker.mp3`   | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                            |
 
+## Hero hits by weapon and spell
+
+A hero's hit sounds like the card that made it: a sword rings, a bow twangs, a fireball roars.
+The app chooses by the everyday words in the card's name (`packages/app/src/sound/hitStyle.ts`),
+so it also works for cards taught at the table; a name with none of the words keeps the plain
+`hit-melee`, `hit-ranged` or `hit-magic`. Where a kind has two or three files, the app takes turns
+between them, so the same card doesn't sound the same every time. The arcane kind also uses
+`hit-magic.mp3`. Our own choice; the printed game has no sounds.
+
+| Cue                                                 | Words in the card's name (examples) |
+| --------------------------------------------------- | ----------------------------------- |
+| `hitBlade`, `hitDagger`, `hitBlunt`, `hitBody`      | sword, dagger, club, shoulder       |
+| `hitBow`, `hitCrossbow`, `hitThrown`, `hitStone`    | bow, crossbow, throwing, sling      |
+| `hitBlast`, `hitBeast`                              | blaster, crows                      |
+| `hitFire`, `hitLightning`, `hitShadow`, `hitSpirit` | fire, lightning, drain, spirit      |
+| `hitArcane`                                         | any other magic card                |
+
+| File                | Duration | Prompt                                                                                                    |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
+| `hit-blade.mp3`     | 0.6 s    | A sharp steel sword slash, a fast metallic swish ending in a hard ringing cut.                            |
+| `hit-blade-2.mp3`   | 0.7 s    | A heavy two-handed sword chop, a short low whoosh and a deep clanging bite of steel.                      |
+| `hit-dagger.mp3`    | 0.5 s    | A quick dagger stab, a thin fast flick of steel and a tight short thud.                                   |
+| `hit-blunt.mp3`     | 0.6 s    | A heavy iron club smashing down, a dull bone-shaking thud with a low wooden knock.                        |
+| `hit-blunt-2.mp3`   | 0.7 s    | A spiked mace swinging on a rattling chain and crunching into armour, heavy and brutal.                   |
+| `hit-body.mp3`      | 0.5 s    | An armoured shoulder ramming into something huge, a thick thump of leather and plate.                     |
+| `hit-bow.mp3`       | 0.6 s    | A longbow string twang, an arrow hissing through the air and striking with a dry thunk.                   |
+| `hit-bow-2.mp3`     | 0.8 s    | Three arrows loosed in quick succession, overlapping string snaps and rapid thudding impacts.             |
+| `hit-crossbow.mp3`  | 0.6 s    | A crossbow trigger click and a hard mechanical snap, a bolt punching in with a short crack.               |
+| `hit-thrown.mp3`    | 0.6 s    | A thrown knife spinning through the air with a fast fluttering whoosh and sticking in with a sharp thock. |
+| `hit-stone.mp3`     | 0.6 s    | A slingshot snapping and a small stone whistling through the air, cracking hard against rock.             |
+| `hit-blast.mp3`     | 0.8 s    | A small black-powder blast, a sharp bang with a short hollow boom and rattling debris.                    |
+| `hit-beast.mp3`     | 0.8 s    | A swarm of angry wings diving in, rapid flapping and buzzing, ending in a flurry of sharp pecks.          |
+| `hit-fire.mp3`      | 0.8 s    | A fireball roaring through the air and bursting, a whoosh of flame and a crackling blast.                 |
+| `hit-fire-2.mp3`    | 0.6 s    | A small bolt of fire, a quick hissing streak and a sharp sizzling pop.                                    |
+| `hit-lightning.mp3` | 0.7 s    | A lightning bolt striking close by, a sharp electric crack and buzzing sparks.                            |
+| `hit-arcane-2.mp3`  | 0.8 s    | A pulse of arcane energy, a rising glassy hum that bursts into a shimmering ring.                         |
+| `hit-arcane-3.mp3`  | 0.8 s    | A swirling magic vortex, a sucking whoosh that collapses with a deep soft thump.                          |
+| `hit-spirit.mp3`    | 0.8 s    | A ghostly strike, an airy hollow rush of wind sweeping past and a soft resonant bell-like impact.         |
+| `hit-shadow.mp3`    | 0.8 s    | A dark draining pulse, a low reversed suck of air and a deep throbbing thud.                              |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled
