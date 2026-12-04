@@ -100,6 +100,7 @@ const HURT_DELAY = 120;
 
 /**
  * The sounds for the events of one command, in order. Each cue plays at most once per command,
+ * and the card scan chime only when no blow follows in the same command,
  * except hits and shield knocks, which follow the damage numbers one by one, and the boss's
  * attacks, one per hero hit.
  */
@@ -245,5 +246,7 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
         break;
     }
   }
-  return cues;
+  // The card's own blow says it was read: the scan chime on top of it only drowns the weapon.
+  const struck = cues.some(({ cue }) => cue.startsWith("hit") || cue === "shieldHit");
+  return struck ? cues.filter(({ cue }) => cue !== "cardScan") : cues;
 }
