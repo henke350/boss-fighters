@@ -1401,13 +1401,36 @@ button.seat-choose:hover {
 }
 
 /* Sound on/off: top right of both screens. */
-.sound-toggle {
+.sound-controls {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  align-self: center;
+}
+
+.sound-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   font-size: var(--step--1);
-  align-self: center;
+}
+
+/* Music level: a short slider; all the way left turns the music off. */
+.music-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--step--1);
+}
+
+.music-level input {
+  width: 5.5rem;
+  accent-color: var(--ember);
+}
+
+.music-level.music-off {
+  color: var(--bone-dim);
 }
 
 .sound-toggle[aria-pressed="false"] {

@@ -7,11 +7,13 @@
  */
 import type { AttackSoundSet, SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
+import { MUSIC_LEVEL_DEFAULT } from "./musicLevel";
 import { pickVoiceFile } from "./voice";
 
 /** Loudness per cue, 0–1. Background, clicks and the shield's knock sit under the action. */
 const VOLUME: Partial<Record<SoundCue, number>> = {
   ambience: 0.22,
+  // At the default music level; the players' slider scales it (see setMusicLevel).
   music: 0.16,
   click: 0.35,
   turnChange: 0.45,
@@ -46,11 +48,13 @@ export class SoundPlayer {
   #speaking: AudioBufferSourceNode | null = null;
   #lastSpoken: string | null = null;
   #enabled: boolean;
+  #musicLevel: number;
   #wantAmbience = false;
   readonly #loops = new Map<LoopCue, Loop>();
 
-  constructor(enabled: boolean) {
+  constructor(enabled: boolean, musicLevel = MUSIC_LEVEL_DEFAULT) {
     this.#enabled = enabled;
+    this.#musicLevel = musicLevel;
   }
 
   get enabled(): boolean {
@@ -124,6 +128,18 @@ export class SoundPlayer {
       this.#master.gain.setTargetAtTime(enabled ? 1 : 0, context.currentTime, 0.05);
     }
     this.#updateAmbience();
+  }
+
+  /** The players' music level, 0 (off) to MUSIC_LEVEL_MAX; a playing track follows at once. */
+  setMusicLevel(level: number): void {
+    this.#musicLevel = level;
+    const loop = this.#loops.get("music");
+    if (loop && level > 0 && this.#context) {
+      const now = this.#context.currentTime;
+      loop.gain.gain.cancelScheduledValues(now);
+      loop.gain.gain.setTargetAtTime(this.#loopVolume("music"), now, 0.1);
+    }
+    this.#updateLoop("music");
   }
 
   /** Ambience and music on while a fight is running. */
@@ -205,9 +221,16 @@ export class SoundPlayer {
     for (const cue of LOOP_CUES) this.#updateLoop(cue);
   }
 
+  /** How loud a loop plays: the music follows the players' level, the ambience is fixed. */
+  #loopVolume(cue: LoopCue): number {
+    const base = VOLUME[cue] ?? 0.2;
+    return cue === "music" ? (base * this.#musicLevel) / MUSIC_LEVEL_DEFAULT : base;
+  }
+
   #updateLoop(cue: LoopCue): void {
     const url = this.#sounds[cue]?.[0];
-    const want = this.#wantAmbience && this.#enabled && url !== undefined;
+    const want =
+      this.#wantAmbience && this.#enabled && url !== undefined && this.#loopVolume(cue) > 0;
     const playing = this.#loops.get(cue);
     if (playing && (!want || playing.url !== url)) this.#stopLoop(cue);
     if (!want || this.#loops.has(cue) || !url) return;
@@ -218,12 +241,13 @@ export class SoundPlayer {
       // Things may have changed while the file loaded.
       if (!buffer || !this.#master || this.#loops.has(cue)) return;
       if (this.#sounds[cue]?.[0] !== url || !this.#wantAmbience || !this.#enabled) return;
+      if (this.#loopVolume(cue) <= 0) return;
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0, context.currentTime);
-      gain.gain.linearRampToValueAtTime(VOLUME[cue] ?? 0.2, context.currentTime + FADE);
+      gain.gain.linearRampToValueAtTime(this.#loopVolume(cue), context.currentTime + FADE);
       source.connect(gain).connect(this.#master);
       source.start();
       this.#loops.set(cue, { url, source, gain });
