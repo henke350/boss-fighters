@@ -60,6 +60,7 @@
     },
     "cthulhu": {
       "background": "backgrounds/sunken-city.jpg",
+      "guards": ["bosses/cthulhu/tentacle-1.png", "bosses/cthulhu/tentacle-2.png"],
       "poses": {
         "idle": "bosses/cthulhu/idle.png",
         "hurt": "bosses/cthulhu/hurt.png",
