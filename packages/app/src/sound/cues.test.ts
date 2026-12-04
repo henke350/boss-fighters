@@ -173,3 +173,36 @@ describe("sound cues", () => {
     ]);
   });
 });
+
+describe("sounds of a last stand", () => {
+  it("the core: alarm when it is exposed, a tick each round, then the blast or the fizzle", () => {
+    const names = (events: GameEvent[]) => cuesFor(events).map((c) => c.cue);
+    expect(names([{ type: "meltdownStarted", life: 12, rounds: 2, damage: 6 }])).toEqual([
+      "meltdownStart",
+    ]);
+    expect(names([{ type: "meltdownTick", roundsLeft: 1 }])).toEqual(["coreTick"]);
+    expect(names([{ type: "coreExploded", damage: 6 }])).toEqual(["coreExplode"]);
+    expect(
+      names([
+        { type: "coreDamaged", amount: 3, life: 0, source: "melee" },
+        { type: "coreDefused" },
+        { type: "won", round: 4 },
+      ]),
+    ).toEqual(["hitMelee", "coreDefused", "bossDefeated"]);
+  });
+
+  it("the last die: what it decides is heard once the die has landed", () => {
+    const rolled = (returns: boolean): GameEvent[] => [
+      { type: "lastDieRolled", heroId: "hero-1", face: returns ? 1 : 5, returns },
+      returns ? { type: "bossReturned", life: 10 } : { type: "won", round: 3 },
+    ];
+    expect(cuesFor(rolled(false))).toEqual([
+      { cue: "diceRoll", at: 0 },
+      { cue: "bossDefeated", at: 900 },
+    ]);
+    expect(cuesFor(rolled(true))).toEqual([
+      { cue: "diceRoll", at: 0 },
+      { cue: "bossReturned", at: 900 },
+    ]);
+  });
+});

@@ -206,7 +206,7 @@
       "then": [
         {
           "do": "message",
-          "text": "The stars are right. Cthulhu rises from the deep in full, its hide hardening. He will not dive again."
+          "text": "The stars are right. Cthulhu rises from the deep in full, and the mind refuses to take him in. His life and shields can no longer be read. He will not dive again."
         },
         {
           "do": "surface",
@@ -215,7 +215,10 @@
         {
           "do": "raiseShield",
           "damageType": "all",
-          "amount": 2
+          "amount": 1
+        },
+        {
+          "do": "veil"
         }
       ]
     },

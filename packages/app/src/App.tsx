@@ -542,6 +542,7 @@ export function App({ exeCards }: AppProps) {
           onPass={() => session.send({ type: "pass" })}
           onRollDice={() => session.send({ type: "rollDice" })}
           onCashInDice={() => session.send({ type: "cashInDice" })}
+          onRollLastDie={() => session.send({ type: "rollLastDie" })}
           diceArt={diceArt()}
           onContinue={() => session.send({ type: "confirm" })}
           onGiveUp={() => session.send({ type: "giveUp" })}

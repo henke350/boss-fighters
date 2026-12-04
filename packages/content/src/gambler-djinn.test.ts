@@ -55,6 +55,14 @@ describe("scripted fight: Gambler Djinn", () => {
     expect(state.boss.dice).toBeNull();
   });
 
+  it("stakes his life on one last die: back with 5 life per hero on a 1 or 2", () => {
+    expect(djinn.lastStand).toEqual({
+      kind: "lastRoll",
+      returnFaces: 2,
+      returnLifePerHero: 5,
+    });
+  });
+
   it("offers the dice every round from round 2", () => {
     let state = fight();
     for (let round = 2; round <= 5; round++) {

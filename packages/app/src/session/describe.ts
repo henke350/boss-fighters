@@ -92,6 +92,7 @@ const REJECTED: Record<RejectReason, string> = {
   outOfReach: "Out of reach. Keep the card.",
   badRules: "Those extra rules aren't valid.",
   noDice: "The dice are off the table for this round.",
+  lastRollFirst: "Roll the boss's last die first.",
 };
 
 export function rejectionText(reason: RejectReason, game?: GameState): string {
@@ -223,8 +224,52 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     id;
   const card = (id: number) => game.cards[id]?.name ?? `card ${id}`;
   const boss = game.boss.name;
+  // A veiled boss (our rule): the log tells what the heroes did, not what is left of it.
+  const veiled = game.boss.veiled && game.status === "fighting";
 
   switch (event.type) {
+    case "meltdownStarted":
+      return {
+        text: `${boss} is at 0 life, but its core is exposed and ${chargeWhen(event.rounds, game.phase)}: ${event.damage} damage to every hero. Destroy the core to stop it: ${event.life} life, no shields, any damage type. The rest of this card is lost.`,
+        tone: "boss",
+      };
+    case "coreDamaged":
+      return { text: `The core takes ${event.amount}. ${event.life} left.`, tone: "good" };
+    case "coreDefused":
+      return { text: "The core goes dark. Nothing explodes.", tone: "good" };
+    case "meltdownTick":
+      return {
+        text:
+          event.roundsLeft === 1
+            ? "The core glows brighter: it explodes in the next Attack phase."
+            : `The core glows brighter: it explodes in ${event.roundsLeft} rounds.`,
+        tone: "bad",
+      };
+    case "coreExploded":
+      return {
+        text: `The core explodes: ${event.damage} damage to every hero.`,
+        tone: "bad",
+      };
+    case "lastRollOffered": {
+      const stand = game.bossDefinition.lastStand;
+      const low = stand?.kind === "lastRoll" ? stand.returnFaces : 0;
+      return {
+        text: `${boss} is at 0 life and stakes everything on one die. ${hero(event.heroId)} rolls: ${low + 1} or higher and ${boss} is finished, ${low} or lower and ${boss} comes back. The rest of this card is lost.`,
+        tone: "boss",
+      };
+    }
+    case "lastDieRolled":
+      return {
+        text: `${hero(event.heroId)} rolls a ${event.face}. ${boss} ${event.returns ? "cheats death!" : "loses the bet."}`,
+        tone: event.returns ? "bad" : "good",
+      };
+    case "bossReturned":
+      return { text: `${boss} is back with ${event.life} life.`, tone: "bad" };
+    case "bossVeiled":
+      return {
+        text: `From now on nobody can read ${boss}'s life or shields.`,
+        tone: "boss",
+      };
     case "rejected":
       return { text: rejectionText(event.reason, game), tone: "warn" };
     case "cardDefined":
@@ -251,6 +296,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     }
     case "shieldsRaised": {
+      if (veiled) return { text: `${boss} raises shields nobody can read.`, tone: "boss" };
       const s = event.shields;
       return {
         text: `${boss} raises shields: melee ${s.melee}, ranged ${s.ranged}, magic ${s.magic}.`,
@@ -263,7 +309,9 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       return { text: `${hero(event.heroId)} passes.`, tone: "info" };
     case "shieldDamaged":
       return {
-        text: `${TYPE_NAME[event.damageType]} shield takes ${event.amount}, ${event.remaining} left.`,
+        text: veiled
+          ? `${TYPE_NAME[event.damageType]} shield takes ${event.amount}.`
+          : `${TYPE_NAME[event.damageType]} shield takes ${event.amount}, ${event.remaining} left.`,
         tone: "good",
       };
     case "shieldBroken":
@@ -274,6 +322,15 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         tone: "warn",
       };
     case "bossDamaged":
+      if (veiled) {
+        return {
+          text:
+            event.source === "direct"
+              ? `${boss} loses ${event.amount} life, past its shields.`
+              : `${boss} takes ${event.amount} ${event.source} damage.`,
+          tone: "good",
+        };
+      }
       return {
         text:
           event.source === "direct"
@@ -596,10 +653,15 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "bossMessage":
       return { text: event.text, tone: "boss" };
     case "bossHealed":
-      return { text: `${boss} heals ${event.amount}, now ${event.life} life.`, tone: "bad" };
+      return {
+        text: veiled ? `${boss} heals.` : `${boss} heals ${event.amount}, now ${event.life} life.`,
+        tone: "bad",
+      };
     case "shieldRaised":
       return {
-        text: `${TYPE_NAME[event.damageType]} shield +${event.amount}, now ${event.value}.`,
+        text: veiled
+          ? `${TYPE_NAME[event.damageType]} shield grows.`
+          : `${TYPE_NAME[event.damageType]} shield +${event.amount}, now ${event.value}.`,
         tone: "boss",
       };
     case "attackStrengthened":

@@ -48,6 +48,8 @@ export type Command =
   | { readonly type: "rollDice" }
   /** Stop rolling: the pot on the boss's dice is dealt to the boss (our rule). */
   | { readonly type: "cashInDice" }
+  /** Roll the boss's last die (our rule, see laststand.ts). */
+  | { readonly type: "rollLastDie" }
   /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
@@ -97,7 +99,9 @@ export type RejectReason =
   /** Chivalrous Assistance: you can't take over your own boss attack. */
   | "notYourself"
   /** rollDice or cashInDice when the dice are not on offer (any more), or the pot is empty. */
-  | "noDice";
+  | "noDice"
+  /** Anything but rollLastDie or giveUp while the boss's last die waits to be rolled. */
+  | "lastRollFirst";
 
 export type GameEvent =
   | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
@@ -269,6 +273,36 @@ export type GameEvent =
     }
   /** The pot was cashed in: the bossDamaged event that follows deals it. */
   | { readonly type: "diceCashed"; readonly amount: number }
+  /** The boss reached 0 life but its core counts down: `damage` to every hero in `rounds`. */
+  | {
+      readonly type: "meltdownStarted";
+      readonly life: number;
+      readonly rounds: number;
+      readonly damage: number;
+    }
+  | {
+      readonly type: "coreDamaged";
+      readonly amount: number;
+      readonly life: number;
+      readonly source: DamageType | "direct";
+    }
+  /** The core was destroyed in time: the won event follows. */
+  | { readonly type: "coreDefused" }
+  | { readonly type: "meltdownTick"; readonly roundsLeft: number }
+  /** Too late: heroDamaged for every hero and the won event follow. */
+  | { readonly type: "coreExploded"; readonly damage: number }
+  /** The boss reached 0 life and stakes it on one die, rolled by this hero. */
+  | { readonly type: "lastRollOffered"; readonly heroId: string }
+  /** `returns`: the boss comes back (bossReturned follows); otherwise won follows. */
+  | {
+      readonly type: "lastDieRolled";
+      readonly heroId: string;
+      readonly face: number;
+      readonly returns: boolean;
+    }
+  | { readonly type: "bossReturned"; readonly life: number }
+  /** From now on the app hides the boss's numbers. */
+  | { readonly type: "bossVeiled" }
   /**
    * A sticky boss rolled `face` for a melee card (our rule, see cube.ts). `stuck`: the card did
    * its damage but stays in the boss instead of going to the discard pile.

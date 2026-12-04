@@ -1,5 +1,6 @@
 import {
   ACTIONS_PER_ROUND,
+  awaitingLastRoll,
   effectiveHandLimit,
   previewAttacks,
   ROUND_PHASES,
@@ -26,6 +27,8 @@ import {
 import { recapOf, type Recap } from "../session/recap";
 import { CubePanel } from "../ui/CubePanel";
 import { DiceStrip } from "../ui/DiceStrip";
+import { LastRoll } from "../ui/LastRoll";
+import { DICE_TUMBLE } from "../sound/cues";
 import type { DiceArt } from "../assets/packs";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
@@ -44,6 +47,8 @@ interface Props {
   /** Roll the boss's dice once more, and stop rolling to take the pot. */
   readonly onRollDice: () => void;
   readonly onCashInDice: () => void;
+  /** Roll the boss's last die (its last stand at 0 life). */
+  readonly onRollLastDie: () => void;
   /** Painted dice from the asset pack, when it has them. */
   readonly diceArt?: DiceArt;
   readonly onContinue: () => void;
@@ -56,6 +61,9 @@ interface Props {
   readonly camera: ComponentChildren;
   readonly soundToggle: ComponentChildren;
 }
+
+/** Milliseconds the landed last die stays on screen before the end of the fight covers it. */
+const LAST_ROLL_READ = 1600;
 
 export function FightScreen(props: Props) {
   const { game } = props;
@@ -75,9 +83,19 @@ export function FightScreen(props: Props) {
   // What the boss will do next round, from the top of its attack deck (our addition).
   const preview = useMemo(() => (game.status === "fighting" ? previewAttacks(game) : {}), [game]);
   const [finale, setFinale] = useState(false);
+  // The last die decides the fight: the end screen waits until it has landed and been read.
+  const rolledLast = props.events.some((event) => event.type === "lastDieRolled");
   useEffect(() => {
-    if (moments.ended) setFinale(true);
-  }, [moments.ended]);
+    if (!moments.ended) return;
+    if (!rolledLast) {
+      setFinale(true);
+      return;
+    }
+    const timer = setTimeout(() => setFinale(true), DICE_TUMBLE + LAST_ROLL_READ);
+    return () => clearTimeout(timer);
+  }, [moments.ended, rolledLast]);
+  const lastStand = game.boss.lastStand;
+  const lastRollDefinition = game.bossDefinition.lastStand;
 
   return (
     <main class="fight">
@@ -134,6 +152,21 @@ export function FightScreen(props: Props) {
               art={props.diceArt}
             />
           )}
+
+          {lastStand?.kind === "lastRoll" &&
+            lastRollDefinition?.kind === "lastRoll" &&
+            (lastStand.face === null || rolledLast) && (
+              <LastRoll
+                stand={lastStand}
+                bossName={game.boss.name}
+                heroName={
+                  game.heroes.find((hero) => hero.id === lastStand.heroId)?.name ?? "A hero"
+                }
+                returnFaces={lastRollDefinition.returnFaces}
+                onRoll={props.onRollLastDie}
+                faces={props.diceArt?.faces}
+              />
+            )}
 
           {game.boss.cube && game.bossDefinition.sticky && (
             <CubePanel
@@ -297,7 +330,8 @@ const CHOICE_TITLE: Record<HeroChoiceReason, string> = {
   takeAttack: "Whose boss attack do you take?",
 };
 
-function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight, endLabel }: Props) {
+function PromptPanel(props: Props) {
+  const { game, onPickCard, onPass, onContinue, onNewFight, endLabel } = props;
   const prompt = game.prompt;
   const heroName = (id: string) => game.heroes.find((h) => h.id === id)?.name ?? id;
 
@@ -314,6 +348,21 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight, endLabe
         </p>
         <button type="button" class="primary big" onClick={onNewFight}>
           {endLabel ?? "New fight"}
+        </button>
+      </>
+    );
+  }
+
+  if (awaitingLastRoll(game.boss) && game.boss.lastStand?.kind === "lastRoll") {
+    return (
+      <>
+        <h2>{game.boss.name}'s last die</h2>
+        <p>
+          {heroName(game.boss.lastStand.heroId)} rolls it. Nothing else can be done until the die
+          has been rolled.
+        </p>
+        <button type="button" class="primary big" onClick={props.onRollLastDie}>
+          Roll the last die
         </button>
       </>
     );

@@ -44,7 +44,23 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
         broken.add(event.damageType);
         break;
       case "bossDamaged":
+      case "coreDamaged":
         bossDamage += event.amount;
+        break;
+      case "meltdownStarted":
+        banners.push({ text: "Core Meltdown!", tone: "rage" });
+        break;
+      case "coreDefused":
+        banners.push({ text: "Defused!", tone: "round" });
+        break;
+      case "coreExploded":
+        banners.push({ text: "The core explodes!", tone: "rage" });
+        break;
+      case "lastRollOffered":
+        banners.push({ text: "Double or nothing!", tone: "rage" });
+        break;
+      case "bossVeiled":
+        banners.push({ text: "Beyond comprehension", tone: "rage" });
         break;
       case "heroHit":
         hurtHero(event.heroId, event.damage);

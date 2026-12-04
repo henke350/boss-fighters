@@ -18,6 +18,7 @@
  */
 import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
 import {
+  awaitingLastRoll,
   createGame,
   dispatch,
   type BossDefinition,
@@ -255,6 +256,11 @@ export function simulateFight(setup: FightSetup): FightResult {
     if (closestCall <= 0 || state.round > MAX_ROUNDS) {
       send({ type: "giveUp" });
       break;
+    }
+    // A boss's last die (its last stand at 0 life) must be rolled before anything else.
+    if (awaitingLastRoll(state.boss)) {
+      send({ type: "rollLastDie" });
+      continue;
     }
     const prompt = state.prompt;
     if (prompt.kind === "chooseStartingHero") {

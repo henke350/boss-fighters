@@ -64,6 +64,11 @@
     "round": 6,
     "attackBonus": 2
   },
+  "lastStand": {
+    "kind": "lastRoll",
+    "returnFaces": 2,
+    "returnLifePerHero": 5
+  },
   "abilities": [
     {
       "name": "The Djinn's Dice",

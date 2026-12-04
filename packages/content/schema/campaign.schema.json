@@ -53,15 +53,25 @@
                 "type": "boolean"
               }
             },
-            "required": ["title", "steps"],
+            "required": [
+              "title",
+              "steps"
+            ],
             "additionalProperties": false
           }
         },
-        "required": ["bossId", "strength"],
+        "required": [
+          "bossId",
+          "strength"
+        ],
         "additionalProperties": false
       }
     }
   },
-  "required": ["id", "name", "stages"],
+  "required": [
+    "id",
+    "name",
+    "stages"
+  ],
   "additionalProperties": false
 }

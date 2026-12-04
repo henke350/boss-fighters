@@ -37,7 +37,7 @@ const play = (cardId: number): Command => ({ type: "playCard", cardId });
 const confirm: Command = { type: "confirm" };
 
 describe("scripted fight: Training Golem", () => {
-  it("two heroes defeat it in round 3", () => {
+  it("two heroes bring it to 0 life in round 3 and defuse its core", () => {
     let { state } = run(
       createGame({ boss: golem, cards: PRACTICE_CARDS, seed: "golem-1" }),
       { type: "addHero", name: "Ana", heroCardId: CARD.orc, classCardId: CARD.guardian },
@@ -90,7 +90,7 @@ describe("scripted fight: Training Golem", () => {
     expect(state.boss.shields).toEqual({ melee: 0, ranged: 4, magic: 6 });
     expect(state.boss.life).toBe(19);
 
-    // Round 3: the Glowing Rune marks melee (+2 per hit with this seed), and the golem falls.
+    // Round 3: the Glowing Rune marks melee (+2 per hit with this seed), and its life runs out.
     ({ state } = run(state, confirm, confirm, confirm, confirm));
     expect(state.boss.weakSpot).toEqual({ type: "melee", bonus: 2 });
     const round3 = run(
@@ -100,9 +100,36 @@ describe("scripted fight: Training Golem", () => {
       play(CARD.warCry), //   13
       play(CARD.ironClub), // 8
       play(CARD.warCry), //   3
-      play(CARD.ironClub), // 0: won
+      play(CARD.ironClub), // 0: Core Meltdown instead of the win
     );
-    expect(round3.state.status).toBe("won");
-    expect(round3.events.at(-1)).toEqual({ type: "won", round: 3 });
+    expect(round3.state.status).toBe("fighting");
+    // The core: 6 life per hero, exploding for 6 in the second Attack phase.
+    expect(round3.state.boss.lastStand).toMatchObject({
+      kind: "meltdown",
+      life: 12,
+      roundsLeft: 2,
+      damage: 6,
+    });
+    expect(round3.state.boss.shields).toBeNull();
+    expect(round3.state.boss.weakSpot).toBeNull();
+
+    // No shields and no rune on the core: every card counts as written.
+    const core = run(
+      round3.state,
+      play(CARD.warCry), //   12 -> 9
+      confirm, //             Attack phase: no attacks, the countdown drops to 1
+      confirm,
+      confirm,
+      confirm,
+      { type: "chooseStartingHero", heroId: "hero-1" },
+      play(CARD.ironClub), // 6
+      play(CARD.warCry), //   3
+      play(CARD.ironClub), // 0: defused
+    );
+    expect(core.events.filter((event) => event.type === "heroHit")).toHaveLength(0);
+    expect(core.events).toContainEqual({ type: "meltdownTick", roundsLeft: 1 });
+    expect(core.events).toContainEqual({ type: "coreDefused" });
+    expect(core.state.status).toBe("won");
+    expect(core.events.at(-1)).toEqual({ type: "won", round: 4 });
   });
 });

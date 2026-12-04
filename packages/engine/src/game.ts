@@ -21,6 +21,7 @@ import { changeHealth, endFight, findHero, reject, Rejection, type Ctx } from ".
 import type { BossDefinition, CardCatalog } from "./definitions";
 import type { Command, GameEvent } from "./messages";
 import { seedRng } from "./rng";
+import { awaitingLastRoll, rollLastDie } from "./laststand";
 import { confirm } from "./round";
 import { addHero, removeHero, startFight } from "./setup";
 import { DEFAULT_RULES, type GameState } from "./state";
@@ -68,6 +69,8 @@ export function createGame(options: NewGameOptions): GameState {
       charge: null,
       dice: null,
       cube: null,
+      lastStand: null,
+      veiled: false,
       attackDeck: [],
       attackDiscard: [],
     },
@@ -107,8 +110,16 @@ export function dispatch(state: GameState, command: Command): DispatchResult {
   }
 }
 
+/** Commands that stay open while the fight waits for the boss's last die. */
+const DURING_LAST_ROLL: readonly Command["type"][] = ["rollLastDie", "giveUp", "defineCard"];
+
 function handle(ctx: Ctx, command: Command): void {
+  if (ctx.s.status === "fighting" && awaitingLastRoll(ctx.s.boss)) {
+    if (!DURING_LAST_ROLL.includes(command.type)) reject("lastRollFirst");
+  }
   switch (command.type) {
+    case "rollLastDie":
+      return rollLastDie(ctx);
     case "addHero":
       return addHero(ctx, command.name, command.heroCardId, command.classCardId);
     case "removeHero":

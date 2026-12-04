@@ -2880,3 +2880,50 @@ button.seat-choose:hover {
 .reward-beaten {
   color: var(--bone-dim);
 }
+
+/* A last stand (our rule): the exposed core, and a boss whose numbers can't be read. */
+.life-bar.life-core .life-fill {
+  background: linear-gradient(90deg, #ffb347, #ff5a36);
+  animation: core-pulses 0.9s ease-in-out infinite alternate;
+}
+.charge.meltdown {
+  border-color: #ff5a36;
+  animation: core-pulses 0.9s ease-in-out infinite alternate;
+}
+@keyframes core-pulses {
+  from {
+    filter: brightness(0.9);
+  }
+  to {
+    filter: brightness(1.35);
+  }
+}
+.glyphs {
+  font-family: "Segoe UI Historic", "Segoe UI Symbol", "Noto Sans Runic", serif;
+  letter-spacing: 0.08em;
+  opacity: 0.9;
+}
+.life-bar.life-veiled .life-fill,
+.life-bar.life-veiled .life-lost {
+  background: repeating-linear-gradient(
+    110deg,
+    #1d3b3a 0 0.6rem,
+    #3d6f6a 0.6rem 1.2rem,
+    #142726 1.2rem 1.8rem
+  );
+  background-size: 200% 100%;
+  animation: veil-drifts 6s linear infinite;
+}
+@keyframes veil-drifts {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .life-bar.life-core .life-fill,
+  .charge.meltdown,
+  .life-bar.life-veiled .life-fill,
+  .life-bar.life-veiled .life-lost {
+    animation: none;
+  }
+}
