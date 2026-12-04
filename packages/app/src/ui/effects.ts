@@ -11,6 +11,11 @@ const WHO: Record<string, string> = {
 export function valueText(value: ValueDef): string {
   if (typeof value === "number") return String(value);
   if ("round" in value) return value.round === 1 ? "= the round" : `= ${value.round} × the round`;
+  if ("bossAttack" in value) {
+    return value.bossAttack === 1
+      ? "= the boss attack on you"
+      : `= ${value.bossAttack} × the boss attack on you`;
+  }
   return `${value.random[0]}–${value.random[1]}`;
 }
 
@@ -33,7 +38,19 @@ export function effectSummary(effect: CardEffect): string {
     case "poisonBoss":
       return `Poison the boss ${effect.amount}`;
     case "cureStatus":
-      return `Remove up to ${effect.amount} of your status tokens`;
+      return effect.target === "chosen"
+        ? `Remove up to ${effect.amount} status tokens (a hero of choice)`
+        : `Remove up to ${effect.amount} of your status tokens`;
+    case "grantAction":
+      return `A hero of choice takes ${effect.actions} action${effect.actions === 1 ? "" : "s"} right away`;
+    case "healByNextAttack":
+      return "Your next Attack also heals a hero of choice";
+    case "takeAttack":
+      return "Take over another hero's boss attack";
+    case "ifHealth":
+      return `With ${effect.atLeast} or more health: ${effect.then.map(effectSummary).join(", ")}`;
+    case "ifDamage":
+      return `If it deals ${effect.atLeast} or more: ${effect.then.map(effectSummary).join(", ")}`;
     case "playTopCard":
       return "Play the top card of your draw pile";
     case "blockReaction":

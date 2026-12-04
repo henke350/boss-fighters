@@ -103,6 +103,8 @@ export interface HeroState {
   readonly freePlays: number;
   /** Extra damage waiting for the first Attack of this hero's next hand card (boostNextAttack). */
   readonly attackBoost: number;
+  /** Phoenix Owl is waiting: this hero's next Attack also heals a hero of choice. */
+  readonly attackHeal: boolean;
   /** How often this hero used each item this fight, by card id (Healing Potion limit, p. 9). */
   readonly itemsUsed: Readonly<Record<number, number>>;
 }
@@ -188,6 +190,13 @@ export interface PendingCard {
   readonly remaining: readonly CardEffect[];
 }
 
+/**
+ * Why the players must choose a hero: who gets the Protection, the healing ("heal" is only asked
+ * with the `trackHealth` rule), the status cure or the extra action, or whose boss attack the
+ * hero takes over.
+ */
+export type HeroChoiceReason = "protection" | "heal" | "cure" | "grantAction" | "takeAttack";
+
 /** What the engine is waiting for. The UI shows the matching controls. */
 export type Prompt =
   | { readonly kind: "setup" }
@@ -197,7 +206,7 @@ export type Prompt =
       readonly kind: "chooseHero";
       readonly heroId: string;
       /** "heal" is only asked with the `trackHealth` rule. */
-      readonly reason: "protection" | "heal";
+      readonly reason: HeroChoiceReason;
     }
   | { readonly kind: "confirm"; readonly phase: RoundPhase }
   | { readonly kind: "none" };
@@ -238,7 +247,17 @@ export interface GameState {
     readonly damage: number;
     /** Extra damage for this card's first Attack, taken from the hero's attackBoost. */
     readonly boost: number;
+    /** Strength of this card's latest Attack, before shields. */
+    readonly lastAttack?: number;
+    /** Phoenix Owl: this card's first Attack also heals a hero of choice by its strength. */
+    readonly heals: boolean;
+    /** The hero chosen for this card's last choice; "this Hero" on the card means them. */
+    readonly chosenHeroId: string | null;
   } | null;
+  /** A hero who was given an action by a card and takes it as soon as that card is done. */
+  readonly grantedTurn: string | null;
+  /** Heroes whose turn was interrupted by a given action, to go back to (last one first). */
+  readonly actionReturn: readonly string[];
   /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
   readonly reactionBlocks: number;
   /** Indices of boss abilities that may not fire again (once-only abilities that fired). */

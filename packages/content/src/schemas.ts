@@ -35,17 +35,26 @@ export const valueSchema = z
         ),
       })
       .strict(),
+    z
+      .object({
+        bossAttack: positive.describe(
+          "This many times the boss attack planned against the hero who plays the card.",
+        ),
+      })
+      .strict(),
   ])
   .refine((v) => typeof v === "number" || !("random" in v) || v.random[0] <= v.random[1], {
     message: "random range: min must not be greater than max",
   })
-  .describe("A fixed number, { random: [min, max] } or { round: n } (n times the round number).");
+  .describe(
+    "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you).",
+  );
 
 const heroTargetSchema = z
   .enum(["self", "chosen", "all"])
   .describe("self: the hero who played the card; chosen: a hero of choice; all: every hero.");
 
-export const cardEffectSchema = z
+const simpleCardEffectSchema = z
   .discriminatedUnion("kind", [
     z
       .object({ kind: z.literal("attack"), damageType: damageTypeSchema, amount: valueSchema })
@@ -80,9 +89,34 @@ export const cardEffectSchema = z
       .strict()
       .describe("Poison tokens on the boss: 1 damage each per Status phase."),
     z
-      .object({ kind: z.literal("cureStatus"), amount: positive })
+      .object({
+        kind: z.literal("cureStatus"),
+        amount: positive,
+        target: z
+          .enum(["self", "chosen"])
+          .optional()
+          .describe("self (or left out): your own tokens; chosen: a hero of choice."),
+      })
       .strict()
-      .describe("Remove up to this many of your own status tokens (e.g. a medical bag)."),
+      .describe("Remove up to this many status tokens (e.g. a medical bag)."),
+    z
+      .object({ kind: z.literal("grantAction"), actions: positive })
+      .strict()
+      .describe(
+        "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero.",
+      ),
+    z
+      .object({ kind: z.literal("healByNextAttack") })
+      .strict()
+      .describe(
+        "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack.",
+      ),
+    z
+      .object({ kind: z.literal("takeAttack") })
+      .strict()
+      .describe(
+        "The boss attack on you is cancelled; you take the attack planned against another hero instead.",
+      ),
     z
       .object({ kind: z.literal("playTopCard") })
       .strict()
@@ -105,6 +139,36 @@ export const cardEffectSchema = z
       .object({ kind: z.literal("note"), text: z.string().min(1) })
       .strict()
       .describe("Special rules text for the players."),
+  ])
+  .describe("One effect of an action card or item.");
+
+export const cardEffectSchema = z
+  .discriminatedUnion("kind", [
+    ...simpleCardEffectSchema.options,
+    z
+      .object({
+        kind: z.literal("ifHealth"),
+        atLeast: positive.describe("The health the hero must have at this point."),
+        then: z.array(simpleCardEffectSchema).min(1).describe("What then happens."),
+        text: z
+          .string()
+          .min(1)
+          .describe(
+            'The same in words, e.g. "draw 2 cards". Shown when the app does not keep health.',
+          ),
+      })
+      .strict()
+      .describe(
+        "Effects that only happen if the hero now has this much health. Checked by the app with the 'health in the app' rule; otherwise the players are told.",
+      ),
+    z
+      .object({
+        kind: z.literal("ifDamage"),
+        atLeast: positive.describe("The damage this card must have dealt so far."),
+        then: z.array(simpleCardEffectSchema).min(1).describe("What then happens."),
+      })
+      .strict()
+      .describe("Effects that only happen if this card has dealt this much damage."),
   ])
   .describe("One effect of an action card or item. Effects resolve in order.");
 

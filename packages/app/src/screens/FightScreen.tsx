@@ -6,6 +6,7 @@ import {
   STATUS_KINDS,
   type GameEvent,
   type GameState,
+  type HeroChoiceReason,
   type HeroState,
   type PreviewAttack,
   type StatusKind,
@@ -238,6 +239,15 @@ function FallenWarning({ game, onEnd }: { game: GameState; onEnd: () => void }) 
   );
 }
 
+/** The question for each reason the players must choose a hero. */
+const CHOICE_TITLE: Record<HeroChoiceReason, string> = {
+  protection: "Who gets the Protection?",
+  heal: "Who gets the healing?",
+  cure: "Whose status tokens are removed?",
+  grantAction: "Who takes an action right now?",
+  takeAttack: "Whose boss attack do you take?",
+};
+
 function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight, endLabel }: Props) {
   const prompt = game.prompt;
   const heroName = (id: string) => game.heroes.find((h) => h.id === id)?.name ?? id;
@@ -301,8 +311,12 @@ function PromptPanel({ game, onPickCard, onPass, onContinue, onNewFight, endLabe
     case "chooseHero":
       return (
         <>
-          <h2>{prompt.reason === "heal" ? "Who gets the healing?" : "Who gets the Protection?"}</h2>
-          <p>Choose any hero, including {heroName(prompt.heroId)}.</p>
+          <h2>{CHOICE_TITLE[prompt.reason]}</h2>
+          <p>
+            {prompt.reason === "takeAttack"
+              ? `Choose another hero. ${heroName(prompt.heroId)} takes their boss attack instead of their own.`
+              : `Choose any hero, including ${heroName(prompt.heroId)}.`}
+          </p>
         </>
       );
     case "confirm":

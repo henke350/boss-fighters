@@ -244,11 +244,16 @@
                       "loseHealth",
                       "poisonBoss",
                       "cureStatus",
+                      "grantAction",
+                      "healByNextAttack",
+                      "takeAttack",
                       "playTopCard",
                       "blockReaction",
                       "boostNextAttack",
                       "bossLosesLife",
-                      "note"
+                      "note",
+                      "ifHealth",
+                      "ifDamage"
                     ]
                   },
                   "damageType": {

@@ -9,7 +9,7 @@ import type {
   HeroTarget,
   StatusKind,
 } from "./definitions";
-import type { FightRules, RoundPhase } from "./state";
+import type { FightRules, HeroChoiceReason, RoundPhase } from "./state";
 
 export type Command =
   /** Setup: register a player by their Hero card and Class card (rulebook p. 5). */
@@ -86,7 +86,9 @@ export type RejectReason =
   /** startFight with an unknown challenge. */
   | "badRules"
   /** A card with damage that can't reach the boss where it is (flying, under water). */
-  | "outOfReach";
+  | "outOfReach"
+  /** Chivalrous Assistance: you can't take over your own boss attack. */
+  | "notYourself";
 
 export type GameEvent =
   | { readonly type: "rejected"; readonly reason: RejectReason; readonly command: Command["type"] }
@@ -119,7 +121,7 @@ export type GameEvent =
   | {
       readonly type: "awaitingHeroChoice";
       readonly heroId: string;
-      readonly reason: "protection" | "heal";
+      readonly reason: HeroChoiceReason;
     }
   | {
       readonly type: "shieldDamaged";
@@ -185,6 +187,33 @@ export type GameEvent =
   | { readonly type: "attackBoosted"; readonly heroId: string; readonly amount: number }
   /** The hero played a hand card without an Attack: the waiting extra damage is gone. */
   | { readonly type: "attackBoostLost"; readonly heroId: string }
+  /** Phoenix Owl: the hero's next Attack will also heal a hero of choice. */
+  | { readonly type: "attackHealAdded"; readonly heroId: string }
+  /** The hero played a hand card without an Attack: the waiting heal is gone. */
+  | { readonly type: "attackHealLost"; readonly heroId: string }
+  /** A card gave another hero actions, to take right after this card. */
+  | {
+      readonly type: "actionGranted";
+      readonly heroId: string;
+      readonly by: string;
+      readonly actions: number;
+    }
+  /** Chivalrous Assistance: `heroId` now takes the boss attack planned against `fromHeroId`. */
+  | {
+      readonly type: "attackTaken";
+      readonly heroId: string;
+      readonly fromHeroId: string;
+      /** The attack the hero takes over; null when that hero had none left. */
+      readonly attack: { readonly name: string; readonly value: number } | null;
+    }
+  /** A card's condition was checked ("if you have 15 or more health", "if this deals 9 or more"). */
+  | {
+      readonly type: "conditionChecked";
+      readonly heroId: string;
+      readonly condition: "health" | "damage";
+      readonly atLeast: number;
+      readonly met: boolean;
+    }
   | { readonly type: "bossEnraged"; readonly round: number }
   | { readonly type: "bossTookOff" }
   | { readonly type: "bossLanded"; readonly forGood: boolean }
