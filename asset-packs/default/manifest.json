@@ -59,6 +59,7 @@
         "bossHurt": "sounds/golem-hurt.mp3",
         "bossEnraged": "sounds/enrage.mp3",
         "bossDefeated": "sounds/victory.mp3",
+        "music": "sounds/forge-music.mp3",
         "ambience": "sounds/forge-ambience.mp3"
       },
       "voice": {
@@ -90,6 +91,7 @@
         "bossHealed": "sounds/tentacle-regrow.mp3",
         "bossEnraged": "sounds/cthulhu-rise.mp3",
         "bossDefeated": "sounds/cthulhu-defeat.mp3",
+        "music": "sounds/abyss-music.mp3",
         "ambience": "sounds/abyss-ambience.mp3",
         "bossDive": "sounds/cthulhu-dive.mp3",
         "bossSurface": "sounds/cthulhu-surface.mp3",
@@ -126,6 +128,7 @@
         "bossAttack": "sounds/fire-breath.mp3",
         "bossEnraged": "sounds/wyvern-roar.mp3",
         "bossDefeated": "sounds/wyvern-defeat.mp3",
+        "music": "sounds/crag-music.mp3",
         "ambience": "sounds/crag-ambience.mp3"
       },
       "voice": {
@@ -161,6 +164,7 @@
         "bossDefeated": "sounds/mole-defeat.mp3",
         "guardCut": "sounds/tick-squash.mp3",
         "heroGrabbed": "sounds/tick-grab.mp3",
+        "music": "sounds/meadow-music.mp3",
         "ambience": "sounds/meadow-ambience.mp3"
       },
       "voice": {
@@ -199,6 +203,7 @@
         "bossAttack": "sounds/whip-crack.mp3",
         "bossEnraged": "sounds/succubus-enrage.mp3",
         "bossDefeated": "sounds/succubus-defeat.mp3",
+        "music": "sounds/rose-music.mp3",
         "ambience": "sounds/rose-ambience.mp3"
       },
       "voice": {

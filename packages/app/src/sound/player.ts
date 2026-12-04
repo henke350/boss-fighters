@@ -1,6 +1,6 @@
 /**
- * Plays the game's sounds with the Web Audio API: short effects at set moments, and one looping
- * background sound per boss. Files are fetched and decoded once, then reused.
+ * Plays the game's sounds with the Web Audio API: short effects at set moments, and two looping
+ * backgrounds per boss, its place's ambience and its music. Files are fetched and decoded once, then reused.
  *
  * Browsers only allow sound after the player has clicked or pressed a key, so `unlock()` is
  * called on the first click; anything asked for before that is silently skipped.
@@ -12,13 +12,17 @@ import { pickVoiceFile } from "./voice";
 /** Loudness per cue, 0–1. Background, clicks and the shield's knock sit under the action. */
 const VOLUME: Partial<Record<SoundCue, number>> = {
   ambience: 0.22,
+  music: 0.16,
   click: 0.35,
   turnChange: 0.45,
   cardScan: 0.4,
   shieldHit: 0.45,
 };
 const DEFAULT_VOLUME = 0.8;
-/** Seconds for the background to fade in or out. */
+/** The cues that loop for the whole fight, side by side. */
+const LOOP_CUES = ["ambience", "music"] as const;
+type LoopCue = (typeof LOOP_CUES)[number];
+/** Seconds for a background to fade in or out. */
 const FADE = 1.5;
 /** The narrator speaks a moment after the sound effects start, over a quieter background. */
 const VOICE_DELAY = 0.45;
@@ -43,7 +47,7 @@ export class SoundPlayer {
   #lastSpoken: string | null = null;
   #enabled: boolean;
   #wantAmbience = false;
-  #loop: Loop | null = null;
+  readonly #loops = new Map<LoopCue, Loop>();
 
   constructor(enabled: boolean) {
     this.#enabled = enabled;
@@ -122,7 +126,7 @@ export class SoundPlayer {
     this.#updateAmbience();
   }
 
-  /** Background sound on while a fight is running. */
+  /** Ambience and music on while a fight is running. */
   setAmbience(on: boolean): void {
     this.#wantAmbience = on;
     this.#updateAmbience();
@@ -153,7 +157,7 @@ export class SoundPlayer {
 
   /** Stop everything and close the audio context (e.g. when the app unmounts). */
   dispose(): void {
-    this.#stopLoop();
+    for (const cue of LOOP_CUES) this.#stopLoop(cue);
     void this.#context?.close();
     this.#context = null;
     this.#master = null;
@@ -196,35 +200,40 @@ export class SoundPlayer {
     return buffer;
   }
 
-  /** Start, keep or stop the background loop to match the current wishes. */
+  /** Start, keep or stop each background loop to match the current wishes. */
   #updateAmbience(): void {
-    const url = this.#sounds.ambience?.[0];
+    for (const cue of LOOP_CUES) this.#updateLoop(cue);
+  }
+
+  #updateLoop(cue: LoopCue): void {
+    const url = this.#sounds[cue]?.[0];
     const want = this.#wantAmbience && this.#enabled && url !== undefined;
-    if (this.#loop && (!want || this.#loop.url !== url)) this.#stopLoop();
-    if (!want || this.#loop || !url) return;
+    const playing = this.#loops.get(cue);
+    if (playing && (!want || playing.url !== url)) this.#stopLoop(cue);
+    if (!want || this.#loops.has(cue) || !url) return;
     const context = this.#context;
     if (!context || !this.#master) return;
 
     void this.#buffer(url).then((buffer) => {
       // Things may have changed while the file loaded.
-      if (!buffer || !this.#master || this.#loop || this.#sounds.ambience?.[0] !== url) return;
-      if (!this.#wantAmbience || !this.#enabled) return;
+      if (!buffer || !this.#master || this.#loops.has(cue)) return;
+      if (this.#sounds[cue]?.[0] !== url || !this.#wantAmbience || !this.#enabled) return;
       const source = context.createBufferSource();
       source.buffer = buffer;
       source.loop = true;
       const gain = context.createGain();
       gain.gain.setValueAtTime(0, context.currentTime);
-      gain.gain.linearRampToValueAtTime(VOLUME.ambience ?? 0.2, context.currentTime + FADE);
+      gain.gain.linearRampToValueAtTime(VOLUME[cue] ?? 0.2, context.currentTime + FADE);
       source.connect(gain).connect(this.#master);
       source.start();
-      this.#loop = { url, source, gain };
+      this.#loops.set(cue, { url, source, gain });
     });
   }
 
-  #stopLoop(): void {
-    const loop = this.#loop;
+  #stopLoop(cue: LoopCue): void {
+    const loop = this.#loops.get(cue);
     const context = this.#context;
-    this.#loop = null;
+    this.#loops.delete(cue);
     if (!loop || !context) return;
     const now = context.currentTime;
     loop.gain.gain.cancelScheduledValues(now);

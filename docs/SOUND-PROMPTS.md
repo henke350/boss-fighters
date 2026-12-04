@@ -240,6 +240,24 @@ was raised afterwards with ffmpeg to a peak of about -2 dB. Do the same if you m
 | `hit-spirit.mp3`    | 1.7 s    | A ghost passing through: an eerie, breathy wail of wind that rises and falls, hollow and far away, with one faint bell toll. Isolated sound effect, no music, no voice. |
 | `hit-shadow.mp3`    | 1.4 s    | A dark spell that drains life: a backwards cymbal swelling up from nothing and cutting off dead, low and sinister. Isolated sound effect, no music, no voice.           |
 
+## Background music (one track per boss)
+
+Cue `music`: a second loop that plays under the fight next to the place's ambience, quieter than
+both the effects and the narrator. A row whose duration says "music" is made by the ElevenLabs
+music API (`POST /v1/music`, model `music_v2_5`, instrumental only; needs a paid plan) instead of
+the sound effects API, and its prompt is sent as written, without the shared style line.
+
+The API's tracks have a beginning and an end, so each file is made into a seamless loop afterwards
+with ffmpeg: the last 4 seconds are crossfaded into the first 4 (run `tools/sounds/loop-music.sh`).
+
+| File               | Length      | Prompt                                                                                                                                                                                                                  |
+| ------------------ | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forge-music.mp3`  | 64 s, music | Instrumental fantasy training-yard theme: steady hand drums, low plucked lute and a calm horn melody, determined and warm, medium tempo, even volume from start to finish, no big intro or ending, made to loop.        |
+| `abyss-music.mp3`  | 64 s, music | Instrumental dark underwater horror theme: slow deep cello drones, distant low brass swells, sparse eerie bowed metal and a slow heartbeat drum, ominous and vast, even volume, no intro or ending, made to loop.       |
+| `crag-music.mp3`   | 64 s, music | Instrumental fantasy battle theme on a windy mountain: driving war drums, urgent low strings and a bold brass motif, tense and heroic, fast tempo, even volume from start to finish, no intro or ending, made to loop.  |
+| `meadow-music.mp3` | 64 s, music | Instrumental mischievous woodland theme: bouncy pizzicato strings, a sneaky bassoon melody, light woodblocks and tambourine, playful but a little tense, medium tempo, even volume, no intro or ending, made to loop.   |
+| `rose-music.mp3`   | 64 s, music | Instrumental seductive dark waltz: sultry solo violin over harpsichord and soft upright bass in three-four time, teasing and dangerous, slow tempo, even volume from start to finish, no intro or ending, made to loop. |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

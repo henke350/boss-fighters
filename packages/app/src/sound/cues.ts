@@ -57,6 +57,7 @@ export const SOUND_CUES = [
   "cardScan",
   "click",
   "ambience",
+  "music",
 ] as const;
 export type SoundCue = (typeof SOUND_CUES)[number];
 

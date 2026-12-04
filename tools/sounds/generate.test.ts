@@ -17,6 +17,19 @@ describe("sound prompts", () => {
     expect(sounds.find((s) => s.file === "hit-melee.mp3")?.loop).toBe(false);
   });
 
+  it("reads a music track per boss, longer than a sound effect may be", () => {
+    const markdown = readFileSync(join(import.meta.dirname, "../../docs/SOUND-PROMPTS.md"), "utf8");
+    const music = parsePrompts(markdown).sounds.filter((s) => s.music);
+    expect(music.map((s) => s.file).sort()).toEqual([
+      "abyss-music.mp3",
+      "crag-music.mp3",
+      "forge-music.mp3",
+      "meadow-music.mp3",
+      "rose-music.mp3",
+    ]);
+    for (const track of music) expect(track.seconds, track.file).toBeGreaterThan(30);
+  });
+
   it("adds the shared style, except to a prompt that brings its own", () => {
     expect(fullPrompt("A click.", "Dry, no music, no voice.")).toBe(
       "A click. Dry, no music, no voice.",
@@ -38,5 +51,6 @@ describe("sound prompts", () => {
   it("refuses durations the API doesn't accept", () => {
     const row = "| `x.mp3` | 0.2 s | A click. |";
     expect(() => parsePrompts(row)).toThrow(/0.5–30/);
+    expect(() => parsePrompts("| `x-music.mp3` | 700 s, music | A tune. |")).toThrow(/3–600/);
   });
 });

@@ -1,5 +1,6 @@
 /**
- * Generate the game's sound effects with ElevenLabs and save them as files (npm run sounds).
+ * Generate the game's sound effects and music with ElevenLabs and save them as files
+ * (npm run sounds).
  *
  * This runs on your own PC, once. The game only plays the saved files; it never calls ElevenLabs
  * and never sees the API key. Prompts, durations and file names come from docs/SOUND-PROMPTS.md
@@ -25,11 +26,17 @@ const PROMPT_INFLUENCE = 0.55;
 /** The API accepts 0.5–30 seconds. */
 const MIN_SECONDS = 0.5;
 const MAX_SECONDS = 30;
+/** Music comes from the music API instead (docs: POST /v1/music), which accepts 3–600 seconds. */
+const MUSIC_MODEL_ID = "music_v2_5";
+const MUSIC_MIN_SECONDS = 3;
+const MUSIC_MAX_SECONDS = 600;
 
 export interface SoundSpec {
   readonly file: string;
   readonly seconds: number;
   readonly loop: boolean;
+  /** A music track (duration column says "music"): made by the music API, without voices. */
+  readonly music: boolean;
   readonly prompt: string;
 }
 
@@ -53,10 +60,12 @@ export function parsePrompts(markdown: string): { style: string; sounds: SoundSp
     const seconds = Number.parseFloat(duration);
     if (!Number.isFinite(seconds))
       throw new Error(`${file}: duration "${duration}" isn't a number`);
-    if (seconds < MIN_SECONDS || seconds > MAX_SECONDS) {
-      throw new Error(`${file}: duration must be ${MIN_SECONDS}–${MAX_SECONDS} s, not ${seconds}`);
+    const music = /music/i.test(duration);
+    const [min, max] = music ? [MUSIC_MIN_SECONDS, MUSIC_MAX_SECONDS] : [MIN_SECONDS, MAX_SECONDS];
+    if (seconds < min || seconds > max) {
+      throw new Error(`${file}: duration must be ${min}–${max} s, not ${seconds}`);
     }
-    sounds.push({ file, seconds, loop: /loop/i.test(duration), prompt });
+    sounds.push({ file, seconds, loop: /loop/i.test(duration), music, prompt });
   }
   return { style, sounds };
 }
@@ -106,7 +115,8 @@ async function main(): Promise<void> {
   const total = chosen.reduce((sum, s) => sum + s.seconds, 0);
   console.log(`${chosen.length} sound(s), ${total.toFixed(1)} s of audio in total:`);
   for (const s of chosen) {
-    console.log(`  ${s.file.padEnd(20)} ${s.seconds} s${s.loop ? ", looping" : ""}`);
+    const kind = s.music ? ", music" : s.loop ? ", looping" : "";
+    console.log(`  ${s.file.padEnd(20)} ${s.seconds} s${kind}`);
   }
   if (dryRun) return;
 
@@ -122,15 +132,23 @@ async function main(): Promise<void> {
   mkdirSync(OUT_DIR, { recursive: true });
 
   for (const s of chosen) {
-    const text = fullPrompt(s.prompt, style);
     try {
-      const audio = await client.textToSoundEffects.convert({
-        text,
-        modelId: MODEL_ID,
-        durationSeconds: s.seconds,
-        promptInfluence: PROMPT_INFLUENCE,
-        loop: s.loop,
-      });
+      // A music prompt is sent as written: the shared style line is about sound effects.
+      const audio = s.music
+        ? await client.music.compose({
+            prompt: s.prompt,
+            musicLengthMs: Math.round(s.seconds * 1000),
+            modelId: MUSIC_MODEL_ID,
+            forceInstrumental: true,
+            outputFormat: "mp3_44100_128",
+          })
+        : await client.textToSoundEffects.convert({
+            text: fullPrompt(s.prompt, style),
+            modelId: MODEL_ID,
+            durationSeconds: s.seconds,
+            promptInfluence: PROMPT_INFLUENCE,
+            loop: s.loop,
+          });
       const bytes = await readAll(audio);
       writeFileSync(join(OUT_DIR, s.file), bytes);
       console.log(`✓ ${s.file} (${Math.round(bytes.length / 1024)} KB)`);
