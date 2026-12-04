@@ -95,7 +95,7 @@ No other boss has a 0 shield, so nothing else changes.
 
 Prompts in `docs/SOUND-PROMPTS.md` (its sounds, attack cards, two music tracks),
 `docs/VOICE-LINES.md` (12 lines, voice Daniel) and `docs/ART-PROMPTS.md` §11 (four poses and the
-dungeon corridor background). Until the pictures exist the app draws its usual placeholder figure.
+dungeon corridor background). The pictures were made with Codex on 2026-12-04.
 
 ## Changes from the proposal
 
@@ -108,5 +108,4 @@ dungeon corridor background). Until the pictures exist the app draws its usual p
 
 - The campaign: it is a single-fight boss.
 - Refusing a scan of a card that is inside the cube: the app trusts the pile on the table.
-- A drawn placeholder of its own.
 - Balance from real play.

@@ -289,6 +289,13 @@
       }
     },
     "glutton-cube": {
+      "background": "backgrounds/dungeon-corridor.jpg",
+      "poses": {
+        "idle": "bosses/glutton-cube/idle.png",
+        "hurt": "bosses/glutton-cube/hurt.png",
+        "enraged": "bosses/glutton-cube/enraged.png",
+        "defeated": "bosses/glutton-cube/defeated.png"
+      },
       "sounds": {
         "diceRoll": "sounds/dice-roll.mp3",
         "cardStuck": "sounds/card-stuck.mp3",
