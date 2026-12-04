@@ -9,12 +9,13 @@ import type { AttackSoundSet, SoundSet, VoiceSet } from "../assets/packs";
 import type { SoundCue, TimedCue } from "./cues";
 import { pickVoiceFile } from "./voice";
 
-/** Loudness per cue, 0–1. Background and clicks sit under the action. */
+/** Loudness per cue, 0–1. Background, clicks and the shield's knock sit under the action. */
 const VOLUME: Partial<Record<SoundCue, number>> = {
   ambience: 0.22,
   click: 0.35,
   turnChange: 0.45,
-  cardScan: 0.6,
+  cardScan: 0.4,
+  shieldHit: 0.45,
 };
 const DEFAULT_VOLUME = 0.8;
 /** Seconds for the background to fade in or out. */

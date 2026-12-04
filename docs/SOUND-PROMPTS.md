@@ -60,7 +60,7 @@ These five cover the most common moments in a fight.
 | -------------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `hit-ranged.mp3`     | 0.6 s         | An arrow whooshing past and thudding hard into stone, quick and dry.                                                          |
 | `hit-magic.mp3`      | 0.8 s         | A crackling arcane bolt bursting against rock, fizzing violet energy with a low thump.                                        |
-| `shield-hit.mp3`     | 0.5 s         | A blow glancing off a magic barrier, dull ringing hum like hitting a thick glass bell.                                        |
+| `shield-hit.mp3`     | 0.5 s         | A heavy blow stopped dead by a thick magic barrier, a low muffled thump with a short deep hum, no ringing, no chime, no bell. |
 | `poison-tick.mp3`    | 0.8 s         | A thick bubbling acid hiss sizzling on stone.                                                                                 |
 | `boss-attack.mp3`    | 1.0 s         | A massive stone fist slamming onto a wooden table, deep boom with a short rumble.                                             |
 | `enrage.mp3`         | 2.5 s         | A stone golem roaring in fury, rocks grinding and cracking as glowing embers flare up inside it.                              |

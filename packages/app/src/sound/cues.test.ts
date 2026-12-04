@@ -13,7 +13,6 @@ describe("sound cues", () => {
       { type: "bossDamaged", amount: 3, source: "magic", life: 17 },
     ];
     expect(cuesFor(events)).toEqual([
-      { cue: "cardScan", at: 0 },
       { cue: "hitMelee", at: 0 },
       { cue: "shieldHit", at: 0 },
       { cue: "shieldBreak", at: 80 },
@@ -29,13 +28,13 @@ describe("sound cues", () => {
       { type: "cardPlayed", heroId: "hero-1", cardId },
       { type: "bossDamaged", amount: 2, source, life: 20 },
     ];
-    expect(cuesFor(hitBy(1, "melee"), cards)[1]).toEqual({
+    expect(cuesFor(hitBy(1, "melee"), cards)[0]).toEqual({
       cue: "hitBlade",
       at: 0,
       fallback: "hitMelee",
     });
-    expect(cuesFor(hitBy(2, "magic"), cards)[1]?.cue).toBe("hitFire");
-    expect(cuesFor(hitBy(3, "melee"), cards)[1]).toEqual({ cue: "hitMelee", at: 0 });
+    expect(cuesFor(hitBy(2, "magic"), cards)[0]?.cue).toBe("hitFire");
+    expect(cuesFor(hitBy(3, "melee"), cards)[0]).toEqual({ cue: "hitMelee", at: 0 });
   });
 
   it("a hit that comes after a choice still sounds like the card that was played", () => {
@@ -55,17 +54,15 @@ describe("sound cues", () => {
       { type: "shieldDamaged", damageType: "melee", amount: 3, remaining: 0 },
       { type: "bossDamaged", amount: 2, source: "melee", life: 20 },
     ];
-    expect(cuesFor(events, cards).map((c) => c.cue)).toEqual([
-      "cardScan",
-      "hitBlunt",
-      "shieldHit",
-      "bossHurt",
-    ]);
-    expect(cuesFor(events.slice(0, 2), cards).map((c) => c.cue)).toEqual([
-      "cardScan",
-      "hitBlunt",
-      "shieldHit",
-    ]);
+    expect(cuesFor(events, cards).map((c) => c.cue)).toEqual(["hitBlunt", "shieldHit", "bossHurt"]);
+    expect(cuesFor(events.slice(0, 2), cards).map((c) => c.cue)).toEqual(["hitBlunt", "shieldHit"]);
+  });
+
+  it("the scan chime sounds only when the card strikes nothing in the same command", () => {
+    const played: GameEvent[] = [{ type: "cardPlayed", heroId: "hero-1", cardId: 1 }];
+    const hit: GameEvent = { type: "bossDamaged", amount: 2, source: "melee", life: 20 };
+    expect(cuesFor(played).map((c) => c.cue)).toEqual(["cardScan"]);
+    expect(cuesFor([...played, hit]).map((c) => c.cue)).toEqual(["hitMelee", "bossHurt"]);
   });
 
   it("the words in a card's name choose the sound, by damage type", () => {
