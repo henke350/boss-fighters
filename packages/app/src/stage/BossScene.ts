@@ -2,7 +2,8 @@
  * The animated part of the boss stage (PixiJS). Uses the boss's pictures from the asset pack
  * (idle, hurt, enraged, defeated) when there are any; otherwise placeholder art drawn in code,
  * so nothing from the original app is ever needed. Our position rules show here too: flying,
- * diving (water and tentacles) and burrowing (an earth mound and tunnel ticks).
+ * diving (water and tentacles) and burrowing (an earth mound and tunnel ticks). The tentacles
+ * use the pack's guard pictures too when it has any: the scene bends each picture as it sways.
  */
 import type { BossPosition, DamageType, GameEvent } from "@bfc/engine";
 import {
@@ -10,6 +11,7 @@ import {
   Assets,
   Container,
   Graphics,
+  MeshSimple,
   Sprite,
   Text,
   type Texture,
@@ -68,6 +70,11 @@ const WATER = 0x0f3a3c;
 const FOAM = 0xbfe9dd;
 /** Where guards (tentacles) rise around the boss, in scene units from its middle. */
 const GUARD_SPOTS = [-170, 175, -235, 240, -110, 115] as const;
+/**
+ * Pictured tentacles stand closer in, beside the boss's head: further out they would be behind the
+ * stage's life and shield panels.
+ */
+const PICTURE_SPOTS = [-95, 100, -150, 155, -205, 210] as const;
 /** Tints for the moment the boss is hit or enrages. */
 const HIT_FLASH = 0xffc9b8;
 
@@ -94,12 +101,18 @@ export interface SceneOptions {
   readonly placeholder: Placeholder;
 }
 
+/** A pictured tentacle: how tall it stands in scene units, and how many slices bend it. */
+const TENTACLE_HEIGHT = 140;
+const TENTACLE_SLICES = 16;
+
 /** Where a sunk boss is: under water (tentacles) or underground (tunnel ticks). */
 type Below = "water" | "underground";
 
 /** One guard drawn around a sunk boss: a tentacle in the water, a tick on the earth. */
 interface Guard {
   readonly view: Graphics;
+  /** The tentacle's picture as a bendable strip; null when it is drawn in code. */
+  readonly strip: MeshSimple | null;
   readonly kind: Below;
   readonly spot: number;
   readonly phase: number;
@@ -141,6 +154,7 @@ export class BossScene {
   readonly #options: SceneOptions;
   #sprite: Sprite | null = null;
   #textures: Partial<Record<Pose, Texture>> = {};
+  #guardTextures: Texture[] = [];
   #ready = false;
   #destroyed = false;
   #shake = 0;
@@ -202,6 +216,15 @@ export class BossScene {
   /** Load every pose picture. A picture that fails to load is skipped (placeholder instead). */
   async #loadArt(): Promise<void> {
     const poses = this.#options.art?.poses ?? {};
+    const guards = await Promise.all(
+      (this.#options.art?.guards ?? []).map((url) =>
+        Assets.load<Texture>(url).catch((error: unknown) => {
+          console.warn("Could not load a guard picture", error);
+          return null;
+        }),
+      ),
+    );
+    this.#guardTextures = guards.filter((texture) => texture !== null);
     await Promise.all(
       POSES.map(async (pose) => {
         const url = poses[pose];
@@ -250,13 +273,24 @@ export class BossScene {
   /** The guards' life, in order: new ones rise, cut ones (life 0) or missing ones drop. */
   setGuards(lives: readonly number[]): void {
     if (lives.length > 0 && this.#guards.every((g) => g.drop > 0)) {
-      for (const guard of this.#guards) guard.view.destroy();
+      for (const guard of this.#guards) {
+        guard.view.destroy();
+        guard.strip?.destroy();
+      }
       this.#guards = lives.map((_, index) => {
         const view = new Graphics();
+        const texture =
+          this.#below === "water"
+            ? this.#guardTextures[index % Math.max(1, this.#guardTextures.length)]
+            : undefined;
+        const strip = texture ? tentacleStrip(texture) : null;
+        if (strip) this.#guardLayer.addChild(strip);
         this.#guardLayer.addChild(view);
-        const spot = GUARD_SPOTS[index % GUARD_SPOTS.length] ?? 0;
+        const spots = strip ? PICTURE_SPOTS : GUARD_SPOTS;
+        const spot = spots[index % spots.length] ?? 0;
         return {
           view,
+          strip,
           kind: this.#below,
           spot,
           phase: index * 1.7,
@@ -582,10 +616,12 @@ export class BossScene {
   #drawGuards(width: number, line: number, scale: number, t: number, dt: number): void {
     for (const guard of this.#guards) {
       guard.view.clear();
+      if (guard.strip) guard.strip.visible = guard.drop < 1;
       if (guard.drop >= 1) continue;
       guard.rise = Math.min(1, guard.rise + dt * 0.03);
       if (guard.drop > 0) guard.drop = this.#calm ? 1 : Math.min(1, guard.drop + dt * 0.04);
       if (guard.kind === "underground") this.#drawTick(guard, width, line, scale, t);
+      else if (guard.strip) this.#bendTentacle(guard, guard.strip, width, line, scale, t);
       else this.#drawTentacle(guard, width, line, scale, t);
     }
   }
@@ -616,7 +652,68 @@ export class BossScene {
     g.alpha = 1 - tick.drop * 0.5;
   }
 
-  /** A tentacle: rises, sways, and drops back into the water when cut. */
+  /**
+   * A tentacle from a picture: the tip comes out of the water first, the whole of it sways, and
+   * it slides back under when cut. The picture is cut into slices that follow the same curve as
+   * the code-drawn tentacle, so nothing is ever stretched.
+   */
+  #bendTentacle(
+    tentacle: Guard,
+    strip: MeshSimple,
+    width: number,
+    line: number,
+    scale: number,
+    t: number,
+  ): void {
+    const texture = strip.texture;
+    /** How much of the picture is above the water, from the tip down. */
+    const shown = tentacle.rise * (1 - tentacle.drop);
+    const full = TENTACLE_HEIGHT * scale;
+    const half = (full * texture.width) / texture.height / 2;
+    const baseX = width / 2 + tentacle.spot * scale;
+    const side = tentacle.spot < 0 ? -1 : 1;
+    const sway = this.#calm ? 0 : 1;
+    const centre = (height: number): [number, number] => {
+      const curl = Math.sin(t * 1.8 + tentacle.phase + height * 3.2) * 24 * height * sway;
+      return [baseX + (curl + side * height * height * 30) * scale, line - full * height];
+    };
+    const vertices = strip.vertices;
+    const uvs = strip.geometry.uvs;
+    for (let k = 0; k <= TENTACLE_SLICES; k++) {
+      const height = (k / TENTACLE_SLICES) * shown;
+      const [x, y] = centre(height);
+      const [ax, ay] = centre(Math.max(0, height - 0.02));
+      const [bx, by] = centre(height + 0.02);
+      const along = Math.hypot(bx - ax, by - ay) || 1;
+      // Across the tentacle: at right angles to the way it runs here.
+      const nx = (-(by - ay) / along) * half;
+      const ny = ((bx - ax) / along) * half;
+      const i = k * 4;
+      vertices[i] = x - nx;
+      vertices[i + 1] = y - ny;
+      vertices[i + 2] = x + nx;
+      vertices[i + 3] = y + ny;
+      // The picture's top row is the tip; tentacles on the left are mirrored.
+      const v = shown - height;
+      uvs[i] = side < 0 ? 1 : 0;
+      uvs[i + 1] = v;
+      uvs[i + 2] = side < 0 ? 0 : 1;
+      uvs[i + 3] = v;
+    }
+    strip.vertices = vertices;
+    strip.geometry.uvs = uvs;
+    strip.alpha = 1 - tentacle.drop * 0.6;
+    // Foam where it breaks the water, which also hides the picture's cut edge.
+    const lap = this.#calm ? 0 : Math.sin(t * 2.6 + tentacle.phase) * 2 * scale;
+    tentacle.view
+      .ellipse(baseX, line + 2 * scale, half * 1.25 + lap, 6 * scale)
+      .fill({ color: FOAM, alpha: 0.4 * (1 - tentacle.drop) });
+    tentacle.view
+      .ellipse(baseX, line + 3 * scale, half * 0.9 - lap, 3.5 * scale)
+      .fill({ color: WATER, alpha: 0.75 * (1 - tentacle.drop) });
+  }
+
+  /** A tentacle drawn in code: rises, sways, and drops back into the water when cut. */
   #drawTentacle(tentacle: Guard, width: number, line: number, scale: number, t: number): void {
     const g = tentacle.view;
     const length = 120 * scale * tentacle.rise * (1 - tentacle.drop);
@@ -640,6 +737,22 @@ export class BossScene {
     }
     g.alpha = 1 - tentacle.drop * 0.6;
   }
+}
+
+/** A tentacle picture as a strip of slices the scene can bend (see `#bendTentacle`). */
+function tentacleStrip(texture: Texture): MeshSimple {
+  const points = (TENTACLE_SLICES + 1) * 2;
+  const indices = new Uint32Array(TENTACLE_SLICES * 6);
+  for (let k = 0; k < TENTACLE_SLICES; k++) {
+    const a = k * 2;
+    indices.set([a, a + 1, a + 2, a + 1, a + 3, a + 2], k * 6);
+  }
+  return new MeshSimple({
+    texture,
+    vertices: new Float32Array(points * 2),
+    uvs: new Float32Array(points * 2),
+    indices,
+  });
 }
 
 /** Earth clods around the burrow: x, y from the middle of the mound, radius. */
