@@ -233,6 +233,13 @@
       }
     },
     "gambler-djinn": {
+      "background": "backgrounds/gambling-den.jpg",
+      "poses": {
+        "idle": "bosses/gambler-djinn/idle.png",
+        "hurt": "bosses/gambler-djinn/hurt.png",
+        "enraged": "bosses/gambler-djinn/enraged.png",
+        "defeated": "bosses/gambler-djinn/defeated.png"
+      },
       "sounds": {
         "wheelSpin": "sounds/wheel-spin.mp3",
         "wheelJackpot": "sounds/wheel-jackpot.mp3",
