@@ -55,6 +55,14 @@ export const SOUND_CUES = [
   "diceGood",
   "diceBust",
   "diceCashIn",
+  // The sticky boss: a card swallowed or let go, the shake, a dissolved card, a hero inside.
+  "cardStuck",
+  "cardSlipped",
+  "cubeShaken",
+  "cardDissolved",
+  "heroEngulfed",
+  "heroFreed",
+  "acidBurn",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -245,6 +253,25 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
       case "diceRolled":
         add("diceRoll", 0, true);
         add(event.bust ? "diceBust" : "diceGood", DICE_TUMBLE, true);
+        break;
+      case "stickyRolled":
+        add("diceRoll", at, true);
+        add(event.stuck ? "cardStuck" : "cardSlipped", at + DICE_TUMBLE, true);
+        break;
+      case "cubeShaken":
+        add("cubeShaken", at);
+        break;
+      case "cardDissolved":
+        add("cardDissolved");
+        break;
+      case "heroEngulfed":
+        add("heroEngulfed");
+        break;
+      case "heroFreed":
+        add("heroFreed", at);
+        break;
+      case "engulfBurn":
+        add("acidBurn");
         break;
       case "diceCashed":
         add("diceCashIn");

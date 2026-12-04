@@ -445,6 +445,47 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text: `Weak spot: ${TYPE_NAME[event.damageType].toLowerCase()}. Each ${event.damageType} Attack or Support deals ${event.bonus} more this round.`,
         tone: "good",
       };
+    case "stickyRolled":
+      return event.stuck
+        ? {
+            text: `${boss} rolls a ${event.face}: ${card(event.cardId)} sticks! ${hero(event.heroId)} puts it on the cube pile instead of the discard pile.`,
+            tone: "bad",
+          }
+        : {
+            text: `${boss} rolls a ${event.face}: ${card(event.cardId)} comes back out.`,
+            tone: "info",
+          };
+    case "cubeShaken":
+      return {
+        text: `${boss} is shaken! It can't hold on to anything for the rest of this round.`,
+        tone: "good",
+      };
+    case "cardsReleased":
+      return {
+        text: `${event.reason === "defeated" ? `${boss} falls apart` : `${boss} spits out its catch`}: ${event.cards
+          .map((held) => `${card(held.cardId)} goes back to ${hero(held.heroId)}'s discard pile`)
+          .join(", ")}.`,
+        tone: "good",
+      };
+    case "cardDissolved":
+      return {
+        text: `${card(event.cardId)} dissolves inside ${boss}. ${hero(event.heroId)} puts it back in the box: it is out of this fight.`,
+        tone: "bad",
+      };
+    case "heroEngulfed":
+      return {
+        text: `${boss} swallows ${hero(event.heroId)} whole! They take ${event.damage} acid damage every Attack phase until you deal ${event.needed} damage to it.`,
+        tone: "boss",
+      };
+    case "engulfProgress":
+      return null;
+    case "heroFreed":
+      return { text: `${hero(event.heroId)} is pulled free of ${boss}!`, tone: "good" };
+    case "engulfBurn":
+      return {
+        text: `${hero(event.heroId)} is still inside ${boss} and takes ${event.damage} acid damage.`,
+        tone: "bad",
+      };
     case "chargeStarted":
       return {
         text: `${boss} charges ${event.name}! In ${plural(event.rounds, "Attack phase")} every hero takes ${event.damage}, unless you deal ${event.needed} damage to it first.`,

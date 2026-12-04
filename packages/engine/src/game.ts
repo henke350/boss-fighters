@@ -67,6 +67,7 @@ export function createGame(options: NewGameOptions): GameState {
       weakSpot: null,
       charge: null,
       dice: null,
+      cube: null,
       attackDeck: [],
       attackDiscard: [],
     },

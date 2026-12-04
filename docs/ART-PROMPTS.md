@@ -430,7 +430,59 @@ Transparent background.
 A small heap of gold coins on a plum cloth, same painted style. Transparent background.
 ```
 
-## 11. More bosses later
+## 11. Glutton Cube (seventh boss, swallows melee cards), 1024 × 1024
+
+Our own design: a big see-through block of jelly that has eaten too many adventurers' belongings.
+Four poses and a background. Until the files exist the app draws a placeholder. Once they do, add
+`background` and `poses` to `bosses.glutton-cube` in the manifest (file names below).
+
+**`bosses/glutton-cube/idle.png`**
+
+```text
+A huge cube of translucent sea-green jelly, slightly sagging under its own weight, corners
+rounded, sitting on a stone floor. Inside it, clearly visible through the jelly, float a rusty
+sword, a dented helmet, a boot, a few coins and some small bones. No face: two darker hollows and
+a wide dent near the top only suggest sleepy eyes and a content little smile. A glossy highlight
+on the upper left edge, tiny bubbles rising inside, a small puddle of slime around its base.
+Slow, patient, well fed.
+```
+
+**`bosses/glutton-cube/hurt.png`** (edit of idle)
+
+```text
+Same character, same design, colours and framing. It is squashed sideways by a blow, one side
+dented deep, ripples running across its surface, the things inside jolted out of place, drops of
+jelly flying off. The two hollows wide in surprise.
+```
+
+**`bosses/glutton-cube/enraged.png`** (edit of idle)
+
+```text
+Same character, same framing. Swollen larger and taller, the jelly turned a harsher acid
+yellow-green and boiling with bubbles, thick ropes of slime reaching out from its sides, the
+hollows narrowed and glowing ember orange, the things inside spinning as if in a whirlpool.
+```
+
+**`bosses/glutton-cube/defeated.png`** (edit of idle)
+
+```text
+Same character collapsed into a wide, flat puddle of jelly with only one sagging corner still
+standing, the sword, helmet, boot and coins lying free on the floor around it. The hollows
+drooping, a last bubble popping. Same framing and palette.
+```
+
+**`backgrounds/dungeon-corridor.jpg`**, 1920 × 1080 (no transparency needed)
+
+```text
+A wide, square-cut dungeon corridor of damp grey stone, seen straight on: flagstone floor worn
+smooth and suspiciously clean down the middle, moss and dripping water on the walls, two guttering
+torches, an iron gate half open far at the back, a few abandoned weapons and a lost shield near the
+walls. The centre is an open, darker stretch of floor, calm, so a figure can stand there. Low
+contrast and slightly blurred in the distance, so text and numbers on top stay readable. No
+people, no creatures.
+```
+
+## 12. More bosses later
 
 Use the same recipe: the shared style, then four poses (idle, hurt, enraged, defeated) made as
 edits of idle (plus flying, submerged or burrowed for a boss that moves), and an optional

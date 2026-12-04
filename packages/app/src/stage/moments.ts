@@ -70,6 +70,12 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
           tone: "ability",
         });
         break;
+      case "cubeShaken":
+        banners.push({ text: "Shaken loose!", tone: "round" });
+        break;
+      case "heroEngulfed":
+        banners.push({ text: "Swallowed whole!", tone: "ability" });
+        break;
       case "diceCashed":
         banners.push({ text: `Cashed in: ${event.amount}!`, tone: "round" });
         break;

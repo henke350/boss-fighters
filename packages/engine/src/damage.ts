@@ -1,4 +1,5 @@
 /** Damage to the boss: shields first, then life (rulebook p. 6, 8). */
+import { emptyCubeOnDefeat, engulfDamage } from "./cube";
 import { checkAbilities } from "./abilities";
 import { endFight, type Ctx } from "./context";
 import type { BossPosition, DamageType } from "./definitions";
@@ -58,7 +59,10 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): Hi
   if (rest > 0) {
     reduceBossLife(ctx, rest, damageType);
   }
-  if (ctx.s.status === "fighting") chargeDamage(ctx, dealt);
+  if (ctx.s.status === "fighting") {
+    chargeDamage(ctx, dealt);
+    engulfDamage(ctx, dealt);
+  }
   // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
   if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
   return { dealt, broken };
@@ -103,10 +107,14 @@ export function reduceBossLife(
   boss.life = Math.max(0, boss.life - amount);
   ctx.emit({ type: "bossDamaged", amount, source, life: boss.life });
   if (boss.life === 0) {
+    emptyCubeOnDefeat(ctx);
     endFight(ctx, "won");
     return;
   }
   // Attacks count toward a charge in damageBoss (shields included); the rest counts here.
-  if (source === "poison" || source === "direct") chargeDamage(ctx, amount);
+  if (source === "poison" || source === "direct") {
+    chargeDamage(ctx, amount);
+    engulfDamage(ctx, amount);
+  }
   checkAbilities(ctx, { on: "lifeChanged" });
 }

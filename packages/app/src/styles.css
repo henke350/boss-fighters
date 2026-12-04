@@ -2328,6 +2328,186 @@ button.seat-choose:hover {
   }
 }
 
+/* The sticky boss: the die, what the cube holds, and a see-through block with the catch inside. */
+.cube {
+  --die: 4.5rem;
+  --jelly: #7fd6b0;
+  margin-top: 0.5rem;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.4rem 1.5rem;
+}
+
+.cube .die-stage {
+  align-self: center;
+}
+
+.cube-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.cube-status,
+.cube-engulfed {
+  margin: 0;
+  max-width: 46ch;
+  font-size: var(--step-0);
+}
+
+.cube-engulfed {
+  color: var(--hurt);
+  font-weight: 700;
+}
+
+.cube-shake {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0;
+  color: var(--bone-dim);
+  font-size: var(--step-table);
+}
+
+.cube-shake progress {
+  width: min(100%, 16rem);
+  height: 0.6rem;
+  accent-color: var(--ember);
+}
+
+.cube-shaken {
+  border-left-color: var(--jelly);
+}
+
+/* The block of jelly: swallowed cards bob inside it. */
+.cube-jelly {
+  flex: 1 1 14rem;
+  display: grid;
+  align-content: center;
+  min-height: 6.5rem;
+  padding: 0.6rem;
+  border: 2px solid color-mix(in srgb, var(--jelly) 70%, transparent);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 25% 20%, rgb(255 255 255 / 0.18), transparent 35%),
+    color-mix(in srgb, var(--jelly) 22%, transparent);
+  box-shadow: inset 0 0 1.5rem color-mix(in srgb, var(--jelly) 35%, transparent);
+  animation: jelly-wobbles 5s ease-in-out infinite;
+}
+
+.cube-shaken .cube-jelly {
+  animation: jelly-shakes 0.5s ease-in-out 3;
+}
+
+.cube-jelly ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cube-empty {
+  margin: 0;
+  text-align: center;
+  color: color-mix(in srgb, var(--jelly) 80%, var(--bone));
+  font-size: var(--step-table);
+}
+
+.cube-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid color-mix(in srgb, var(--jelly) 60%, transparent);
+  border-radius: var(--radius-small);
+  background: rgb(0 0 0 / 0.35);
+  line-height: 1.2;
+  animation: item-bobs 3.2s ease-in-out var(--bob, 0s) infinite;
+}
+
+.cube-item strong {
+  color: var(--bone);
+  font-size: var(--step-0);
+}
+
+.cube-item span {
+  color: var(--bone-dim);
+  font-size: var(--step--1);
+}
+
+/* Last round to get it back: a warning sign and a red edge, so colour is not the only cue. */
+.cube-urgent {
+  border-color: var(--hurt);
+}
+
+.cube-urgent span {
+  color: var(--hurt);
+  font-weight: 700;
+}
+
+.cube-urgent span::before {
+  content: "! ";
+}
+
+.cube-hero {
+  border-color: var(--hurt);
+}
+
+@keyframes jelly-wobbles {
+  0%,
+  100% {
+    border-radius: var(--radius);
+    transform: skewX(0deg);
+  }
+
+  50% {
+    border-radius: 16px 10px 14px 9px;
+    transform: skewX(-1.2deg);
+  }
+}
+
+@keyframes jelly-shakes {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-5px) skewX(3deg);
+  }
+
+  75% {
+    transform: translateX(5px) skewX(-3deg);
+  }
+}
+
+@keyframes item-bobs {
+  0%,
+  100% {
+    translate: 0 -2px;
+  }
+
+  50% {
+    translate: 0 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cube-jelly,
+  .cube-item {
+    animation: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .cube {
+    flex-wrap: wrap;
+  }
+}
+
 @keyframes arena-arrives {
   0% {
     background: var(--ember-deep);

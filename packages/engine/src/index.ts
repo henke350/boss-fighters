@@ -16,3 +16,11 @@ export {
   DICE_MAX_ROLLS,
   diceGain,
 } from "./dice";
+export {
+  isMeleeCard,
+  lastRoundInside,
+  roundDamage,
+  shakeAt,
+  STICKY_DIE_FACES,
+  stickyFaces,
+} from "./cube";

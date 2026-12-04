@@ -4,6 +4,7 @@ import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
 import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
+import { afterCardOnCube } from "./cube";
 import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroChoiceReason, HeroState } from "./state";
@@ -62,6 +63,7 @@ export function playCard(ctx: Ctx, cardId: number): void {
   checkAbilities(ctx, { on: "cardPlayed", card });
   resolveEffects(ctx, hero.id, cardId, effects);
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
+    afterCardOnCube(ctx, hero.id, cardId);
     finishAction(ctx, hero.id);
   }
 }
@@ -156,6 +158,7 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
 
   resolveEffects(ctx, heroId, cardId, rest);
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
+    afterCardOnCube(ctx, heroId, cardId);
     finishAction(ctx, heroId);
   }
 }

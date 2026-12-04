@@ -405,6 +405,12 @@ export const abilityActionSchema = z
       .describe(
         "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double.",
       ),
+    z
+      .object({ do: z.literal("engulf"), damage: positive, freeAt: positive })
+      .strict()
+      .describe(
+        "The boss swallows a random hero: they take `damage` every Attack phase until the heroes have dealt `freeAt` damage to the boss. Both scale with difficulty.",
+      ),
   ])
   .describe("What the ability does.");
 
@@ -467,6 +473,24 @@ export const bossFileSchema = z
       .strict()
       .optional(),
     abilities: z.array(bossAbilitySchema).optional().describe("Boss abilities, checked in order."),
+    sticky: z
+      .object({
+        faces: wholeNumber
+          .min(1)
+          .max(5)
+          .describe("Faces of the six-sided die on which a melee card sticks."),
+        enragedFaces: wholeNumber.min(1).max(5).describe("The same, once the boss is enraged."),
+        shakeAt: positive.describe("Damage in one round that makes the boss give every card back."),
+        shakeAtPerExtraHero: nonNegative
+          .optional()
+          .describe("Added to shakeAt per hero above two."),
+        holdRounds: positive.describe(
+          "Full rounds a card may stay inside before it is lost for the fight.",
+        ),
+      })
+      .strict()
+      .optional()
+      .describe("A sticky boss swallows melee cards: a die is rolled after each one."),
   })
   .strict();
 

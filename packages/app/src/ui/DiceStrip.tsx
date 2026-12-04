@@ -12,9 +12,8 @@ import {
   diceGain,
   type DiceState,
 } from "@bfc/engine";
-import { useEffect, useRef, useState } from "preact/hooks";
 import type { DiceArt } from "../assets/packs";
-import { DICE_TUMBLE } from "../sound/cues";
+import { Die, useTumble } from "./Die";
 
 interface Props {
   readonly dice: DiceState;
@@ -27,59 +26,11 @@ interface Props {
   readonly art?: DiceArt;
 }
 
-/** Where the pips sit on a 3 × 3 grid, per face. */
-const PIPS: Record<number, readonly number[]> = {
-  1: [4],
-  2: [0, 8],
-  3: [0, 4, 8],
-  4: [0, 2, 6, 8],
-  5: [0, 2, 4, 6, 8],
-  6: [0, 2, 3, 5, 6, 8],
-};
-
-/** How to turn the cube so `face` looks at the table. */
-const TURN: Record<number, readonly [x: number, y: number]> = {
-  1: [0, 0],
-  2: [0, -90],
-  3: [-90, 0],
-  4: [90, 0],
-  5: [0, 90],
-  6: [0, 180],
-};
-
-function Face({ value, art }: { value: number; art?: string }) {
-  return (
-    <span
-      class={`die-face die-face-${value}${art ? " die-face-art" : ""}`}
-      style={art ? { backgroundImage: `url("${art}")` } : undefined}
-    >
-      {!art &&
-        Array.from({ length: 9 }, (_, cell) => (
-          <span key={cell} class={PIPS[value]?.includes(cell) ? "pip" : "pip pip-none"} />
-        ))}
-    </span>
-  );
-}
-
 export function DiceStrip({ dice, enraged, canAct, onRoll, onCashIn, art }: Props) {
   const factor = enraged ? DICE_ENRAGED_FACTOR : 1;
   // Every roll gets a new number, so the tumble plays again even on the same face.
-  const [throwNo, setThrowNo] = useState(0);
-  const [tumbling, setTumbling] = useState(false);
-  const seen = useRef({ rolls: dice.rolls, bust: dice.bust });
-
-  useEffect(() => {
-    const rolled = dice.rolls !== seen.current.rolls || (dice.bust && !seen.current.bust);
-    seen.current = { rolls: dice.rolls, bust: dice.bust };
-    if (!rolled || dice.lastFace === null) return;
-    setThrowNo((n) => n + 1);
-    setTumbling(true);
-    const timer = setTimeout(() => setTumbling(false), DICE_TUMBLE);
-    return () => clearTimeout(timer);
-  }, [dice.rolls, dice.bust, dice.lastFace]);
-
-  const face = dice.lastFace ?? DICE_FACES;
-  const [turnX, turnY] = TURN[face] ?? [0, 0];
+  const serial = dice.rolls + (dice.bust ? 1 : 0);
+  const tumbling = useTumble(serial);
   const settledBust = dice.bust && !tumbling;
   const risk = bustFaces(dice);
   const gain = diceGain(dice, enraged);
@@ -100,17 +51,7 @@ export function DiceStrip({ dice, enraged, canAct, onRoll, onCashIn, art }: Prop
       class={`arena dice${settledBust ? " dice-bust" : ""}${enraged ? " dice-enraged" : ""}`}
       aria-label="The boss's dice this round"
     >
-      <div class="die-stage" aria-hidden="true">
-        <div
-          key={throwNo}
-          class={`die${throwNo > 0 ? " die-thrown" : " die-waiting"}${settledBust ? " die-broken" : ""}`}
-          style={{ "--turn-x": `${turnX}deg`, "--turn-y": `${turnY}deg` }}
-        >
-          {[1, 2, 3, 4, 5, 6].map((value) => (
-            <Face key={value} value={value} art={art?.faces[value - 1]} />
-          ))}
-        </div>
-      </div>
+      <Die face={dice.lastFace} serial={serial} broken={settledBust} faces={art?.faces} />
 
       {art?.pot && <img class="dice-pot-art" src={art.pot} alt="" />}
       <div class="dice-text">

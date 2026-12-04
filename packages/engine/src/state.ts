@@ -150,6 +150,8 @@ export interface BossState {
   readonly charge: ChargeState | null;
   /** This round's dice (our rule), or null when the boss has not offered them. */
   readonly dice: DiceState | null;
+  /** What a sticky boss holds (our rule, see cube.ts), or null for every other boss. */
+  readonly cube: CubeState | null;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
@@ -181,6 +183,34 @@ export interface DiceState {
   readonly bust: boolean;
   /** Damage dealt to the boss when the pot was cashed in; 0 until then. */
   readonly cashed: number;
+}
+
+/** What a sticky boss has swallowed (our rule, see cube.ts). */
+export interface CubeState {
+  /** Melee cards inside, oldest first, with the round they went in. */
+  readonly swallowed: readonly {
+    readonly heroId: string;
+    readonly cardId: number;
+    readonly round: number;
+  }[];
+  /** The heroes shook it this round: it gave everything back and can't grip until next round. */
+  readonly shaken: boolean;
+  /** The last die rolled for a melee card this round, for the table to see. */
+  readonly lastRoll: {
+    readonly face: number;
+    readonly stuck: boolean;
+    readonly heroId: string;
+    readonly cardId: number;
+  } | null;
+  /** Dice rolled this fight; a new number means a new throw to show. */
+  readonly rolls: number;
+  /** A hero inside the boss, taking `damage` every Attack phase until freed. */
+  readonly engulfed: {
+    readonly heroId: string;
+    readonly damage: number;
+    readonly needed: number;
+    readonly dealt: number;
+  } | null;
 }
 
 /** A big attack the boss is charging (our rule). */
