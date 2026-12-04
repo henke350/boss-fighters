@@ -112,9 +112,9 @@ describe("arena banners", () => {
   });
 });
 
-describe("wheel banners", () => {
-  it("name what the wheel of fortune landed on", () => {
-    const spun = momentsOf([{ type: "wheelSpun", result: "houseWins", respin: false }], "X");
-    expect(spun.banners).toEqual([{ text: "House Wins!", tone: "ability" }]);
+describe("dice banners", () => {
+  it("announce a pot that was cashed in", () => {
+    const cashed = momentsOf([{ type: "diceCashed", amount: 6 }], "X");
+    expect(cashed.banners).toEqual([{ text: "Cashed in: 6!", tone: "round" }]);
   });
 });

@@ -302,27 +302,10 @@ export type AbilityAction =
    */
   | { readonly do: "charm" }
   /**
-   * The boss spins its wheel of fortune (our rule): one of WHEEL_RESULTS changes this round.
-   * Enraged, it spins twice and keeps the result that is worse for the heroes. See wheel.ts.
+   * The boss offers its dice for this round (our rule): the heroes may push their luck for
+   * damage past its shields, at the risk of stronger attacks. See dice.ts.
    */
-  | { readonly do: "spinWheel" };
-
-/**
- * What the wheel of fortune can land on, from worst to best for the heroes (our rule):
- * jackpot (the boss's attacks deal double), houseWins (the boss heals), loadedDice (higher
- * shields), stickyFingers (a hero loses a hand card), shuffle (two heroes swap incoming
- * attacks), luckyDay (every hero heals), bust (no shields this round).
- */
-export const WHEEL_RESULTS = [
-  "jackpot",
-  "houseWins",
-  "loadedDice",
-  "stickyFingers",
-  "shuffle",
-  "luckyDay",
-  "bust",
-] as const;
-export type WheelResult = (typeof WHEEL_RESULTS)[number];
+  | { readonly do: "offerDice" };
 
 /** Guards a diving boss leaves above the water, e.g. tentacles (our rule). */
 export interface GuardsDefinition {

@@ -66,14 +66,14 @@
   },
   "abilities": [
     {
-      "name": "Wheel of Fortune",
+      "name": "The Djinn's Dice",
       "when": {
         "on": "roundStart",
         "from": 2
       },
       "then": [
         {
-          "do": "spinWheel"
+          "do": "offerDice"
         }
       ]
     }

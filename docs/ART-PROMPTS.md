@@ -358,7 +358,7 @@ calm, so a figure can stand there. Low contrast and slightly blurred in the dist
 numbers on top stay readable. No people, no creatures.
 ```
 
-## 9. Gambler Djinn (sixth boss, spins a wheel), 1024 × 1024
+## 9. Gambler Djinn (sixth boss, offers his dice), 1024 × 1024
 
 Our own design: a smug, showy genie who treats the fight as a game of chance. Four poses and a
 background, made with Codex on 2026-12-04. The manifest names them under `bosses.gambler-djinn`.

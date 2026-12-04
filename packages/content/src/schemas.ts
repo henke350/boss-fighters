@@ -400,10 +400,10 @@ export const abilityActionSchema = z
         "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead.",
       ),
     z
-      .object({ do: z.literal("spinWheel") })
+      .object({ do: z.literal("offerDice") })
       .strict()
       .describe(
-        "The boss spins its wheel of fortune: a random result changes this round. Enraged, it spins twice and keeps the worse one for the heroes.",
+        "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double.",
       ),
   ])
   .describe("What the ability does.");

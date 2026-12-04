@@ -8,19 +8,22 @@
  *   "defeated", "heroesFallen"   the end of the fight
  *   "enraged"                    the boss enrages
  *   "charmedHit"                 a charmed hero's hit heals the boss
- *   "wheel:<result>"             e.g. "wheel:jackpot", the wheel of fortune lands
+ *   "dice:bust" | "dice:bigPot" | "dice:cashIn"   the boss's dice
  *   "<ability name>"             e.g. "Dig Down", from the boss's own voice map
  *   "arena:<event name>"         e.g. "arena:Fog"
  *   "taunt"                      the boss strikes in the Attack phase (its own taunts, in its voice)
  */
 import type { GameEvent } from "@bfc/engine";
 
+/** From this pot on the boss eggs the heroes on to roll once more. */
+const DICE_BIG_POT = 5;
+
 export function voiceLinesFor(events: readonly GameEvent[]): string[] {
   const end: string[] = [];
   const rage: string[] = [];
   const charmed: string[] = [];
   const abilities: string[] = [];
-  const wheel: string[] = [];
+  const dice: string[] = [];
   const arena: string[] = [];
   let attacked = false;
   for (const event of events) {
@@ -28,17 +31,20 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
     else if (event.type === "lost") end.push("heroesFallen");
     else if (event.type === "bossEnraged") rage.push("enraged");
     else if (event.type === "charmedHit") charmed.push("charmedHit");
-    else if (event.type === "wheelSpun") wheel.push(`wheel:${event.result}`);
+    else if (event.type === "diceRolled") {
+      if (event.bust) dice.push("dice:bust");
+      else if (event.pot >= DICE_BIG_POT) dice.push("dice:bigPot");
+    } else if (event.type === "diceCashed") dice.push("dice:cashIn");
     else if (event.type === "abilityTriggered") abilities.push(event.name);
     else if (event.type === "arenaEvent") arena.push(`arena:${event.name}`);
     else if (event.type === "heroHit") attacked = true;
   }
-  // A wheel result outranks the ability that spun it, so the result is what gets said.
+  // What the dice did outranks the ability that offered them.
   return [
     ...end,
     ...rage,
     ...charmed,
-    ...wheel,
+    ...dice,
     ...abilities,
     ...arena,
     ...(attacked ? ["taunt"] : []),

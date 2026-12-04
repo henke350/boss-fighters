@@ -1,6 +1,5 @@
 import {
   ACTIONS_PER_ROUND,
-  canRespin,
   effectiveHandLimit,
   previewAttacks,
   ROUND_PHASES,
@@ -23,10 +22,10 @@ import {
   PHASE_NAME,
   STATUS_HELP,
   STATUS_NAME,
-  WHEEL_NAME,
-  wheelEffect,
 } from "../session/describe";
 import { recapOf, type Recap } from "../session/recap";
+import { DiceStrip } from "../ui/DiceStrip";
+import type { DiceArt } from "../assets/packs";
 import type { LogLine } from "../session/session";
 import { BossStage } from "../stage/BossStage";
 import { momentsOf } from "../stage/moments";
@@ -41,8 +40,11 @@ interface Props {
   readonly onChooseHero: (heroId: string) => void;
   readonly onPickCard: () => void;
   readonly onPass: () => void;
-  /** Spend the current hero's action to spin the boss's wheel again. */
-  readonly onRespin: () => void;
+  /** Roll the boss's dice once more, and stop rolling to take the pot. */
+  readonly onRollDice: () => void;
+  readonly onCashInDice: () => void;
+  /** Painted dice from the asset pack, when it has them. */
+  readonly diceArt?: DiceArt;
   readonly onContinue: () => void;
   readonly onGiveUp: () => void;
   readonly onAdjustStatus: (heroId: string, status: StatusKind, change: number) => void;
@@ -119,36 +121,17 @@ export function FightScreen(props: Props) {
             </section>
           )}
 
-          {game.boss.wheel && (
-            // Keyed by result, so a new spin flashes as it lands.
-            <section
-              class="arena wheel"
-              aria-label="Wheel of fortune this round"
-              key={`${game.round}-${game.boss.wheel.result}-${game.boss.wheel.respun}`}
-            >
-              <p class="arena-title">
-                <span class="arena-label">
-                  {game.boss.wheel.settled ? "The wheel paid out" : "The wheel landed on"}
-                </span>
-                <strong class="arena-name">{WHEEL_NAME[game.boss.wheel.result]}</strong>
-              </p>
-              <ul class="arena-effects">
-                <li class={`arena-effect arena-${wheelEffect(game.boss.wheel.result).tone}`}>
-                  {wheelEffect(game.boss.wheel.result).text}
-                </li>
-              </ul>
-              {canRespin(game.boss.wheel) &&
-                (prompt.kind === "action" ? (
-                  <button type="button" class="quiet wheel-respin" onClick={props.onRespin}>
-                    Spin again (1 action)
-                  </button>
-                ) : (
-                  <p class="wheel-hint">
-                    It pays out with the first card. Before that, one hero may spend an action to
-                    spin again.
-                  </p>
-                ))}
-            </section>
+          {game.boss.dice && (
+            // Keyed by round, so each round's dice start fresh.
+            <DiceStrip
+              key={game.round}
+              dice={game.boss.dice}
+              enraged={game.boss.enraged}
+              canAct={prompt.kind === "action"}
+              onRoll={props.onRollDice}
+              onCashIn={props.onCashInDice}
+              art={props.diceArt}
+            />
           )}
         </div>
 

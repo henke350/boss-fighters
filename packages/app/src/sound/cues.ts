@@ -50,11 +50,11 @@ export const SOUND_CUES = [
   "bossHealed",
   "kiss",
   "charmedHit",
-  // The wheel of fortune: the spin, its best and worst results, and a stolen card.
-  "wheelSpin",
-  "wheelJackpot",
-  "wheelBust",
-  "cardStolen",
+  // The boss's dice: the tumble, a good roll, a bust, and the pot cashed in.
+  "diceRoll",
+  "diceGood",
+  "diceBust",
+  "diceCashIn",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -105,8 +105,8 @@ const SHIELD_GAP = 160;
 const ATTACK_GAP = 420;
 /** The boss groans a moment after the blow lands. */
 const HURT_DELAY = 120;
-/** The wheel rattles this long before the result's own sound. */
-const WHEEL_SPIN = 1100;
+/** The die tumbles this long before it shows its face (the strip's animation takes as long). */
+export const DICE_TUMBLE = 900;
 
 /**
  * The sounds for the events of one command, in order. Each cue plays at most once per command,
@@ -242,16 +242,12 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
       case "heroCharmed":
         add("kiss");
         break;
-      case "wheelSpun":
-        add("wheelSpin", 0);
-        if (event.result === "jackpot") add("wheelJackpot", WHEEL_SPIN);
-        if (event.result === "bust") add("wheelBust", WHEEL_SPIN);
+      case "diceRolled":
+        add("diceRoll", 0, true);
+        add(event.bust ? "diceBust" : "diceGood", DICE_TUMBLE, true);
         break;
-      case "cardStolen":
-        add("cardStolen");
-        break;
-      case "shieldsDropped":
-        add("shieldBreak");
+      case "diceCashed":
+        add("diceCashIn");
         break;
       case "charmedHit":
         add("charmedHit", at);
@@ -269,7 +265,7 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
   }
   // The card's own blow says it was read: the scan chime on top of it only drowns the weapon.
   const struck = cues.some(
-    ({ cue }) => cue.startsWith("hit") || cue === "shieldHit" || cue === "wheelSpin",
+    ({ cue }) => cue.startsWith("hit") || cue === "shieldHit" || cue === "diceRoll",
   );
   return struck ? cues.filter(({ cue }) => cue !== "cardScan") : cues;
 }

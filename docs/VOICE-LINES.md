@@ -87,15 +87,14 @@ Attack phase where nothing more important happens.
 | `succubus-taunt-1.mp3`       | Succubus       | `taunt 1`               | Ooh, did that sting? Come here, let me kiss it better.         | Lily   |
 | `succubus-taunt-2.mp3`       | Succubus       | `taunt 2`               | You are adorable when you flinch.                              | Lily   |
 | `succubus-taunt-3.mp3`       | Succubus       | `taunt 3`               | Is that all, darling? I barely felt it.                        | Lily   |
-| `djinn-wheel.mp3`            | Gambler Djinn  | `Wheel of Fortune`      | Round and round she goes. Place your bets!                     | Callum |
-| `djinn-jackpot.mp3`          | Gambler Djinn  | `wheel:jackpot`         | Jackpot! Oh, this is going to hurt. You, I mean. Not me.       | Callum |
-| `djinn-house-wins.mp3`       | Gambler Djinn  | `wheel:houseWins`       | The house always wins, my friends.                             | Callum |
-| `djinn-loaded-dice.mp3`      | Gambler Djinn  | `wheel:loadedDice`      | Loaded dice? Me? I am shocked. Shocked!                        | Callum |
-| `djinn-sticky-fingers.mp3`   | Gambler Djinn  | `wheel:stickyFingers`   | Is this your card? Not anymore.                                | Callum |
-| `djinn-shuffle.mp3`          | Gambler Djinn  | `wheel:shuffle`         | Let us shuffle things up a little, shall we?                   | Callum |
-| `djinn-lucky-day.mp3`        | Gambler Djinn  | `wheel:luckyDay`        | Hmph. Beginner's luck. Enjoy it while it lasts.                | Callum |
-| `djinn-bust.mp3`             | Gambler Djinn  | `wheel:bust`            | Bust?! This wheel is rigged! And I should know.                | Callum |
-| `djinn-enraged.mp3`          | Gambler Djinn  | `enraged`               | Enough games! From now on, I spin twice.                       | Callum |
+| `djinn-dice-offer-1.mp3`     | Gambler Djinn  | `The Djinn's Dice 1`    | Care for a little roll? The dice are warm tonight.             | Callum |
+| `djinn-dice-offer-2.mp3`     | Gambler Djinn  | `The Djinn's Dice 2`    | Step up, step up. One little roll never hurt anybody.          | Callum |
+| `djinn-dice-big-pot.mp3`     | Gambler Djinn  | `dice:bigPot`           | Oh, that is a handsome pot. One more? Go on. One more.         | Callum |
+| `djinn-dice-cash-in-1.mp3`   | Gambler Djinn  | `dice:cashIn 1`         | Walking away? How dull. Take it, then.                         | Callum |
+| `djinn-dice-cash-in-2.mp3`   | Gambler Djinn  | `dice:cashIn 2`         | Ugh. Sensible people. I do hate sensible people.               | Callum |
+| `djinn-dice-bust-1.mp3`      | Gambler Djinn  | `dice:bust 1`           | Bust! Oh, I do love that sound.                                | Callum |
+| `djinn-dice-bust-2.mp3`      | Gambler Djinn  | `dice:bust 2`           | And there it goes. Thank you for playing.                      | Callum |
+| `djinn-enraged.mp3`          | Gambler Djinn  | `enraged`               | Enough games! From now on, we play for double.                 | Callum |
 | `djinn-defeated.mp3`         | Gambler Djinn  | `defeated`              | Cleaned out... Fine. Take your winnings and go.                | Callum |
 | `djinn-heroes-fallen.mp3`    | Gambler Djinn  | `heroesFallen`          | Thank you for playing. Do come again.                          | Callum |
 | `djinn-taunt-1.mp3`          | Gambler Djinn  | `taunt 1`               | Care to double down?                                           | Callum |

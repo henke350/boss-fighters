@@ -70,6 +70,8 @@ interface Manifest {
   readonly name?: string;
   readonly sounds?: SoundFiles;
   readonly voice?: Record<string, string>;
+  /** Painted dice for a dice-rolling boss: faces 1 to 6 in order, and a broken die. */
+  readonly dice?: { readonly faces?: readonly string[]; readonly bust?: string };
   readonly bosses?: Record<
     string,
     {
@@ -182,6 +184,29 @@ export function bossArt(bossId: string): BossArt | null {
       poses: { ...found?.poses, ...resolveAll(source, POSES, entry.poses) },
       guards: guards.length > 0 ? guards : (found?.guards ?? []),
     };
+  }
+  return found;
+}
+
+/** Painted dice faces, 1 to 6, and a broken die. */
+export interface DiceArt {
+  readonly faces: readonly string[];
+  readonly bust?: string;
+}
+
+/**
+ * Painted dice from the last pack that has all six faces, or undefined: the app then draws the
+ * die itself.
+ */
+export function diceArt(): DiceArt | undefined {
+  let found: DiceArt | undefined;
+  for (const { source, manifest } of packs()) {
+    const named = manifest.dice?.faces ?? [];
+    if (named.length !== 6) continue;
+    const faces = named.map((file) => resolve(source, file)).filter((url) => url !== undefined);
+    if (faces.length !== 6) continue;
+    const bust = resolve(source, manifest.dice?.bust);
+    found = bust ? { faces, bust } : { faces };
   }
   return found;
 }

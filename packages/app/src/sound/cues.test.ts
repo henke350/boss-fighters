@@ -65,19 +65,16 @@ describe("sound cues", () => {
     expect(cuesFor([...played, hit]).map((c) => c.cue)).toEqual(["hitMelee", "bossHurt"]);
   });
 
-  it("the wheel of fortune rattles, then rings for a jackpot or fizzles for a bust", () => {
-    const spun = (result: "jackpot" | "bust" | "shuffle"): GameEvent[] => [
-      { type: "wheelSpun", result, respin: false },
+  it("the die rattles, then a coin drops for a good roll or it fizzles for a bust", () => {
+    const rolled = (bust: boolean): GameEvent[] => [
+      { type: "diceRolled", heroId: "hero-1", face: 3, bust, pot: bust ? 0 : 2, lost: 0 },
     ];
-    expect(cuesFor(spun("jackpot"))).toEqual([
-      { cue: "wheelSpin", at: 0 },
-      { cue: "wheelJackpot", at: 1100 },
+    expect(cuesFor(rolled(false))).toEqual([
+      { cue: "diceRoll", at: 0 },
+      { cue: "diceGood", at: 900 },
     ]);
-    expect(cuesFor(spun("bust")).map((c) => c.cue)).toEqual(["wheelSpin", "wheelBust"]);
-    expect(cuesFor(spun("shuffle")).map((c) => c.cue)).toEqual(["wheelSpin"]);
-    expect(cuesFor([{ type: "cardStolen", heroId: "hero-1" }]).map((c) => c.cue)).toEqual([
-      "cardStolen",
-    ]);
+    expect(cuesFor(rolled(true)).map((c) => c.cue)).toEqual(["diceRoll", "diceBust"]);
+    expect(cuesFor([{ type: "diceCashed", amount: 4 }]).map((c) => c.cue)).toEqual(["diceCashIn"]);
   });
 
   it("the words in a card's name choose the sound, by damage type", () => {

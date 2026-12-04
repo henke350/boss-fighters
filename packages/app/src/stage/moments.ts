@@ -4,7 +4,6 @@
  * events, so the effects can be tested without a browser.
  */
 import { DAMAGE_TYPES, type DamageType, type GameEvent } from "@bfc/engine";
-import { WHEEL_NAME } from "../session/describe";
 
 export interface Moments {
   /** Shields that took damage (and still stand). */
@@ -71,8 +70,8 @@ export function momentsOf(events: readonly GameEvent[], bossName: string): Momen
           tone: "ability",
         });
         break;
-      case "wheelSpun":
-        banners.push({ text: `${WHEEL_NAME[event.result]}!`, tone: "ability" });
+      case "diceCashed":
+        banners.push({ text: `Cashed in: ${event.amount}!`, tone: "round" });
         break;
       case "chargeBroken":
         banners.push({ text: `${event.name} stopped!`, tone: "round" });

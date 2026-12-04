@@ -58,13 +58,19 @@ describe("picking a voice file", () => {
   });
 });
 
-describe("wheel of fortune lines", () => {
-  it("the result is spoken rather than the ability that spun the wheel", () => {
-    expect(
-      voiceLinesFor([
-        { type: "abilityTriggered", index: 0, name: "Wheel of Fortune" },
-        { type: "wheelSpun", result: "bust", respin: false },
-      ]),
-    ).toEqual(["wheel:bust", "Wheel of Fortune"]);
+describe("dice lines", () => {
+  it("a bust is spoken, a small pot is not, a big pot is", () => {
+    const rolled = (bust: boolean, pot: number): GameEvent => ({
+      type: "diceRolled",
+      heroId: "hero-1",
+      face: 4,
+      bust,
+      pot,
+      lost: 0,
+    });
+    expect(voiceLinesFor([rolled(true, 0)])).toEqual(["dice:bust"]);
+    expect(voiceLinesFor([rolled(false, 2)])).toEqual([]);
+    expect(voiceLinesFor([rolled(false, 5)])).toEqual(["dice:bigPot"]);
+    expect(voiceLinesFor([{ type: "diceCashed", amount: 6 }])).toEqual(["dice:cashIn"]);
   });
 });

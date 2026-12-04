@@ -22,7 +22,7 @@ import {
   type CardLibrary,
   type KeyValueStore,
 } from "./cards/library";
-import { bossAttackSounds, bossSounds, bossVoice } from "./assets/packs";
+import { bossAttackSounds, bossSounds, bossVoice, diceArt } from "./assets/packs";
 import {
   freshSave,
   isWon,
@@ -540,7 +540,9 @@ export function App({ exeCards }: AppProps) {
             setPicker({ title: "Pick the card or item to use", kinds: ["action", "item"] })
           }
           onPass={() => session.send({ type: "pass" })}
-          onRespin={() => session.send({ type: "respinWheel" })}
+          onRollDice={() => session.send({ type: "rollDice" })}
+          onCashInDice={() => session.send({ type: "cashInDice" })}
+          diceArt={diceArt()}
           onContinue={() => session.send({ type: "confirm" })}
           onGiveUp={() => session.send({ type: "giveUp" })}
           onAdjustStatus={(heroId, status, change) =>

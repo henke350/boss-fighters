@@ -7,8 +7,8 @@ import { changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abili
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
+import { cashInDice } from "./dice";
 import { nextInt, shuffle } from "./rng";
-import { settleWheel } from "./wheel";
 import { ACTIONS_PER_ROUND, type ArenaState, type Challenge, type FightRules } from "./state";
 
 /** Extra damage on every boss attack, per challenge (Glass Boss: +2). */
@@ -94,7 +94,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   ctx.s.attackTypesPlayed = [];
   ctx.s.attacksThisRound = [];
   ctx.s.pendingCard = null;
-  ctx.s.boss.wheel = null;
+  ctx.s.boss.dice = null;
   ctx.s.prompt = { kind: "chooseStartingHero" };
 
   checkAbilities(ctx, { on: "roundStart", round });
@@ -170,8 +170,9 @@ export function fullAttackDeck(boss: BossDefinition): number[] {
 
 /** Phase 4: every hero takes their remaining boss attack (p. 7–8). */
 export function startAttackPhase(ctx: Ctx): void {
-  // Normally paid out with the first card; this covers a round in which nobody could act.
-  settleWheel(ctx);
+  // Normally cashed in with the first card; this covers a round in which nobody could act.
+  cashInDice(ctx);
+  if (ctx.s.status !== "fighting") return;
   enterPhase(ctx, "attack");
   for (const hero of ctx.s.heroes) {
     const planned = ctx.s.plannedAttacks[hero.id];

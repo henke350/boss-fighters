@@ -11,7 +11,6 @@ import type {
   DamageType,
   DifficultyLevel,
   StatusKind,
-  WheelResult,
 } from "./definitions";
 import type { RngState } from "./rng";
 
@@ -149,8 +148,8 @@ export interface BossState {
   /** The damage type that deals extra damage, until the next weak spot (our rule). */
   readonly weakSpot: { readonly type: DamageType; readonly bonus: number } | null;
   readonly charge: ChargeState | null;
-  /** This round's wheel of fortune (our rule), or null when the boss has not spun. */
-  readonly wheel: WheelState | null;
+  /** This round's dice (our rule), or null when the boss has not offered them. */
+  readonly dice: DiceState | null;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
@@ -168,13 +167,20 @@ export interface HeroStats {
 
 export const NO_STATS: HeroStats = { damage: 0, cards: 0, shieldsBroken: 0, bestHit: null };
 
-/** The wheel of fortune's result for this round (our rule, see wheel.ts). */
-export interface WheelState {
-  readonly result: WheelResult;
-  /** The heroes already spun again this round; they may do so once. */
-  readonly respun: boolean;
-  /** The result has paid out: it does so when the first card of the round is played. */
-  readonly settled: boolean;
+/** The boss's dice for this round (our rule, see dice.ts). */
+export interface DiceState {
+  /** Damage waiting to be cashed in. */
+  readonly pot: number;
+  /** Good rolls so far: the next roll busts on this many faces plus one. */
+  readonly rolls: number;
+  /** Still on offer: nobody busted, cashed in or played a card yet. */
+  readonly open: boolean;
+  /** The face of the last roll, for the table to see. */
+  readonly lastFace: number | null;
+  /** The last roll busted. */
+  readonly bust: boolean;
+  /** Damage dealt to the boss when the pot was cashed in; 0 until then. */
+  readonly cashed: number;
 }
 
 /** A big attack the boss is charging (our rule). */
