@@ -467,3 +467,32 @@ Our calls, where the card does not say: the extra damage goes on the first Attac
 several; a Support is not an Attack and loses it; an Item is not a hand card and leaves it waiting;
 it does not carry over to the next round; a hero charmed by the Succubus still takes the life
 with `bossLosesLife` (it is not an Attack).
+
+## 22. Card effects for the special cards
+
+Asked for on 2026-12-04, after the owner's photo of 16 special cards showed effects the app could
+only describe in a note. Tests: `packages/engine/src/more-card-effects.test.ts`.
+
+| Card (example)         | In the card file                       | What the app does                                                                                                                                               | Source                                     |
+| ---------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Bone Club              | `ifHealth` with `atLeast` and `then`   | With health in the app (§19): checks the hero's health at that point and then does the `then` effects. Without it: shows `text` for the players to decide.      | Card front (owner's photo 20261204_071105) |
+| Rune of Vengeance      | A value `{ "bossAttack": 1 }`          | The value is what is left of the boss attack planned against the hero who plays the card, times this.                                                           | Card front (owner's photo 20261204_071105) |
+| Rune of Vengeance      | `ifDamage` with `atLeast` and `then`   | Does the `then` effects if the card has dealt that much damage so far (to the boss, its shields or its guards).                                                 | Card front (owner's photo 20261204_071105) |
+| Antidote, Guard Helmet | `cureStatus` with `"target": "chosen"` | Asks whose tokens go, then removes them like the Medical Bag does (the app picks when there is no choice, otherwise the players tap them).                      | Card front (owner's photo 20261204_071105) |
+| Horn of the Chieftain  | `grantAction`                          | Asks which hero, who gets an extra action and takes it right after this card, even out of turn. Then play goes on as if the interrupted hero had just finished. | Card front (owner's photo 20261203_224748) |
+| Phoenix Owl            | `healByNextAttack`                     | If the next hand card the hero plays has an Attack, a hero of choice heals by the strength of its first Attack.                                                 | Card front (owner's photo 20261204_071105) |
+| Chivalrous Assistance  | `takeAttack`                           | Asks which other hero. That hero's planned boss attack moves to the hero who played the card, whose own attack is cancelled.                                    | Card front (owner's photo 20261204_071105) |
+
+Our calls, where the card does not say:
+
+- A condition's effects can't be conditions themselves, and the teach-a-card form does not offer
+  conditions: write them in a card file.
+- "This Hero" (Mushroom Powder: heal a hero of choice, who may then act) is the hero chosen
+  earlier on the same card. If nobody was chosen yet, `grantAction` asks.
+- A given action is one extra action: the hero keeps their own three. They may pass it. Lightning
+  on the card they play with it works as usual.
+- The strength of an Attack for Phoenix Owl is its value before shields, with every bonus. The
+  heal is lost like the extra damage of §21: on a hand card without an Attack, and at the end of
+  the round.
+- `takeAttack` moves the attack with what is left of it after Protection, and with its extra
+  effect. A hero can't choose themselves.

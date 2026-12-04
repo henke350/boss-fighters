@@ -73,6 +73,7 @@ export const PHASE_HELP: Partial<Record<RoundPhase, string>> = {
 
 const REJECTED: Record<RejectReason, string> = {
   wrongTime: "That can't be done right now.",
+  notYourself: "Choose another hero: you take over their boss attack.",
   unknownCard: "The app doesn't know this card yet.",
   unknownHero: "There's no such hero in this fight.",
   notAHeroCard: "That isn't a Hero card.",
@@ -319,6 +320,38 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         text: `${hero(event.heroId)} turns over ${plural(event.amount, "face-down curse")}.`,
         tone: "bad",
       };
+    case "attackHealAdded":
+      return {
+        text: `${hero(event.heroId)}: if the next card is an Attack, a hero of choice heals by its strength.`,
+        tone: "good",
+      };
+    case "attackHealLost":
+      return {
+        text: `${hero(event.heroId)} played no Attack, so the heal is lost.`,
+        tone: "warn",
+      };
+    case "actionGranted":
+      return {
+        text: `${hero(event.heroId)} gets ${plural(event.actions, "action")} from ${hero(event.by)}, to take right now. Then play goes on where it was.`,
+        tone: "good",
+      };
+    case "attackTaken":
+      return {
+        text: event.attack
+          ? `${hero(event.heroId)} steps in: ${event.attack.name} (${event.attack.value}) now hits ${hero(event.heroId)} instead of ${hero(event.fromHeroId)}.`
+          : `${hero(event.heroId)} steps in for ${hero(event.fromHeroId)}, who had no attack left. Nobody is hit.`,
+        tone: "good",
+      };
+    case "conditionChecked": {
+      const what =
+        event.condition === "health"
+          ? `${hero(event.heroId)} has ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} health`
+          : `The card dealt ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} damage`;
+      return {
+        text: `${what}: the card's extra effect ${event.met ? "happens" : "doesn't happen"}.`,
+        tone: "info",
+      };
+    }
     case "freePlay":
       return {
         text: `${hero(event.heroId)} plays the top card of their draw pile: scan it. It costs no action, and its Lightning is ignored.`,

@@ -126,9 +126,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -192,9 +205,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -253,9 +279,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "amount"],
@@ -368,11 +407,57 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 9007199254740991
+                        },
+                        "target": {
+                          "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                          "type": "string",
+                          "enum": ["self", "chosen"]
                         }
                       },
                       "required": ["kind", "amount"],
                       "additionalProperties": false,
-                      "description": "Remove up to this many of your own status tokens (e.g. a medical bag)."
+                      "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "grantAction"
+                        },
+                        "actions": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "actions"],
+                      "additionalProperties": false,
+                      "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "healByNextAttack"
+                        }
+                      },
+                      "required": ["kind"],
+                      "additionalProperties": false,
+                      "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "takeAttack"
+                        }
+                      },
+                      "required": ["kind"],
+                      "additionalProperties": false,
+                      "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                     },
                     {
                       "type": "object",
@@ -447,6 +532,995 @@
                       "required": ["kind", "text"],
                       "additionalProperties": false,
                       "description": "Special rules text for the players."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "ifHealth"
+                        },
+                        "atLeast": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "The health the hero must have at this point."
+                        },
+                        "then": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "attack"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage to the boss; the shield of the same type absorbs it first."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "support"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage that only works after an Attack of the same type this round."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "protection"
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Reduces the boss attack against one hero of choice."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "haste"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "Lightning: extra actions, taken immediately."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "heal"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to heal; health is tracked on the counters."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "draw"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to draw cards."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "loseHealth"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The hero who played the card loses health."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "poisonBoss"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Poison tokens on the boss: 1 damage each per Status phase."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cureStatus"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                                    "type": "string",
+                                    "enum": ["self", "chosen"]
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "grantAction"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "healByNextAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "takeAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "playTopCard"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "Play the top card of your draw pile for free; its Lightning is ignored."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "blockReaction"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss's next reaction ability doesn't happen."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "boostNextAttack"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "bossLosesLife"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The boss loses this much life at once, whatever its shields."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "note"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": ["kind", "text"],
+                                "additionalProperties": false,
+                                "description": "Special rules text for the players."
+                              }
+                            ],
+                            "description": "One effect of an action card or item."
+                          },
+                          "description": "What then happens."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The same in words, e.g. \"draw 2 cards\". Shown when the app does not keep health."
+                        }
+                      },
+                      "required": ["kind", "atLeast", "then", "text"],
+                      "additionalProperties": false,
+                      "description": "Effects that only happen if the hero now has this much health. Checked by the app with the 'health in the app' rule; otherwise the players are told."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "ifDamage"
+                        },
+                        "atLeast": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "The damage this card must have dealt so far."
+                        },
+                        "then": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "attack"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage to the boss; the shield of the same type absorbs it first."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "support"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage that only works after an Attack of the same type this round."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "protection"
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Reduces the boss attack against one hero of choice."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "haste"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "Lightning: extra actions, taken immediately."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "heal"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to heal; health is tracked on the counters."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "draw"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to draw cards."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "loseHealth"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The hero who played the card loses health."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "poisonBoss"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Poison tokens on the boss: 1 damage each per Status phase."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cureStatus"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                                    "type": "string",
+                                    "enum": ["self", "chosen"]
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "grantAction"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "healByNextAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "takeAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "playTopCard"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "Play the top card of your draw pile for free; its Lightning is ignored."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "blockReaction"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss's next reaction ability doesn't happen."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "boostNextAttack"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "bossLosesLife"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The boss loses this much life at once, whatever its shields."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "note"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": ["kind", "text"],
+                                "additionalProperties": false,
+                                "description": "Special rules text for the players."
+                              }
+                            ],
+                            "description": "One effect of an action card or item."
+                          },
+                          "description": "What then happens."
+                        }
+                      },
+                      "required": ["kind", "atLeast", "then"],
+                      "additionalProperties": false,
+                      "description": "Effects that only happen if this card has dealt this much damage."
                     }
                   ],
                   "description": "One effect of an action card or item. Effects resolve in order."
@@ -535,9 +1609,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -601,9 +1688,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "damageType", "amount"],
@@ -662,9 +1762,22 @@
                               },
                               "required": ["round"],
                               "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "bossAttack": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 9007199254740991,
+                                  "description": "This many times the boss attack planned against the hero who plays the card."
+                                }
+                              },
+                              "required": ["bossAttack"],
+                              "additionalProperties": false
                             }
                           ],
-                          "description": "A fixed number, { random: [min, max] } or { round: n } (n times the round number)."
+                          "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
                       "required": ["kind", "amount"],
@@ -777,11 +1890,57 @@
                           "type": "integer",
                           "minimum": 1,
                           "maximum": 9007199254740991
+                        },
+                        "target": {
+                          "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                          "type": "string",
+                          "enum": ["self", "chosen"]
                         }
                       },
                       "required": ["kind", "amount"],
                       "additionalProperties": false,
-                      "description": "Remove up to this many of your own status tokens (e.g. a medical bag)."
+                      "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "grantAction"
+                        },
+                        "actions": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": ["kind", "actions"],
+                      "additionalProperties": false,
+                      "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "healByNextAttack"
+                        }
+                      },
+                      "required": ["kind"],
+                      "additionalProperties": false,
+                      "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "takeAttack"
+                        }
+                      },
+                      "required": ["kind"],
+                      "additionalProperties": false,
+                      "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                     },
                     {
                       "type": "object",
@@ -856,6 +2015,995 @@
                       "required": ["kind", "text"],
                       "additionalProperties": false,
                       "description": "Special rules text for the players."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "ifHealth"
+                        },
+                        "atLeast": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "The health the hero must have at this point."
+                        },
+                        "then": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "attack"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage to the boss; the shield of the same type absorbs it first."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "support"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage that only works after an Attack of the same type this round."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "protection"
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Reduces the boss attack against one hero of choice."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "haste"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "Lightning: extra actions, taken immediately."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "heal"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to heal; health is tracked on the counters."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "draw"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to draw cards."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "loseHealth"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The hero who played the card loses health."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "poisonBoss"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Poison tokens on the boss: 1 damage each per Status phase."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cureStatus"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                                    "type": "string",
+                                    "enum": ["self", "chosen"]
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "grantAction"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "healByNextAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "takeAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "playTopCard"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "Play the top card of your draw pile for free; its Lightning is ignored."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "blockReaction"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss's next reaction ability doesn't happen."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "boostNextAttack"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "bossLosesLife"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The boss loses this much life at once, whatever its shields."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "note"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": ["kind", "text"],
+                                "additionalProperties": false,
+                                "description": "Special rules text for the players."
+                              }
+                            ],
+                            "description": "One effect of an action card or item."
+                          },
+                          "description": "What then happens."
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "The same in words, e.g. \"draw 2 cards\". Shown when the app does not keep health."
+                        }
+                      },
+                      "required": ["kind", "atLeast", "then", "text"],
+                      "additionalProperties": false,
+                      "description": "Effects that only happen if the hero now has this much health. Checked by the app with the 'health in the app' rule; otherwise the players are told."
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "ifDamage"
+                        },
+                        "atLeast": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 9007199254740991,
+                          "description": "The damage this card must have dealt so far."
+                        },
+                        "then": {
+                          "minItems": 1,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "attack"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage to the boss; the shield of the same type absorbs it first."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "support"
+                                  },
+                                  "damageType": {
+                                    "type": "string",
+                                    "enum": ["melee", "ranged", "magic"],
+                                    "description": "Damage type: melee, ranged or magic."
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "damageType", "amount"],
+                                "additionalProperties": false,
+                                "description": "Damage that only works after an Attack of the same type this round."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "protection"
+                                  },
+                                  "amount": {
+                                    "anyOf": [
+                                      {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "random": {
+                                            "type": "array",
+                                            "items": [
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              },
+                                              {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 9007199254740991
+                                              }
+                                            ],
+                                            "additionalItems": false,
+                                            "minItems": 2,
+                                            "maxItems": 2,
+                                            "description": "[min, max]: a random whole number in this range, both included."
+                                          }
+                                        },
+                                        "required": ["random"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "round": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
+                                          }
+                                        },
+                                        "required": ["round"],
+                                        "additionalProperties": false
+                                      },
+                                      {
+                                        "type": "object",
+                                        "properties": {
+                                          "bossAttack": {
+                                            "type": "integer",
+                                            "minimum": 1,
+                                            "maximum": 9007199254740991,
+                                            "description": "This many times the boss attack planned against the hero who plays the card."
+                                          }
+                                        },
+                                        "required": ["bossAttack"],
+                                        "additionalProperties": false
+                                      }
+                                    ],
+                                    "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Reduces the boss attack against one hero of choice."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "haste"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "Lightning: extra actions, taken immediately."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "heal"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to heal; health is tracked on the counters."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "draw"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "type": "string",
+                                    "enum": ["self", "chosen", "all"],
+                                    "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
+                                  }
+                                },
+                                "required": ["kind", "amount", "target"],
+                                "additionalProperties": false,
+                                "description": "Tells the table to draw cards."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "loseHealth"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The hero who played the card loses health."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "poisonBoss"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Poison tokens on the boss: 1 damage each per Status phase."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "cureStatus"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "target": {
+                                    "description": "self (or left out): your own tokens; chosen: a hero of choice.",
+                                    "type": "string",
+                                    "enum": ["self", "chosen"]
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "Remove up to this many status tokens (e.g. a medical bag)."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "grantAction"
+                                  },
+                                  "actions": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "actions"],
+                                "additionalProperties": false,
+                                "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "healByNextAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "takeAttack"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "playTopCard"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "Play the top card of your draw pile for free; its Lightning is ignored."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "blockReaction"
+                                  }
+                                },
+                                "required": ["kind"],
+                                "additionalProperties": false,
+                                "description": "The boss's next reaction ability doesn't happen."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "boostNextAttack"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "bossLosesLife"
+                                  },
+                                  "amount": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["kind", "amount"],
+                                "additionalProperties": false,
+                                "description": "The boss loses this much life at once, whatever its shields."
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "kind": {
+                                    "type": "string",
+                                    "const": "note"
+                                  },
+                                  "text": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": ["kind", "text"],
+                                "additionalProperties": false,
+                                "description": "Special rules text for the players."
+                              }
+                            ],
+                            "description": "One effect of an action card or item."
+                          },
+                          "description": "What then happens."
+                        }
+                      },
+                      "required": ["kind", "atLeast", "then"],
+                      "additionalProperties": false,
+                      "description": "Effects that only happen if this card has dealt this much damage."
                     }
                   ],
                   "description": "One effect of an action card or item. Effects resolve in order."

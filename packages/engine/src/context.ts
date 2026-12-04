@@ -34,9 +34,13 @@ export function findHero(ctx: Ctx, heroId: string): Draft<HeroState> {
 }
 
 /** Turn a ValueDef into a number, drawing from the seeded RNG for random ranges. */
-export function resolveValue(ctx: Ctx, value: ValueDef): number {
+export function resolveValue(ctx: Ctx, value: ValueDef, heroId?: string): number {
   if (typeof value === "number") {
     return value;
+  }
+  if ("bossAttack" in value) {
+    const planned = heroId === undefined ? undefined : ctx.s.plannedAttacks[heroId];
+    return value.bossAttack * (planned?.value ?? 0);
   }
   if ("round" in value) {
     return value.round * ctx.s.round;

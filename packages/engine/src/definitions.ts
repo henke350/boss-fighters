@@ -34,13 +34,38 @@ export type DifficultyLevel = 0 | 1 | 2 | 3;
  * (card front).
  */
 export type ValueDef =
-  number | { readonly random: readonly [min: number, max: number] } | { readonly round: number };
+  | number
+  | { readonly random: readonly [min: number, max: number] }
+  | { readonly round: number }
+  /** Rune of Vengeance: this many times the boss attack planned against the hero (card front). */
+  | { readonly bossAttack: number };
 
 /** Who an instruction applies to: the hero who played the card, a hero of choice, or everyone. */
 export type HeroTarget = "self" | "chosen" | "all";
 
 /** One effect on an action card. A card's effects resolve in order (rulebook p. 6). */
+/** An effect that happens only if a condition holds; its effects can't be conditions again. */
 export type CardEffect =
+  | SimpleCardEffect
+  /**
+   * Bone Club: "If you then have 15 or more health points: …" (card front). The app can only
+   * check this with the `trackHealth` rule; otherwise it shows `text` for the players.
+   */
+  | {
+      readonly kind: "ifHealth";
+      readonly atLeast: number;
+      readonly then: readonly SimpleCardEffect[];
+      /** What happens, in words, e.g. "draw 2 cards". */
+      readonly text: string;
+    }
+  /** Rune of Vengeance: "If this Attack deals 9 or more damage, …": the card's damage so far. */
+  | {
+      readonly kind: "ifDamage";
+      readonly atLeast: number;
+      readonly then: readonly SimpleCardEffect[];
+    };
+
+export type SimpleCardEffect =
   /** Damage to the boss, absorbed first by the shield of the same type (p. 6, 8). */
   | { readonly kind: "attack"; readonly damageType: DamageType; readonly amount: ValueDef }
   /** Like an attack, but only works if an Attack of the same type was played this round (p. 6). */
@@ -56,7 +81,27 @@ export type CardEffect =
   /** Puts Poison on the boss: 1 damage per token in each Status phase (p. 11). */
   | { readonly kind: "poisonBoss"; readonly amount: number }
   /** Medical Bag: remove up to this many of your own status tokens (rulebook p. 13). */
-  | { readonly kind: "cureStatus"; readonly amount: number }
+  | {
+      readonly kind: "cureStatus";
+      readonly amount: number;
+      /** Antidote: "from a Hero of your choice" (card front). Left out: your own tokens. */
+      readonly target?: "self" | "chosen";
+    }
+  /**
+   * Horn of the Chieftain: a hero of choice "may immediately perform 1 Action" (card front). It
+   * is an extra action, taken right after this card; then play goes back to where it was.
+   */
+  | { readonly kind: "grantAction"; readonly actions: number }
+  /**
+   * Phoenix Owl: "If you play an Attack next, heal a Hero of your choice with the strength of
+   * the Attack you play" (card front). Lost on any other hand card and at the end of the round.
+   */
+  | { readonly kind: "healByNextAttack" }
+  /**
+   * Chivalrous Assistance: the boss attack on you is cancelled, and you take the attack planned
+   * against another hero instead (card front).
+   */
+  | { readonly kind: "takeAttack" }
   /**
    * Lucky Charm: play the top card of your draw pile as part of this Action. That card costs no
    * Action, and its Lightning is ignored (rulebook p. 9, 13).

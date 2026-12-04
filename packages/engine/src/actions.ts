@@ -5,7 +5,7 @@ import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./contex
 import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { startAttackPhase } from "./round";
-import type { GameState, HeroState } from "./state";
+import type { GameState, HeroChoiceReason, HeroState } from "./state";
 
 export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   if (ctx.s.status !== "fighting" || ctx.s.prompt.kind !== "chooseStartingHero") {
@@ -43,7 +43,14 @@ export function playCard(ctx: Ctx, cardId: number): void {
 
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
   hero.stats.cards += 1;
-  ctx.s.currentCard = { heroId: hero.id, cardId, damage: 0, boost: takeBoost(ctx, hero, card) };
+  ctx.s.currentCard = {
+    heroId: hero.id,
+    cardId,
+    damage: 0,
+    boost: takeBoost(ctx, hero, card),
+    heals: takeAttackHeal(ctx, hero, card),
+    chosenHeroId: null,
+  };
   // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
   if (card.kind === "action" && hero.statuses.panic > 0) {
     changeStatus(ctx, hero.id, "panic", -1);
@@ -97,12 +104,13 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
   const [effect, ...rest] = pending.remaining.map((e) => ({ ...e }));
   const { heroId, cardId } = pending;
   ctx.s.pendingCard = null;
+  if (ctx.s.currentCard) ctx.s.currentCard.chosenHeroId = targetId;
 
   if (effect?.kind === "protection") {
     // Protection reduces the boss attack against the chosen hero, never below 0 (p. 7).
     const planned = ctx.s.plannedAttacks[targetId];
     if (planned) {
-      const by = Math.min(resolveValue(ctx, effect.amount), planned.value);
+      const by = Math.min(resolveValue(ctx, effect.amount, heroId), planned.value);
       planned.value -= by;
       ctx.emit({ type: "attackReduced", heroId: targetId, by, remaining: planned.value });
     }
@@ -115,6 +123,12 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
       target: "chosen",
     });
     changeHealth(ctx, targetId, effect.amount);
+  } else if (effect?.kind === "cureStatus") {
+    cureStatus(ctx, targetId, effect.amount);
+  } else if (effect?.kind === "grantAction") {
+    grantAction(ctx, heroId, targetId, effect.actions);
+  } else if (effect?.kind === "takeAttack") {
+    takeAttack(ctx, heroId, targetId);
   }
 
   resolveEffects(ctx, heroId, cardId, rest);
@@ -148,9 +162,23 @@ function finishAction(ctx: Ctx, heroId: string): void {
   const heroes = ctx.s.heroes;
   const index = heroes.findIndex((h) => h.id === heroId);
   const current = heroes[index];
+  // A card gave another hero an action: they take it now, then play comes back here.
+  const granted = heroes.find((h) => h.id === ctx.s.grantedTurn);
+  ctx.s.grantedTurn = null;
+  if (granted && granted.id !== heroId) {
+    ctx.s.actionReturn.push(heroId);
+    startTurn(ctx, granted);
+    return;
+  }
   const extraTurn = current && current.immediateActions > 0 && current.actionsLeft > 0;
   if (current && (extraTurn || current.freePlays > 0)) {
     startTurn(ctx, current);
+    return;
+  }
+  // The given action is done: carry on as if the interrupted hero had just finished theirs.
+  const back = ctx.s.actionReturn.pop();
+  if (back !== undefined) {
+    finishAction(ctx, back);
     return;
   }
   for (let step = 1; step <= heroes.length; step++) {
@@ -170,36 +198,93 @@ function resolveEffects(
   cardId: number,
   effects: readonly CardEffect[],
 ): void {
-  for (let i = 0; i < effects.length; i++) {
+  // Effects can add effects to resolve next (a met condition, Phoenix Owl's heal).
+  const queue = [...effects];
+  while (queue.length > 0) {
     if (ctx.s.status !== "fighting") return;
-    const effect = effects[i] as CardEffect;
-
-    if (effect.kind === "protection" || needsHealTarget(ctx, effect)) {
-      const reason = effect.kind === "protection" ? "protection" : "heal";
-      ctx.s.pendingCard = { heroId, cardId, remaining: castDraft(effects.slice(i)) };
+    const effect = queue[0] as CardEffect;
+    const reason = choiceFor(ctx, effect);
+    if (reason) {
+      ctx.s.pendingCard = { heroId, cardId, remaining: castDraft(queue) };
       ctx.s.prompt = { kind: "chooseHero", heroId, reason };
       ctx.emit({ type: "awaitingHeroChoice", heroId, reason });
       return;
     }
-    applyEffect(ctx, heroId, effect);
+    queue.shift();
+    queue.unshift(...applyEffect(ctx, heroId, effect));
   }
 }
 
-/** With health in the app, a heal for a hero of choice needs to know who (our rule). */
-function needsHealTarget(ctx: Ctx, effect: CardEffect): boolean {
-  return ctx.s.rules.trackHealth && effect.kind === "heal" && effect.target === "chosen";
+/** Why this effect must wait for the players to choose a hero, or null when it needn't. */
+function choiceFor(ctx: Ctx, effect: CardEffect): HeroChoiceReason | null {
+  switch (effect.kind) {
+    case "protection":
+      return "protection";
+    case "heal":
+      // With health in the app, a heal for a hero of choice needs to know who (our rule).
+      return ctx.s.rules.trackHealth && effect.target === "chosen" ? "heal" : null;
+    case "cureStatus":
+      return effect.target === "chosen" ? "cure" : null;
+    case "grantAction":
+      // "This Hero" on the card: the hero already chosen for this card, if there is one.
+      return ctx.s.currentCard?.chosenHeroId ? null : "grantAction";
+    case "takeAttack":
+      return "takeAttack";
+    default:
+      return null;
+  }
 }
 
-function applyEffect(
-  ctx: Ctx,
-  heroId: string,
-  effect: Exclude<CardEffect, { kind: "protection" }>,
-) {
+/** Apply one effect that needs no choice. Returns effects to resolve right after it. */
+function applyEffect(ctx: Ctx, heroId: string, effect: CardEffect): readonly CardEffect[] {
+  applySimpleEffect(ctx, heroId, effect);
+  switch (effect.kind) {
+    case "attack": {
+      // Phoenix Owl: the card's first Attack also heals a hero of choice by its strength.
+      const current = ctx.s.currentCard;
+      if (!current?.heals || current.heroId !== heroId) return [];
+      current.heals = false;
+      const strength = current.lastAttack ?? 0;
+      return strength > 0 ? [{ kind: "heal", amount: strength, target: "chosen" }] : [];
+    }
+    case "ifHealth": {
+      if (!ctx.s.rules.trackHealth) {
+        const text = `If you now have ${effect.atLeast} or more health points: ${effect.text}`;
+        ctx.emit({ type: "note", heroId, text });
+        return [];
+      }
+      const met = findHero(ctx, heroId).health >= effect.atLeast;
+      ctx.emit({
+        type: "conditionChecked",
+        heroId,
+        condition: "health",
+        atLeast: effect.atLeast,
+        met,
+      });
+      return met ? effect.then : [];
+    }
+    case "ifDamage": {
+      const met = (ctx.s.currentCard?.damage ?? 0) >= effect.atLeast;
+      ctx.emit({
+        type: "conditionChecked",
+        heroId,
+        condition: "damage",
+        atLeast: effect.atLeast,
+        met,
+      });
+      return met ? effect.then : [];
+    }
+    default:
+      return [];
+  }
+}
+
+function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
   switch (effect.kind) {
     case "attack": {
       const amount = Math.max(
         0,
-        resolveValue(ctx, effect.amount) +
+        resolveValue(ctx, effect.amount, heroId) +
           bonusFor(ctx, effect.damageType) +
           combo(ctx, heroId, effect.damageType) +
           boost(ctx, heroId),
@@ -207,6 +292,8 @@ function applyEffect(
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
       }
+      const current = ctx.s.currentCard;
+      if (current?.heroId === heroId) current.lastAttack = amount;
       hitBoss(ctx, heroId, effect.damageType, amount);
       return;
     }
@@ -218,7 +305,7 @@ function applyEffect(
       }
       const amount = Math.max(
         0,
-        resolveValue(ctx, effect.amount) + bonusFor(ctx, effect.damageType),
+        resolveValue(ctx, effect.amount, heroId) + bonusFor(ctx, effect.damageType),
       );
       hitBoss(ctx, heroId, effect.damageType, amount);
       return;
@@ -267,6 +354,23 @@ function applyEffect(
     case "cureStatus":
       cureStatus(ctx, heroId, effect.amount);
       return;
+    case "grantAction": {
+      // Only reached when a hero was already chosen for this card ("this Hero").
+      const target = ctx.s.currentCard?.chosenHeroId ?? heroId;
+      grantAction(ctx, heroId, target, effect.actions);
+      return;
+    }
+    case "healByNextAttack":
+      findHero(ctx, heroId).attackHeal = true;
+      ctx.emit({ type: "attackHealAdded", heroId });
+      return;
+    case "protection":
+    case "takeAttack":
+      // These always wait for a hero choice (choiceFor) and are applied in chooseHero.
+      throw new Error(`Card effect "${effect.kind}" needs a chosen hero`);
+    case "ifHealth":
+    case "ifDamage":
+      return;
     case "playTopCard": {
       findHero(ctx, heroId).freePlays += 1;
       ctx.emit({ type: "freePlay", heroId });
@@ -313,6 +417,50 @@ function cureStatus(ctx: Ctx, heroId: string, amount: number): void {
   } else {
     ctx.emit({ type: "instruction", heroId, kind: "cureStatus", amount, target: "self" });
   }
+}
+
+/** Extra actions for another hero, to take right after this card (Horn of the Chieftain). */
+function grantAction(ctx: Ctx, heroId: string, targetId: string, actions: number): void {
+  const target = findHero(ctx, targetId);
+  target.actionsLeft += actions;
+  target.immediateActions += actions;
+  if (targetId === heroId) {
+    ctx.emit({ type: "extraActions", heroId, actions });
+    return;
+  }
+  ctx.s.grantedTurn = targetId;
+  ctx.emit({ type: "actionGranted", heroId: targetId, by: heroId, actions });
+}
+
+/**
+ * Chivalrous Assistance: the hero's own boss attack is cancelled and they take the one planned
+ * against the chosen hero, who then has none (card front).
+ */
+function takeAttack(ctx: Ctx, heroId: string, fromHeroId: string): void {
+  if (fromHeroId === heroId) reject("notYourself");
+  const planned = ctx.s.plannedAttacks;
+  const theirs = planned[fromHeroId];
+  delete planned[fromHeroId];
+  if (theirs) planned[heroId] = theirs;
+  else delete planned[heroId];
+  ctx.emit({
+    type: "attackTaken",
+    heroId,
+    fromHeroId,
+    attack: theirs ? { name: theirs.name, value: theirs.value } : null,
+  });
+}
+
+/**
+ * Phoenix Owl's waiting heal moves onto the hand card the hero plays now. Without an Attack on
+ * that card it is lost. Items are not hand cards and leave it waiting.
+ */
+function takeAttackHeal(ctx: Ctx, hero: Draft<HeroState>, card: CardDefinition): boolean {
+  if (card.kind !== "action" || !hero.attackHeal) return false;
+  hero.attackHeal = false;
+  if (card.effects.some((effect) => effect.kind === "attack")) return true;
+  ctx.emit({ type: "attackHealLost", heroId: hero.id });
+  return false;
 }
 
 /**

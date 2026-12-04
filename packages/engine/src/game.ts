@@ -69,6 +69,8 @@ export function createGame(options: NewGameOptions): GameState {
     attackTypesPlayed: [],
     pendingCard: null,
     currentCard: null,
+    grantedTurn: null,
+    actionReturn: [],
     reactionBlocks: 0,
     abilitiesUsed: [],
   };

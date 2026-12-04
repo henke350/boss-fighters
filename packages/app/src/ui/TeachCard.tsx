@@ -13,7 +13,8 @@ import {
 import { useState } from "preact/hooks";
 import { Dialog } from "./Dialog";
 
-type EffectKind = CardEffect["kind"];
+/** Conditions ("if you have 15 or more health") can't be taught here: use a card file. */
+type EffectKind = Exclude<CardEffect["kind"], "ifHealth" | "ifDamage">;
 
 const EFFECT_LABEL: Record<EffectKind, string> = {
   attack: "Attack",
@@ -24,7 +25,10 @@ const EFFECT_LABEL: Record<EffectKind, string> = {
   draw: "Draw cards",
   loseHealth: "Lose health",
   poisonBoss: "Poison the boss",
-  cureStatus: "Remove own status tokens",
+  cureStatus: "Remove status tokens",
+  grantAction: "A hero of choice acts right away",
+  healByNextAttack: "Your next Attack also heals",
+  takeAttack: "Take over another hero's boss attack",
   playTopCard: "Play the top card of the draw pile",
   blockReaction: "Block the boss's next reaction",
   boostNextAttack: "Your next Attack is stronger",
@@ -33,7 +37,13 @@ const EFFECT_LABEL: Record<EffectKind, string> = {
 };
 
 /** Effects that have no number to fill in. */
-const NO_AMOUNT: readonly EffectKind[] = ["note", "playTopCard", "blockReaction"];
+const NO_AMOUNT: readonly EffectKind[] = [
+  "note",
+  "playTopCard",
+  "blockReaction",
+  "healByNextAttack",
+  "takeAttack",
+];
 
 interface EffectDraft {
   kind: EffectKind;
@@ -67,14 +77,22 @@ function toEffect(d: EffectDraft): CardEffect {
     case "heal":
     case "draw":
       return { kind: d.kind, amount: d.amount, target: d.target };
+    case "cureStatus":
+      // Your own tokens, or a hero of choice's.
+      return d.target === "chosen"
+        ? { kind: "cureStatus", amount: d.amount, target: "chosen" }
+        : { kind: "cureStatus", amount: d.amount };
+    case "grantAction":
+      return { kind: "grantAction", actions: d.amount };
     case "loseHealth":
     case "poisonBoss":
-    case "cureStatus":
     case "boostNextAttack":
     case "bossLosesLife":
       return { kind: d.kind, amount: d.amount };
     case "playTopCard":
     case "blockReaction":
+    case "healByNextAttack":
+    case "takeAttack":
       return { kind: d.kind };
     case "note":
       return { kind: "note", text: d.text.trim() };
@@ -271,7 +289,9 @@ export function TeachCard({ cardId, expect, nameHint, onSave, onClose }: Props) 
                       )}
                     </label>
                   )}
-                  {(effect.kind === "heal" || effect.kind === "draw") && (
+                  {(effect.kind === "heal" ||
+                    effect.kind === "draw" ||
+                    effect.kind === "cureStatus") && (
                     <select
                       aria-label="Who"
                       value={effect.target}
@@ -279,7 +299,7 @@ export function TeachCard({ cardId, expect, nameHint, onSave, onClose }: Props) 
                     >
                       <option value="self">this hero</option>
                       <option value="chosen">a hero of choice</option>
-                      <option value="all">all heroes</option>
+                      {effect.kind !== "cureStatus" && <option value="all">all heroes</option>}
                     </select>
                   )}
                   {effects.length > 1 && (
