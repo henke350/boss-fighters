@@ -61,6 +61,15 @@ export function parsePrompts(markdown: string): { style: string; sounds: SoundSp
   return { style, sounds };
 }
 
+/**
+ * The text sent for one sound: the prompt plus the shared style line. A prompt that already says
+ * "no music" carries its own style and is sent as written: the shared line's "punchy, dry" pulls
+ * every sound toward the same short thud, which the weapon and spell hits must not share.
+ */
+export function fullPrompt(prompt: string, style: string): string {
+  return style && !/no music/i.test(prompt) ? `${prompt} ${style}` : prompt;
+}
+
 /** The SDK returns a web stream or a Node stream depending on the runtime; read either. */
 export async function readAll(audio: unknown): Promise<Buffer> {
   const chunks: Uint8Array[] = [];
@@ -113,7 +122,7 @@ async function main(): Promise<void> {
   mkdirSync(OUT_DIR, { recursive: true });
 
   for (const s of chosen) {
-    const text = style ? `${s.prompt} ${style}` : s.prompt;
+    const text = fullPrompt(s.prompt, style);
     try {
       const audio = await client.textToSoundEffects.convert({
         text,

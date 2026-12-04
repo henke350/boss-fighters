@@ -19,7 +19,8 @@ npm run sounds -- --force hit-melee         # make one again, replacing its file
 ```
 
 It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard init`), model
-`eleven_text_to_sound_v3`, prompt influence 0.55, and appends the shared style line below. Files go
+`eleven_text_to_sound_v3`, prompt influence 0.55, and appends the shared style line below (not to a prompt that already says
+"no music": that one brings its own style). Files go
 to `asset-packs/default/sounds/`. Durations must be 0.5–30 s.
 
 ## Or generate them on the website
@@ -199,6 +200,15 @@ so it also works for cards taught at the table; a name with none of the words ke
 between them, so the same card doesn't sound the same every time. The arcane kind also uses
 `hit-magic.mp3`. Our own choice; the printed game has no sounds.
 
+These prompts end with their own style ("no music, no voice"), so the script sends them without
+the shared style line. The first set (2026-12-04) used that line and half-second lengths, and every
+weapon came out as much the same dry thud. Each prompt now names what only that weapon or spell
+does (the ring of a blade, the twang of a string, the hiss of steam) and runs for 1 to 1.7 s.
+
+Thirteen of them came out much quieter than the rest (the blade peaked at -16 dB), so their volume
+was raised afterwards with ffmpeg to a peak of about -2 dB. Do the same if you make one again:
+`ffmpeg -i in.mp3 -af volumedetect -f null -` shows the peak, `-af "volume=<gain>dB"` raises it.
+
 | Cue                                                 | Words in the card's name (examples) |
 | --------------------------------------------------- | ----------------------------------- |
 | `hitBlade`, `hitDagger`, `hitBlunt`, `hitBody`      | sword, dagger, club, shoulder       |
@@ -207,28 +217,28 @@ between them, so the same card doesn't sound the same every time. The arcane kin
 | `hitFire`, `hitLightning`, `hitShadow`, `hitSpirit` | fire, lightning, drain, spirit      |
 | `hitArcane`                                         | any other magic card                |
 
-| File                | Duration | Prompt                                                                                                    |
-| ------------------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `hit-blade.mp3`     | 0.6 s    | A sharp steel sword slash, a fast metallic swish ending in a hard ringing cut.                            |
-| `hit-blade-2.mp3`   | 0.7 s    | A heavy two-handed sword chop, a short low whoosh and a deep clanging bite of steel.                      |
-| `hit-dagger.mp3`    | 0.5 s    | A quick dagger stab, a thin fast flick of steel and a tight short thud.                                   |
-| `hit-blunt.mp3`     | 0.6 s    | A heavy iron club smashing down, a dull bone-shaking thud with a low wooden knock.                        |
-| `hit-blunt-2.mp3`   | 0.7 s    | A spiked mace swinging on a rattling chain and crunching into armour, heavy and brutal.                   |
-| `hit-body.mp3`      | 0.5 s    | An armoured shoulder ramming into something huge, a thick thump of leather and plate.                     |
-| `hit-bow.mp3`       | 0.6 s    | A longbow string twang, an arrow hissing through the air and striking with a dry thunk.                   |
-| `hit-bow-2.mp3`     | 0.8 s    | Three arrows loosed in quick succession, overlapping string snaps and rapid thudding impacts.             |
-| `hit-crossbow.mp3`  | 0.6 s    | A crossbow trigger click and a hard mechanical snap, a bolt punching in with a short crack.               |
-| `hit-thrown.mp3`    | 0.6 s    | A thrown knife spinning through the air with a fast fluttering whoosh and sticking in with a sharp thock. |
-| `hit-stone.mp3`     | 0.6 s    | A slingshot snapping and a small stone whistling through the air, cracking hard against rock.             |
-| `hit-blast.mp3`     | 0.8 s    | A small black-powder blast, a sharp bang with a short hollow boom and rattling debris.                    |
-| `hit-beast.mp3`     | 0.8 s    | A swarm of angry wings diving in, rapid flapping and buzzing, ending in a flurry of sharp pecks.          |
-| `hit-fire.mp3`      | 0.8 s    | A fireball roaring through the air and bursting, a whoosh of flame and a crackling blast.                 |
-| `hit-fire-2.mp3`    | 0.6 s    | A small bolt of fire, a quick hissing streak and a sharp sizzling pop.                                    |
-| `hit-lightning.mp3` | 0.7 s    | A lightning bolt striking close by, a sharp electric crack and buzzing sparks.                            |
-| `hit-arcane-2.mp3`  | 0.8 s    | A pulse of arcane energy, a rising glassy hum that bursts into a shimmering ring.                         |
-| `hit-arcane-3.mp3`  | 0.8 s    | A swirling magic vortex, a sucking whoosh that collapses with a deep soft thump.                          |
-| `hit-spirit.mp3`    | 0.8 s    | A ghostly strike, an airy hollow rush of wind sweeping past and a soft resonant bell-like impact.         |
-| `hit-shadow.mp3`    | 0.8 s    | A dark draining pulse, a low reversed suck of air and a deep throbbing thud.                              |
+| File                | Duration | Prompt                                                                                                                                                                  |
+| ------------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hit-blade.mp3`     | 1.0 s    | A long sword slicing the air and ringing: a bright, high metallic shing that keeps singing like a struck blade. No thud. Isolated sound effect, no music, no voice.     |
+| `hit-blade-2.mp3`   | 1.3 s    | A huge two-handed sword clanging on plate armour: one deep, loud, bell-like clang with a long low metallic ring. Isolated sound effect, no music, no voice.             |
+| `hit-dagger.mp3`    | 0.7 s    | Two very fast, light knife stabs in a row: thin, high-pitched flicks of steel, tiny and quick. Isolated sound effect, no music, no voice.                               |
+| `hit-blunt.mp3`     | 1.0 s    | A massive wooden club hitting a hollow wooden barrel: one very deep, booming, dull wooden thump. No metal at all. Isolated sound effect, no music, no voice.            |
+| `hit-blunt-2.mp3`   | 1.3 s    | An iron chain rattling loudly, then a spiked iron ball landing with a gritty crunch: mostly the rattling chain. Isolated sound effect, no music, no voice.              |
+| `hit-body.mp3`      | 0.9 s    | A heavy body tackle: a thick, padded thump of leather and cloth, then loose armour plates clattering and jingling. Isolated sound effect, no music, no voice.           |
+| `hit-bow.mp3`       | 1.1 s    | A bowstring let go with a loud, musical twang that keeps vibrating, and an arrow whistling away. Mostly the twang. Isolated sound effect, no music, no voice.           |
+| `hit-bow-2.mp3`     | 1.5 s    | A volley of dozens of arrows hissing overhead like a rush of wind, then pattering down like hard rain on wood. Isolated sound effect, no music, no voice.               |
+| `hit-crossbow.mp3`  | 1.1 s    | A wooden crossbow: a ratchet of gears clicking four times as it is cranked, then one loud, hard mechanical clack. Isolated sound effect, no music, no voice.            |
+| `hit-thrown.mp3`    | 1.1 s    | An axe spinning through the air: a slow, rhythmic whup-whup-whup that comes closer, then a woody chop into a tree. Isolated sound effect, no music, no voice.           |
+| `hit-stone.mp3`     | 1.0 s    | A pebble bouncing off rock: a sharp, high ping, then a whining ricochet that flies off and fades. Isolated sound effect, no music, no voice.                            |
+| `hit-blast.mp3`     | 1.6 s    | A black-powder gun: a fuse fizzing for a moment, then a deep cannon boom with a long echo across a valley. Isolated sound effect, no music, no voice.                   |
+| `hit-beast.mp3`     | 1.5 s    | A flock of crows attacking: harsh, loud cawing and many beating wings rushing past. Isolated sound effect, no music, no voice.                                          |
+| `hit-fire.mp3`      | 1.6 s    | A big fireball: a long, roaring whoosh of flame like a blowtorch, then crackling embers. No impact. Isolated sound effect, no music, no voice.                          |
+| `hit-fire-2.mp3`    | 1.0 s    | Red-hot iron plunged into water: a loud, sharp hiss of steam and sizzling. Isolated sound effect, no music, no voice.                                                   |
+| `hit-lightning.mp3` | 1.4 s    | A lightning strike right overhead: a sharp electric zap, then a splitting crack of thunder that rolls away. Isolated sound effect, no music, no voice.                  |
+| `hit-arcane-2.mp3`  | 1.3 s    | A spell of bright crystal chimes: sparkling glass bells running quickly up in pitch, high, twinkling and shimmering. Isolated sound effect, no music, no voice.         |
+| `hit-arcane-3.mp3`  | 1.4 s    | A deep pulse of magic energy: a smooth, low humming vwoom that sweeps down in pitch like a wave passing through. No crackle. Isolated sound effect, no music, no voice. |
+| `hit-spirit.mp3`    | 1.7 s    | A ghost passing through: an eerie, breathy wail of wind that rises and falls, hollow and far away, with one faint bell toll. Isolated sound effect, no music, no voice. |
+| `hit-shadow.mp3`    | 1.4 s    | A dark spell that drains life: a backwards cymbal swelling up from nothing and cutting off dead, low and sinister. Isolated sound effect, no music, no voice.           |
 
 ## Checklist
 
