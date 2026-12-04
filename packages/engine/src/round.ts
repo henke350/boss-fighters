@@ -9,6 +9,7 @@ import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
 import { beginCubeRound, burnEngulfed } from "./cube";
 import { cashInDice } from "./dice";
+import { awaitingLastRoll, meltingDown, tickMeltdown, unsealCore } from "./laststand";
 import { nextInt, shuffle } from "./rng";
 import { ACTIONS_PER_ROUND, type ArenaState, type Challenge, type FightRules } from "./state";
 
@@ -47,13 +48,17 @@ export function beginRound(ctx: Ctx, round: number): void {
 
   // Enrage starts at its round, before planning, so this round's attacks are already stronger.
   const enrageAt = enrageRound(ctx.boss, ctx.s.rules);
-  if (enrageAt !== undefined && round >= enrageAt) enrage(ctx);
+  // A core counting down (our rule): the boss plans no attacks and raises no shields.
+  const countdown = meltingDown(ctx.s.boss);
+  unsealCore(ctx);
+  if (enrageAt !== undefined && round >= enrageAt && !countdown) enrage(ctx);
 
   enterPhase(ctx, "planning");
-  planAttacks(ctx);
+  if (countdown) ctx.s.plannedAttacks = {};
+  else planAttacks(ctx);
 
   const shields = ctx.boss.shields;
-  if (shields && round >= shields.fromRound) {
+  if (shields && round >= shields.fromRound && !countdown) {
     enterPhase(ctx, "shield");
     // Iron Shields (our challenge): every shield 2 higher.
     const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
@@ -178,7 +183,18 @@ export function startAttackPhase(ctx: Ctx): void {
   // Normally cashed in with the first card; this covers a round in which nobody could act.
   cashInDice(ctx);
   if (ctx.s.status !== "fighting") return;
+  // The boss's last die comes first; the Attack phase runs after it, if the boss returns.
+  const stand = ctx.s.boss.lastStand;
+  if (stand?.kind === "lastRoll" && awaitingLastRoll(ctx.s.boss)) {
+    stand.attackWaiting = true;
+    return;
+  }
   enterPhase(ctx, "attack");
+  if (meltingDown(ctx.s.boss)) {
+    tickMeltdown(ctx);
+    if (ctx.s.status === "fighting") ctx.s.prompt = { kind: "confirm", phase: "attack" };
+    return;
+  }
   for (const hero of ctx.s.heroes) {
     const planned = ctx.s.plannedAttacks[hero.id];
     if (planned && planned.value > 0) {

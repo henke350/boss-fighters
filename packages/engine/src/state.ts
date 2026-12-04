@@ -152,6 +152,10 @@ export interface BossState {
   readonly dice: DiceState | null;
   /** What a sticky boss holds (our rule, see cube.ts), or null for every other boss. */
   readonly cube: CubeState | null;
+  /** The boss's last stand (our rule, see laststand.ts); null until it reaches 0 life. */
+  readonly lastStand: LastStandState | null;
+  /** The app hides the boss's numbers from the players (our rule). */
+  readonly veiled: boolean;
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
@@ -184,6 +188,30 @@ export interface DiceState {
   /** Damage dealt to the boss when the pot was cashed in; 0 until then. */
   readonly cashed: number;
 }
+
+/** A boss that reached 0 life and did not fall (our rule, see laststand.ts). */
+export type LastStandState =
+  | {
+      readonly kind: "meltdown";
+      /** Life of the exposed core. */
+      readonly life: number;
+      readonly startingLife: number;
+      /** Attack phases left until it explodes. */
+      readonly roundsLeft: number;
+      /** What the explosion deals to every hero. */
+      readonly damage: number;
+      /** The card that exposed the core is still resolving: its damage is lost. */
+      readonly sealed: boolean;
+    }
+  | {
+      readonly kind: "lastRoll";
+      /** Who rolls. */
+      readonly heroId: string;
+      /** The face rolled, or null while the fight waits for the roll. */
+      readonly face: number | null;
+      /** The Attack phase was due while the roll was open; it runs if the boss returns. */
+      readonly attackWaiting: boolean;
+    };
 
 /** What a sticky boss has swallowed (our rule, see cube.ts). */
 export interface CubeState {

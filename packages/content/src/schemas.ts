@@ -406,6 +406,12 @@ export const abilityActionSchema = z
         "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double.",
       ),
     z
+      .object({ do: z.literal("veil") })
+      .strict()
+      .describe(
+        "From now on the app hides the boss's life, shields and the damage dealt to it from the players. The rules don't change.",
+      ),
+    z
       .object({ do: z.literal("engulf"), damage: positive, freeAt: positive })
       .strict()
       .describe(
@@ -491,6 +497,37 @@ export const bossFileSchema = z
       .strict()
       .optional()
       .describe("A sticky boss swallows melee cards: a die is rolled after each one."),
+    lastStand: z
+      .discriminatedUnion("kind", [
+        z
+          .object({
+            kind: z.literal("meltdown"),
+            coreLifePerHero: positive.describe("Life of the exposed core per hero."),
+            rounds: positive.describe("Attack phases until it explodes, this round's included."),
+            damage: positive.describe(
+              "What the explosion deals to every hero; scales with difficulty.",
+            ),
+          })
+          .strict()
+          .describe(
+            "The core is exposed and counts down: destroy it in time, or it explodes over every hero before the boss falls.",
+          ),
+        z
+          .object({
+            kind: z.literal("lastRoll"),
+            returnFaces: wholeNumber
+              .min(1)
+              .max(5)
+              .describe("On a face this low the boss comes back; on a higher one it is defeated."),
+            returnLifePerHero: positive.describe("The life it comes back with, per hero."),
+          })
+          .strict()
+          .describe(
+            "One hero rolls a die: the boss is defeated, or comes back enraged with a little life.",
+          ),
+      ])
+      .optional()
+      .describe("What the boss does the first time it reaches 0 life instead of falling."),
   })
   .strict();
 

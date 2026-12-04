@@ -63,6 +63,16 @@ export const SOUND_CUES = [
   "heroEngulfed",
   "heroFreed",
   "acidBurn",
+  // A last stand: the core's alarm, its tick each round, the blast or the fizzle; the
+  // drum roll before the last die and the boss's laugh when it comes back.
+  "meltdownStart",
+  "coreTick",
+  "coreExplode",
+  "coreDefused",
+  "lastRoll",
+  "bossReturned",
+  // The boss's numbers become unreadable.
+  "veil",
   "bossDefeated",
   "fightLost",
   "roundStart",
@@ -275,6 +285,35 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
         break;
       case "diceCashed":
         add("diceCashIn");
+        break;
+      case "meltdownStarted":
+        add("meltdownStart", at + HURT_DELAY);
+        break;
+      case "coreDamaged":
+        if (!swung) hit(event.source === "direct" ? "magic" : event.source, true);
+        swung = false;
+        at += HIT_GAP;
+        break;
+      case "coreDefused":
+        add("coreDefused", at);
+        break;
+      case "meltdownTick":
+        add("coreTick");
+        break;
+      case "coreExploded":
+        add("coreExplode");
+        break;
+      case "lastRollOffered":
+        add("lastRoll", at + HURT_DELAY);
+        break;
+      case "lastDieRolled":
+        // What the roll decides (the boss falls, or laughs) is heard once the die has landed.
+        add("diceRoll", 0, true);
+        at = Math.max(at, DICE_TUMBLE);
+        if (event.returns) add("bossReturned", at);
+        break;
+      case "bossVeiled":
+        add("veil", at);
         break;
       case "charmedHit":
         add("charmedHit", at);

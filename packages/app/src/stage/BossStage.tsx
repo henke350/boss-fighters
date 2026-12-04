@@ -10,6 +10,7 @@ import {
 import { chargeWhen } from "../session/describe";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import { bossArt } from "../assets/packs";
+import { Glyphs } from "../ui/Glyphs";
 import { Tip } from "../ui/Tip";
 import { BossScene, type Placeholder } from "./BossScene";
 import { crackLevel, fullShields, type Moments, type ShieldValues } from "./moments";
@@ -67,6 +68,10 @@ const SHARDS = [
 /** The boss: animated figure (Pixi) with life and shields as plain, readable HTML on top. */
 export function BossStage({ bossId, boss, phase, events, moments, beat }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
+  // A last stand (our rule): the exposed core takes the place of the boss's life.
+  const core = boss.lastStand?.kind === "meltdown" ? boss.lastStand : null;
+  // Veiled (our rule): the players may no longer read its life or shields.
+  const veiled = boss.veiled;
   const sceneRef = useRef<BossScene | null>(null);
   const art = useMemo(() => bossArt(bossId), [bossId]);
 
@@ -94,8 +99,8 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
   }, [boss.guards, art]);
 
   useEffect(() => {
-    sceneRef.current?.setCharging(boss.charge !== null);
-  }, [boss.charge, art]);
+    sceneRef.current?.setCharging(boss.charge !== null || core !== null);
+  }, [boss.charge, core, art]);
 
   const fullRef = useRef<ShieldValues | null>(null);
   const full = useMemo(() => {
@@ -109,14 +114,16 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
   const where = POSITION_LABEL[boss.position];
   const guardName = boss.guards[0]?.name.toLowerCase() ?? "guard";
 
-  const lifeShare = boss.startingLife > 0 ? Math.max(0, boss.life / boss.startingLife) : 0;
+  const life = core ? core.life : boss.life;
+  const fullLife = core ? core.startingLife : boss.startingLife;
+  const lifeShare = veiled ? 1 : fullLife > 0 ? Math.max(0, life / fullLife) : 0;
   const lifeHit = moments.bossDamage > 0;
 
   return (
     <section
       class={`stage ${boss.enraged ? "stage-enraged" : ""} ${where ? `stage-${boss.position}` : ""} ${art?.background ? "stage-art" : ""}`}
       style={art?.background ? { "--stage-art": `url("${art.background}")` } : undefined}
-      aria-label={`${boss.name}, ${boss.life} life${boss.enraged ? ", enraged" : ""}${where ? `, ${where.toLowerCase()}` : ""}`}
+      aria-label={`${boss.name}, ${veiled ? "unreadable" : core ? `core ${core.life}` : boss.life} life${boss.enraged ? ", enraged" : ""}${where ? `, ${where.toLowerCase()}` : ""}`}
     >
       <div class="stage-canvas" ref={hostRef} aria-hidden="true" />
       <header class="stage-head">
@@ -127,11 +134,20 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
         </h1>
         <p class="boss-life">
           <span key={lifeHit ? beat : "still"} class={`life-now ${lifeHit ? "life-hit" : ""}`}>
-            {boss.life}
+            {veiled ? <Glyphs /> : life}
           </span>
-          <span class="life-of">of {boss.startingLife} life</span>
+          <span class="life-of">
+            {veiled
+              ? "life, unreadable"
+              : core
+                ? `of ${fullLife} core life`
+                : `of ${fullLife} life`}
+          </span>
         </p>
-        <div class="life-bar" aria-hidden="true">
+        <div
+          class={`life-bar${veiled ? " life-veiled" : ""}${core ? " life-core" : ""}`}
+          aria-hidden="true"
+        >
           <div class="life-lost" style={{ width: `${lifeShare * 100}%` }} />
           <div class="life-fill" style={{ width: `${lifeShare * 100}%` }} />
         </div>
@@ -147,6 +163,14 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
           </p>
         )}
         {boss.charge && <Charge charge={boss.charge} phase={phase} />}
+        {core && (
+          <div class="charge meltdown" role="group" aria-label="Core meltdown">
+            <p class="charge-text">
+              <strong>Core Meltdown</strong> {chargeWhen(core.roundsLeft, phase)}: {core.damage} to
+              every hero. Destroy the core to stop it.
+            </p>
+          </div>
+        )}
       </header>
       <ul class="shields" aria-label="Shields">
         {DAMAGE_TYPES.map((type) => (
@@ -154,7 +178,8 @@ export function BossStage({ bossId, boss, phase, events, moments, beat }: Props)
             key={type}
             type={type}
             value={boss.shields?.[type]}
-            full={full?.[type]}
+            full={veiled ? undefined : full?.[type]}
+            veiled={veiled}
             hit={moments.shieldsHit.includes(type)}
             shattered={moments.shieldsBroken.includes(type)}
             beat={beat}
@@ -211,13 +236,15 @@ interface ShieldProps {
   readonly guardName: string;
   /** Extra damage per card of this type: the boss's weak spot (our rule), or 0. */
   readonly weakBonus: number;
+  /** The value is shown as shifting runes and the cracks stay hidden. */
+  readonly veiled: boolean;
 }
 
 function Shield(props: ShieldProps) {
-  const { type, value, full, hit, shattered, beat, reach, guardName, weakBonus } = props;
+  const { type, value, full, hit, shattered, beat, reach, guardName, weakBonus, veiled } = props;
   const outOfReach = reach !== "boss";
   const state = value === undefined ? "none" : value === 0 ? "broken" : "up";
-  const cracks = value === undefined ? 0 : crackLevel(value, full ?? value);
+  const cracks = value === undefined || veiled ? 0 : crackLevel(value, full ?? value);
   const moving = hit || shattered;
 
   return (
@@ -246,7 +273,9 @@ function Shield(props: ShieldProps) {
           </span>
         )}
       </span>
-      <span class="shield-value">{state === "up" ? value : state === "broken" ? "✕" : "–"}</span>
+      <span class="shield-value">
+        {state === "up" ? veiled ? <Glyphs count={1} /> : value : state === "broken" ? "✕" : "–"}
+      </span>
       <span class="shield-name">
         {reach === "blocked" && <span class="shield-reach">Out of reach · </span>}
         {reach === "guard" && <span class="shield-reach">Hits the {guardName}s · </span>}

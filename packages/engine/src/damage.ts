@@ -2,6 +2,7 @@
 import { emptyCubeOnDefeat, engulfDamage } from "./cube";
 import { checkAbilities } from "./abilities";
 import { endFight, type Ctx } from "./context";
+import { awaitingLastRoll, beginLastStand, damageCore, meltingDown } from "./laststand";
 import type { BossPosition, DamageType } from "./definitions";
 
 /** Damage types that can't reach the boss in each position (our rule). */
@@ -27,6 +28,11 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): Hi
   if (amount <= 0 || ctx.s.status !== "fighting") {
     return { dealt: 0, broken: false };
   }
+  // A last stand: the exposed core takes every type; a boss waiting for its die takes nothing.
+  if (meltingDown(ctx.s.boss)) {
+    return { dealt: damageCore(ctx, amount, damageType), broken: false };
+  }
+  if (awaitingLastRoll(ctx.s.boss)) return { dealt: 0, broken: false };
   if (OUT_OF_REACH[ctx.s.boss.position].includes(damageType)) {
     return { dealt: damageGuards(ctx, damageType, amount), broken: false };
   }
@@ -104,9 +110,15 @@ export function reduceBossLife(
   source: DamageType | "poison" | "direct",
 ): void {
   const boss = ctx.s.boss;
+  if (meltingDown(boss)) {
+    if (source !== "poison") damageCore(ctx, amount, source);
+    return;
+  }
+  if (awaitingLastRoll(boss)) return;
   boss.life = Math.max(0, boss.life - amount);
   ctx.emit({ type: "bossDamaged", amount, source, life: boss.life });
   if (boss.life === 0) {
+    if (beginLastStand(ctx)) return;
     emptyCubeOnDefeat(ctx);
     endFight(ctx, "won");
     return;

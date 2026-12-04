@@ -46,6 +46,12 @@
     "round": 5,
     "attackBonus": 1
   },
+  "lastStand": {
+    "kind": "meltdown",
+    "coreLifePerHero": 6,
+    "rounds": 2,
+    "damage": 6
+  },
   "abilities": [
     {
       "name": "Cracked Core",

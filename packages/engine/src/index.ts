@@ -16,6 +16,7 @@ export {
   DICE_MAX_ROLLS,
   diceGain,
 } from "./dice";
+export { awaitingLastRoll, LAST_ROLL_FACES, meltingDown } from "./laststand";
 export {
   isMeleeCard,
   lastRoundInside,

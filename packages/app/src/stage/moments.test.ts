@@ -118,3 +118,21 @@ describe("dice banners", () => {
     expect(cashed.banners).toEqual([{ text: "Cashed in: 6!", tone: "round" }]);
   });
 });
+
+describe("moments of a last stand", () => {
+  it("shows a banner for each, and damage to the core shakes the life number", () => {
+    const events: GameEvent[] = [
+      { type: "meltdownStarted", life: 12, rounds: 2, damage: 6 },
+      { type: "coreDamaged", amount: 3, life: 9, source: "ranged" },
+      { type: "lastRollOffered", heroId: "hero-1" },
+      { type: "bossVeiled" },
+    ];
+    const moments = momentsOf(events, "Golem");
+    expect(moments.bossDamage).toBe(3);
+    expect(moments.banners.map((banner) => banner.text)).toEqual([
+      "Core Meltdown!",
+      "Double or nothing!",
+      "Beyond comprehension",
+    ]);
+  });
+});

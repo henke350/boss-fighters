@@ -10,6 +10,8 @@
  *   "charmedHit"                 a charmed hero's hit heals the boss
  *   "dice:bust" | "dice:bigPot" | "dice:cashIn"   the boss's dice
  *   "cube:stuck" | "cube:shaken" | "cube:dissolved" | "cube:freed"   the sticky boss
+ *   "stand:meltdown" | "stand:lastRoll" | "stand:returned"   a boss's last stand at 0 life
+ *   "veil"                       the boss's numbers become unreadable
  *   "<ability name>"             e.g. "Dig Down", from the boss's own voice map
  *   "arena:<event name>"         e.g. "arena:Fog"
  *   "taunt"                      the boss strikes in the Attack phase (its own taunts, in its voice)
@@ -21,6 +23,7 @@ const DICE_BIG_POT = 5;
 
 export function voiceLinesFor(events: readonly GameEvent[]): string[] {
   const end: string[] = [];
+  const stand: string[] = [];
   const rage: string[] = [];
   const charmed: string[] = [];
   const abilities: string[] = [];
@@ -30,6 +33,10 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
   for (const event of events) {
     if (event.type === "won") end.push("defeated");
     else if (event.type === "lost") end.push("heroesFallen");
+    else if (event.type === "meltdownStarted") stand.push("stand:meltdown");
+    else if (event.type === "lastRollOffered") stand.push("stand:lastRoll");
+    else if (event.type === "bossReturned") stand.push("stand:returned");
+    else if (event.type === "bossVeiled") stand.push("veil");
     else if (event.type === "bossEnraged") rage.push("enraged");
     else if (event.type === "charmedHit") charmed.push("charmedHit");
     else if (event.type === "diceRolled") {
@@ -47,6 +54,8 @@ export function voiceLinesFor(events: readonly GameEvent[]): string[] {
   // What the dice did outranks the ability that offered them.
   return [
     ...end,
+    // A last stand outranks the enrage it may bring with it.
+    ...stand,
     ...rage,
     ...charmed,
     ...dice,

@@ -74,3 +74,25 @@ describe("dice lines", () => {
     expect(voiceLinesFor([{ type: "diceCashed", amount: 6 }])).toEqual(["dice:cashIn"]);
   });
 });
+
+describe("voice lines of a last stand", () => {
+  it("the return outranks the enrage it brings, and the veil outranks its ability", () => {
+    const back: GameEvent[] = [
+      { type: "lastDieRolled", heroId: "hero-1", face: 1, returns: true },
+      { type: "bossReturned", life: 10 },
+      { type: "bossEnraged", round: 4 },
+    ];
+    expect(voiceLinesFor(back)).toEqual(["stand:returned", "enraged"]);
+    const veil: GameEvent[] = [
+      { type: "abilityTriggered", index: 6, name: "The Stars Are Right" },
+      { type: "bossVeiled" },
+    ];
+    expect(voiceLinesFor(veil)).toEqual(["veil", "The Stars Are Right"]);
+    expect(voiceLinesFor([{ type: "meltdownStarted", life: 12, rounds: 2, damage: 6 }])).toEqual([
+      "stand:meltdown",
+    ]);
+    expect(voiceLinesFor([{ type: "lastRollOffered", heroId: "hero-1" }])).toEqual([
+      "stand:lastRoll",
+    ]);
+  });
+});

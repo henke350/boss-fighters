@@ -685,6 +685,18 @@
                   "properties": {
                     "do": {
                       "type": "string",
+                      "const": "veil"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "From now on the app hides the boss's life, shields and the damage dealt to it from the players. The rules don't change."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
                       "const": "engulf"
                     },
                     "damage": {
@@ -752,6 +764,65 @@
       },
       "required": ["faces", "enragedFaces", "shakeAt", "holdRounds"],
       "additionalProperties": false
+    },
+    "lastStand": {
+      "description": "What the boss does the first time it reaches 0 life instead of falling.",
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "meltdown"
+            },
+            "coreLifePerHero": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Life of the exposed core per hero."
+            },
+            "rounds": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Attack phases until it explodes, this round's included."
+            },
+            "damage": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "What the explosion deals to every hero; scales with difficulty."
+            }
+          },
+          "required": ["kind", "coreLifePerHero", "rounds", "damage"],
+          "additionalProperties": false,
+          "description": "The core is exposed and counts down: destroy it in time, or it explodes over every hero before the boss falls."
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "lastRoll"
+            },
+            "returnFaces": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5,
+              "description": "On a face this low the boss comes back; on a higher one it is defeated."
+            },
+            "returnLifePerHero": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "The life it comes back with, per hero."
+            }
+          },
+          "required": ["kind", "returnFaces", "returnLifePerHero"],
+          "additionalProperties": false,
+          "description": "One hero rolls a die: the boss is defeated, or comes back enraged with a little life."
+        }
+      ]
     }
   },
   "required": ["id", "name", "life", "attacks"],

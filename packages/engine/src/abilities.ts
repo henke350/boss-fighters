@@ -25,6 +25,7 @@ import {
 } from "./definitions";
 import { engulf } from "./cube";
 import { offerDice } from "./dice";
+import { awaitingLastRoll, meltingDown } from "./laststand";
 import { nextInt } from "./rng";
 import type { RoundPhase } from "./state";
 
@@ -40,6 +41,8 @@ const BEFORE_ATTACK: readonly RoundPhase[] = ["planning", "shield", "action"];
 
 /** Fire every boss ability whose trigger matches this moment, in the order of the boss file. */
 export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
+  // A boss making its last stand has stopped everything else.
+  if (meltingDown(ctx.s.boss) || awaitingLastRoll(ctx.s.boss)) return;
   const abilities = ctx.boss.abilities ?? [];
   abilities.forEach((ability, index) => {
     if (ctx.s.status !== "fighting") return;
@@ -209,6 +212,11 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
     }
     case "offerDice":
       offerDice(ctx);
+      return;
+    case "veil":
+      if (boss.veiled) return;
+      boss.veiled = true;
+      ctx.emit({ type: "bossVeiled" });
       return;
     case "engulf":
       engulf(ctx, action.damage, action.freeAt);

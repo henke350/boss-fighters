@@ -307,6 +307,11 @@ export type AbilityAction =
    */
   | { readonly do: "offerDice" }
   /**
+   * From now on the players can't read the boss's numbers (our rule): the app hides its life,
+   * its shields and the damage dealt to it until the fight ends. The rules don't change.
+   */
+  | { readonly do: "veil" }
+  /**
    * The boss swallows a hero, chosen at random (our rule): they take `damage` every Attack
    * phase until the heroes have dealt `freeAt` damage to the boss. Both scale with difficulty.
    * Ignored while a hero is already inside. See cube.ts.
@@ -357,6 +362,28 @@ export interface BossStickyDefinition {
   readonly holdRounds: number;
 }
 
+/**
+ * What a boss does the first time it reaches 0 life instead of falling (our rule, see
+ * laststand.ts).
+ */
+export type BossLastStandDefinition =
+  | {
+      readonly kind: "meltdown";
+      /** Life of the exposed core per hero, scaled like boss life. */
+      readonly coreLifePerHero: number;
+      /** Attack phases until it explodes, this round's included. */
+      readonly rounds: number;
+      /** What the explosion deals to every hero, scaled by difficulty. */
+      readonly damage: number;
+    }
+  | {
+      readonly kind: "lastRoll";
+      /** On a face this low the boss comes back; on a higher one it is defeated. */
+      readonly returnFaces: number;
+      /** The life it comes back with per hero, scaled like boss life. */
+      readonly returnLifePerHero: number;
+    };
+
 export interface BossDefinition {
   readonly id: string;
   readonly name: string;
@@ -373,4 +400,5 @@ export interface BossDefinition {
   readonly enrage?: BossEnrageDefinition;
   readonly abilities?: readonly BossAbilityDefinition[];
   readonly sticky?: BossStickyDefinition;
+  readonly lastStand?: BossLastStandDefinition;
 }

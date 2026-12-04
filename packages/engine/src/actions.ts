@@ -6,6 +6,7 @@ import { damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./dama
 import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
 import { afterCardOnCube } from "./cube";
 import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
+import { awaitingLastRoll, unsealCore } from "./laststand";
 import { startAttackPhase } from "./round";
 import type { GameState, HeroChoiceReason, HeroState } from "./state";
 
@@ -29,7 +30,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
   if (cardReach(ctx.s, card) === "blocked") reject("outOfReach");
   // A pot on the boss's dice is cashed in before the first card of the round does anything.
   cashInDice(ctx);
-  if (ctx.s.status !== "fighting") return;
+  // The pot ended the fight, or brought the boss to its last die: this card is not played.
+  if (ctx.s.status !== "fighting" || awaitingLastRoll(ctx.s.boss)) return;
+  unsealCore(ctx);
 
   const free = hero.freePlays > 0;
   let effects = card.effects;
@@ -112,7 +115,7 @@ export function cashInBossDice(ctx: Ctx): void {
 export function pass(ctx: Ctx): void {
   const hero = currentHero(ctx);
   cashInDice(ctx);
-  if (ctx.s.status !== "fighting") return;
+  if (ctx.s.status !== "fighting" || awaitingLastRoll(ctx.s.boss)) return;
   // Passing on a free play (e.g. the top card can't be used) only gives up the free card.
   if (hero.freePlays > 0) hero.freePlays -= 1;
   else spendAction(hero);

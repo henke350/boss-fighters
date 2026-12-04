@@ -100,6 +100,9 @@ describe("scripted fight: Cthulhu dives", () => {
     expect(hit.state.boss.position).toBe("ground");
     expect(hit.state.boss.grounded).toBe(true);
     expect(hit.state.boss.guards).toEqual([]);
+    // Beyond Comprehension: from here the app hides his numbers.
+    expect(hit.state.boss.veiled).toBe(true);
+    expect(hit.events).toContainEqual({ type: "bossVeiled" });
 
     state = hit.state;
     for (let round = 3; round <= 5; round++) state = nextRound(state).state;
