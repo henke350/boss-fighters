@@ -72,13 +72,18 @@
         "bossDefeated": "sounds/victory.mp3",
         "music": "sounds/forge-music.mp3",
         "musicEnraged": "sounds/forge-music-enraged.mp3",
-        "ambience": "sounds/forge-ambience.mp3"
+        "ambience": "sounds/forge-ambience.mp3",
+        "meltdownStart": "sounds/golem-core-alarm.mp3",
+        "coreTick": "sounds/golem-core-tick.mp3",
+        "coreExplode": "sounds/golem-core-explode.mp3",
+        "coreDefused": "sounds/golem-core-defused.mp3"
       },
       "voice": {
         "Cracked Core": "voice/golem-cracked-core.mp3",
         "taunt 1": "voice/golem-taunt-1.mp3",
         "taunt 2": "voice/golem-taunt-2.mp3",
-        "taunt 3": "voice/golem-taunt-3.mp3"
+        "taunt 3": "voice/golem-taunt-3.mp3",
+        "stand:meltdown": "voice/golem-meltdown.mp3"
       },
       "attacks": {
         "Stone Fist": "sounds/boss-attack.mp3",
@@ -109,13 +114,15 @@
         "bossDive": "sounds/cthulhu-dive.mp3",
         "bossSurface": "sounds/cthulhu-surface.mp3",
         "guardCut": "sounds/tentacle-cut.mp3",
-        "heroGrabbed": "sounds/tentacle-grab.mp3"
+        "heroGrabbed": "sounds/tentacle-grab.mp3",
+        "veil": "sounds/cthulhu-veil.mp3"
       },
       "voice": {
         "Into the Deep": "voice/cthulhu-into-the-deep.mp3",
         "taunt 1": "voice/cthulhu-taunt-1.mp3",
         "taunt 2": "voice/cthulhu-taunt-2.mp3",
-        "taunt 3": "voice/cthulhu-taunt-3.mp3"
+        "taunt 3": "voice/cthulhu-taunt-3.mp3",
+        "veil": "voice/cthulhu-veil.mp3"
       },
       "attacks": {
         "Tentacle Lash": "sounds/tentacle-lash.mp3",
@@ -262,7 +269,9 @@
         "bossDefeated": "sounds/djinn-defeat.mp3",
         "music": "sounds/bazaar-music.mp3",
         "musicEnraged": "sounds/bazaar-music-enraged.mp3",
-        "ambience": "sounds/bazaar-ambience.mp3"
+        "ambience": "sounds/bazaar-ambience.mp3",
+        "lastRoll": "sounds/djinn-last-roll.mp3",
+        "bossReturned": "sounds/djinn-return.mp3"
       },
       "voice": {
         "The Djinn's Dice 1": "voice/djinn-dice-offer-1.mp3",
@@ -277,7 +286,9 @@
         "heroesFallen": "voice/djinn-heroes-fallen.mp3",
         "taunt 1": "voice/djinn-taunt-1.mp3",
         "taunt 2": "voice/djinn-taunt-2.mp3",
-        "taunt 3": "voice/djinn-taunt-3.mp3"
+        "taunt 3": "voice/djinn-taunt-3.mp3",
+        "stand:lastRoll": "voice/djinn-last-roll.mp3",
+        "stand:returned": "voice/djinn-returned.mp3"
       },
       "attacks": {
         "Coin Toss": "sounds/djinn-coin-toss.mp3",

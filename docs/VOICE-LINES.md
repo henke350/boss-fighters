@@ -34,11 +34,13 @@ It uses the key in `.env` (written by `npx -y @elevenlabs/cli@latest onboard ini
 At most one line per command, the most important first (see `packages/app/src/sound/voice.ts`):
 
 1. `defeated` or `heroesFallen`: the fight is over.
-2. `enraged`: the boss enrages.
-3. `charmedHit`: a charmed hero's hit heals the boss (the Succubus laughs).
-4. The boss's ability, by its name in the boss file, e.g. `Dig Down`.
-5. `arena:<event>`: this round's arena event, e.g. `arena:Fog` (extra rule).
-6. `taunt`: the boss strikes in the Attack phase. Each boss has three taunts, `taunt 1` to
+2. `stand:meltdown`, `stand:lastRoll`, `stand:returned` or `veil`: a boss's late surprise (its
+   core counts down, it stakes its life on one die, it comes back, its numbers become unreadable).
+3. `enraged`: the boss enrages.
+4. `charmedHit`: a charmed hero's hit heals the boss (the Succubus laughs).
+5. The boss's ability, by its name in the boss file, e.g. `Dig Down`.
+6. `arena:<event>`: this round's arena event, e.g. `arena:Fog` (extra rule).
+7. `taunt`: the boss strikes in the Attack phase. Each boss has three taunts, `taunt 1` to
    `taunt 3`; the app picks one at random and never the same one twice in a row.
 
 A boss's own line wins over the general one with the same name. So a taunt is only heard in an
@@ -113,3 +115,7 @@ Attack phase where nothing more important happens.
 | `cube-taunt-1.mp3`           | Glutton Cube   | `taunt 1`               | You look tasty.                                                | Daniel |
 | `cube-taunt-2.mp3`           | Glutton Cube   | `taunt 2`               | Closer. Come closer.                                           | Daniel |
 | `cube-taunt-3.mp3`           | Glutton Cube   | `taunt 3`               | I can wait. I always wait.                                     | Daniel |
+| `golem-meltdown.mp3`         | Training Golem | `stand:meltdown`        | Core breach. Training... is over. Stand clear.                 | Adam   |
+| `djinn-last-roll.mp3`        | Gambler Djinn  | `stand:lastRoll`        | Not so fast! One last roll. Double or nothing!                 | Callum |
+| `djinn-returned.mp3`         | Gambler Djinn  | `stand:returned`        | Ha! The house always wins. Shall we go again?                  | Callum |
+| `cthulhu-veil.mp3`           | Cthulhu        | `veil`                  | Your eyes fail you. You cannot measure what I am.              | Brian  |

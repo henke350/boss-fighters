@@ -1,6 +1,7 @@
 import {
   ACTIONS_PER_ROUND,
   awaitingLastRoll,
+  meltingDown,
   effectiveHandLimit,
   previewAttacks,
   ROUND_PHASES,
@@ -203,7 +204,12 @@ export function FightScreen(props: Props) {
               }
               damage={moments.heroDamage.get(hero.id) ?? 0}
               beat={beat}
-              next={game.status === "fighting" ? (preview[hero.id] ?? null) : undefined}
+              // A core counting down plans no more attacks, so there is nothing to preview.
+              next={
+                game.status === "fighting" && !meltingDown(game.boss)
+                  ? (preview[hero.id] ?? null)
+                  : undefined
+              }
             />
           ))}
         </ol>

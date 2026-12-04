@@ -26,7 +26,7 @@ export function LastRoll({ stand, bossName, heroName, returnFaces, onRoll, faces
   if (stand.face === null) {
     status = `${bossName} is at 0 life and stakes everything on one roll. ${heroName} rolls: on ${
       returnFaces + 1
-    } or higher ${bossName} is finished, on ${returnFaces} or lower ${bossName} comes back.`;
+    } or higher the fight is won, on ${returnFaces} or lower ${bossName} comes back.`;
   } else if (tumbling) status = "Rolling…";
   else if (returns) status = `A ${stand.face}. ${bossName} is back, and furious.`;
   else status = `A ${stand.face}. ${bossName} is finished.`;

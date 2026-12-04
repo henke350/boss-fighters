@@ -1,6 +1,7 @@
 # Boss surprises: one late-fight twist per boss
 
-Status: proposed, waiting for approval. Nothing here is built yet.
+Status: approved by the user on 2026-12-04. Batch 1 (Training Golem, Cthulhu, Gambler Djinn) is
+built; batches 2 and 3 are not.
 
 ## Why
 
@@ -160,9 +161,8 @@ the author's calls, not decisions by the user, and can be changed.
 
 ### Gambler Djinn
 
-- The roller is the hero whose card dealt the last blow. If no card did (poison, or a pot cashed
-  in when the Attack phase starts), it is the round's starting hero. If that hero is down, the
-  next hero in turn order rolls.
+- The roller is the hero whose turn it is when he reaches 0 life, which is the hero whose card
+  dealt the last blow. Outside a turn (poison in the Status phase) it is the first hero.
 - If cashing in the pot by playing a card is what takes him to 0, that card is not played: it
   stays in the hand and costs no action.
 - While the roll is waiting, only "roll" and "give up" are allowed. This holds in every phase,
@@ -205,8 +205,10 @@ the author's calls, not decisions by the user, and can be changed.
 ### Cthulhu
 
 - Hidden from the moment it fires until the fight ends, even if he heals above 35%: his life,
-  his shield values, every amount of damage or healing on him in the log, and the heroes' damage
-  statistics. Tentacles are gone by then. Planned attacks and hero numbers stay visible.
+  his shield values and how cracked they are, and in the log what is left of his life and
+  shields after a hit. The log still says how much each card dealt, since the players know
+  their own cards. Tentacles are gone by then. Planned attacks and hero numbers stay visible.
+  The heroes' statistics are only shown on the end screen, so they need no hiding.
 
 ### States that must not get stuck
 
@@ -216,8 +218,10 @@ the author's calls, not decisions by the user, and can be changed.
 
 ## How it fits the code
 
-- New trigger for abilities: the boss reaches 0 life for the first time. A boss with an ability on
-  this trigger is not defeated at that moment; the ability runs instead. It fires at most once.
+- As built in batch 1: a boss file can have a `lastStand` entry (`meltdown` or `lastRoll`). A boss
+  with one is not defeated the first time it reaches 0 life; the last stand runs instead, once.
+  The rules are in `packages/engine/src/laststand.ts`. Cthulhu's hidden numbers are an ability
+  action, `veil`.
 - Three surprises need a "last stand" state on the boss (Golem's core and countdown, the Djinn's
   pending roll, the Cube's two halves). One optional field on the boss state with one shape per
   kind keeps this in one place, next to the existing `dice`, `cube` and `charge` fields.

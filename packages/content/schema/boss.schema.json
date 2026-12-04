@@ -30,9 +30,7 @@
           "maximum": 9007199254740991
         }
       },
-      "required": [
-        "base"
-      ],
+      "required": ["base"],
       "additionalProperties": false
     },
     "attacks": {
@@ -59,13 +57,7 @@
               "properties": {
                 "status": {
                   "type": "string",
-                  "enum": [
-                    "poison",
-                    "panic",
-                    "paralysis",
-                    "fire",
-                    "curse"
-                  ],
+                  "enum": ["poison", "panic", "paralysis", "fire", "curse"],
                   "description": "Status token a hero receives."
                 },
                 "amount": {
@@ -74,10 +66,7 @@
                   "maximum": 9007199254740991
                 }
               },
-              "required": [
-                "status",
-                "amount"
-              ],
+              "required": ["status", "amount"],
               "additionalProperties": false
             }
           },
@@ -88,10 +77,7 @@
             "maximum": 9007199254740991
           }
         },
-        "required": [
-          "name",
-          "value"
-        ],
+        "required": ["name", "value"],
         "additionalProperties": false
       },
       "description": "The attack deck: each round every hero gets one attack drawn from it."
@@ -124,11 +110,7 @@
               "maximum": 9007199254740991
             }
           },
-          "required": [
-            "melee",
-            "ranged",
-            "magic"
-          ],
+          "required": ["melee", "ranged", "magic"],
           "additionalProperties": false,
           "description": "Shield strength per damage type, renewed every round."
         },
@@ -143,10 +125,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "fromRound",
-        "values"
-      ],
+      "required": ["fromRound", "values"],
       "additionalProperties": false
     },
     "difficulty": {
@@ -164,10 +143,7 @@
           "description": "Added to the factor per level (up to 3, Insane)."
         }
       },
-      "required": [
-        "base",
-        "perLevel"
-      ],
+      "required": ["base", "perLevel"],
       "additionalProperties": false
     },
     "enrage": {
@@ -186,10 +162,7 @@
           "description": "Added to every attack while enraged."
         }
       },
-      "required": [
-        "round",
-        "attackBonus"
-      ],
+      "required": ["round", "attackBonus"],
       "additionalProperties": false
     },
     "abilities": {
@@ -230,9 +203,7 @@
                     "maximum": 9007199254740991
                   }
                 },
-                "required": [
-                  "on"
-                ],
+                "required": ["on"],
                 "additionalProperties": false,
                 "description": "At the start of a round, after attacks and shields are set."
               },
@@ -249,10 +220,7 @@
                     "maximum": 100
                   }
                 },
-                "required": [
-                  "on",
-                  "percent"
-                ],
+                "required": ["on", "percent"],
                 "additionalProperties": false,
                 "description": "Once, when boss life drops to or below this % of its starting life."
               },
@@ -291,16 +259,10 @@
                   "damageType": {
                     "description": "Only cards with this damage type.",
                     "type": "string",
-                    "enum": [
-                      "melee",
-                      "ranged",
-                      "magic"
-                    ]
+                    "enum": ["melee", "ranged", "magic"]
                   }
                 },
-                "required": [
-                  "on"
-                ],
+                "required": ["on"],
                 "additionalProperties": false,
                 "description": "A reaction: when a card is scanned, before its effects."
               },
@@ -313,17 +275,11 @@
                   },
                   "damageType": {
                     "type": "string",
-                    "enum": [
-                      "melee",
-                      "ranged",
-                      "magic"
-                    ],
+                    "enum": ["melee", "ranged", "magic"],
                     "description": "Damage type: melee, ranged or magic."
                   }
                 },
-                "required": [
-                  "on"
-                ],
+                "required": ["on"],
                 "additionalProperties": false,
                 "description": "When a boss shield (of this type, or any) breaks."
               }
@@ -336,12 +292,7 @@
             "properties": {
               "position": {
                 "type": "string",
-                "enum": [
-                  "ground",
-                  "air",
-                  "water",
-                  "underground"
-                ]
+                "enum": ["ground", "air", "water", "underground"]
               },
               "grounded": {
                 "description": "true: down for good; false: can still move.",
@@ -377,10 +328,7 @@
                       "minLength": 1
                     }
                   },
-                  "required": [
-                    "do",
-                    "text"
-                  ],
+                  "required": ["do", "text"],
                   "additionalProperties": false
                 },
                 {
@@ -396,10 +344,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "do",
-                    "amount"
-                  ],
+                  "required": ["do", "amount"],
                   "additionalProperties": false
                 },
                 {
@@ -413,11 +358,7 @@
                       "anyOf": [
                         {
                           "type": "string",
-                          "enum": [
-                            "melee",
-                            "ranged",
-                            "magic"
-                          ],
+                          "enum": ["melee", "ranged", "magic"],
                           "description": "Damage type: melee, ranged or magic."
                         },
                         {
@@ -432,11 +373,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "do",
-                    "damageType",
-                    "amount"
-                  ],
+                  "required": ["do", "damageType", "amount"],
                   "additionalProperties": false
                 },
                 {
@@ -453,20 +390,11 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": [
-                        "active",
-                        "all",
-                        "random",
-                        "hunted"
-                      ],
+                      "enum": ["active", "all", "random", "hunted"],
                       "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
-                  "required": [
-                    "do",
-                    "amount",
-                    "target"
-                  ],
+                  "required": ["do", "amount", "target"],
                   "additionalProperties": false,
                   "description": "Adds damage to this round's attacks against the target heroes."
                 },
@@ -479,13 +407,7 @@
                     },
                     "status": {
                       "type": "string",
-                      "enum": [
-                        "poison",
-                        "panic",
-                        "paralysis",
-                        "fire",
-                        "curse"
-                      ],
+                      "enum": ["poison", "panic", "paralysis", "fire", "curse"],
                       "description": "Status token a hero receives."
                     },
                     "amount": {
@@ -495,21 +417,11 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": [
-                        "active",
-                        "all",
-                        "random",
-                        "hunted"
-                      ],
+                      "enum": ["active", "all", "random", "hunted"],
                       "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
-                  "required": [
-                    "do",
-                    "status",
-                    "amount",
-                    "target"
-                  ],
+                  "required": ["do", "status", "amount", "target"],
                   "additionalProperties": false
                 },
                 {
@@ -526,20 +438,11 @@
                     },
                     "target": {
                       "type": "string",
-                      "enum": [
-                        "active",
-                        "all",
-                        "random",
-                        "hunted"
-                      ],
+                      "enum": ["active", "all", "random", "hunted"],
                       "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
                     }
                   },
-                  "required": [
-                    "do",
-                    "amount",
-                    "target"
-                  ],
+                  "required": ["do", "amount", "target"],
                   "additionalProperties": false
                 },
                 {
@@ -550,9 +453,7 @@
                       "const": "enrage"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false
                 },
                 {
@@ -563,9 +464,7 @@
                       "const": "takeOff"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss flies: melee cards can't reach it until it lands."
                 },
@@ -580,9 +479,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss lands. forGood: it can't leave the ground again this fight."
                 },
@@ -615,17 +512,11 @@
                           "description": "Life of each, scaled by difficulty."
                         }
                       },
-                      "required": [
-                        "name",
-                        "perHero",
-                        "life"
-                      ],
+                      "required": ["name", "perHero", "life"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss dives: only magic reaches it until it surfaces."
                 },
@@ -640,9 +531,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss surfaces and its guards sink. forGood: it can't dive again."
                 },
@@ -675,17 +564,11 @@
                           "description": "Life of each, scaled by difficulty."
                         }
                       },
-                      "required": [
-                        "name",
-                        "perHero",
-                        "life"
-                      ],
+                      "required": ["name", "perHero", "life"],
                       "additionalProperties": false
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss burrows: ranged can't reach it until it emerges."
                 },
@@ -700,9 +583,7 @@
                       "type": "boolean"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss breaks out of the ground. forGood: it can't burrow again."
                 },
@@ -719,10 +600,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "do",
-                    "bonus"
-                  ],
+                  "required": ["do", "bonus"],
                   "additionalProperties": false,
                   "description": "A new weak spot: a random damage type (never the last one) deals bonus more per Attack or Support."
                 },
@@ -757,13 +635,7 @@
                       "description": "Damage the heroes must deal to stop it, scaled by difficulty."
                     }
                   },
-                  "required": [
-                    "do",
-                    "name",
-                    "rounds",
-                    "damage",
-                    "breakAt"
-                  ],
+                  "required": ["do", "name", "rounds", "damage", "breakAt"],
                   "additionalProperties": false,
                   "description": "The boss charges a big attack the heroes can stop by hitting it hard enough."
                 },
@@ -780,10 +652,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "do",
-                    "amount"
-                  ],
+                  "required": ["do", "amount"],
                   "additionalProperties": false,
                   "description": "The boss hunts the hero who dealt the most damage last round: that hero's attack gets amount stronger."
                 },
@@ -795,9 +664,7 @@
                       "const": "charm"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss charms the hero who dealt the most damage last round: their first hit this round heals it instead."
                 },
@@ -809,9 +676,7 @@
                       "const": "offerDice"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "The boss offers its dice for this round: the heroes may roll for damage past its shields, as often as they dare; a bust makes its attacks stronger. Enraged, the stakes double."
                 },
@@ -823,9 +688,7 @@
                       "const": "veil"
                     }
                   },
-                  "required": [
-                    "do"
-                  ],
+                  "required": ["do"],
                   "additionalProperties": false,
                   "description": "From now on the app hides the boss's life, shields and the damage dealt to it from the players. The rules don't change."
                 },
@@ -847,11 +710,7 @@
                       "maximum": 9007199254740991
                     }
                   },
-                  "required": [
-                    "do",
-                    "damage",
-                    "freeAt"
-                  ],
+                  "required": ["do", "damage", "freeAt"],
                   "additionalProperties": false,
                   "description": "The boss swallows a random hero: they take `damage` every Attack phase until the heroes have dealt `freeAt` damage to the boss. Both scale with difficulty."
                 }
@@ -864,11 +723,7 @@
             "type": "boolean"
           }
         },
-        "required": [
-          "name",
-          "when",
-          "then"
-        ],
+        "required": ["name", "when", "then"],
         "additionalProperties": false
       }
     },
@@ -907,12 +762,7 @@
           "description": "Full rounds a card may stay inside before it is lost for the fight."
         }
       },
-      "required": [
-        "faces",
-        "enragedFaces",
-        "shakeAt",
-        "holdRounds"
-      ],
+      "required": ["faces", "enragedFaces", "shakeAt", "holdRounds"],
       "additionalProperties": false
     },
     "lastStand": {
@@ -944,12 +794,7 @@
               "description": "What the explosion deals to every hero; scales with difficulty."
             }
           },
-          "required": [
-            "kind",
-            "coreLifePerHero",
-            "rounds",
-            "damage"
-          ],
+          "required": ["kind", "coreLifePerHero", "rounds", "damage"],
           "additionalProperties": false,
           "description": "The core is exposed and counts down: destroy it in time, or it explodes over every hero before the boss falls."
         },
@@ -973,22 +818,13 @@
               "description": "The life it comes back with, per hero."
             }
           },
-          "required": [
-            "kind",
-            "returnFaces",
-            "returnLifePerHero"
-          ],
+          "required": ["kind", "returnFaces", "returnLifePerHero"],
           "additionalProperties": false,
           "description": "One hero rolls a die: the boss is defeated, or comes back enraged with a little life."
         }
       ]
     }
   },
-  "required": [
-    "id",
-    "name",
-    "life",
-    "attacks"
-  ],
+  "required": ["id", "name", "life", "attacks"],
   "additionalProperties": false
 }

@@ -238,6 +238,11 @@ export function App({ exeCards }: AppProps) {
   const [flash, setFlash] = useState<string | null>(null);
 
   useEffect(() => session.subscribe(() => setVersion((v) => v + 1)), [session]);
+  // While developing: the running fight is reachable from the browser console as `bfcSession`,
+  // so a fight can be scripted with `bfcSession.send({ ... })` instead of scanning cards.
+  useEffect(() => {
+    if (import.meta.env.DEV) Object.assign(window, { bfcSession: session });
+  }, [session]);
   useEffect(() => {
     if (!flash) return;
     const timer = window.setTimeout(() => setFlash(null), FLASH_MS);

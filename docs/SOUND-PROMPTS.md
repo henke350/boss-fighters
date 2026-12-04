@@ -179,6 +179,25 @@ spoken lines are in docs/VOICE-LINES.md; these are his sounds. The manifest name
 | `djinn-defeat.mp3`    | 3.0 s         | A long groan as a djinn is sucked back into a brass lamp, a whirling whoosh that ends in a metallic clink, then silence.                                         |
 | `bazaar-ambience.mp3` | 20 s, looping | A lamp-lit gambling den in a desert palace at night: dice rattling far off, coins clinking, a low murmur of a crowd without words, a small fountain.             |
 
+## Boss surprises (one late twist per boss)
+
+Our own rule: each boss has one surprise late in the fight (see
+docs/superpowers/specs/2026-12-04-boss-surprises-design.md). The Training Golem's core counts
+down at 0 life (`meltdownStart`, `coreTick`, `coreExplode`, `coreDefused`), the Gambler Djinn
+stakes his life on one die (`lastRoll`, `bossReturned`; the die is `dice-roll.mp3`), and
+Cthulhu's numbers become unreadable (`veil`). Each is named under its boss's `sounds` in the
+manifest.
+
+| File                     | Duration | Prompt                                                                                                                                                        |
+| ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `golem-core-alarm.mp3`   | 2.0 s    | A stone golem's chest cracking open with a grinding crunch, then a rising magical whine and a harsh warning hum. Isolated sound effect, no music, no voice.   |
+| `golem-core-tick.mp3`    | 1.2 s    | A glowing magical core pulsing faster: three rising hums, each ending in a sharp electric crackle. Isolated sound effect, no music, no voice.                 |
+| `golem-core-explode.mp3` | 2.5 s    | A huge magical explosion of stone and fire: a deep boom, then rubble and gravel raining down. Isolated sound effect, no music, no voice.                      |
+| `golem-core-defused.mp3` | 1.5 s    | A humming magical core powering down, its pitch falling to silence, then one small puff of steam. Isolated sound effect, no music, no voice.                  |
+| `djinn-last-roll.mp3`    | 2.0 s    | A tense roll on a hand drum with a shimmering magical swell, building and ending held, unresolved. Isolated sound effect, no music, no voice.                 |
+| `djinn-return.mp3`       | 1.8 s    | A burst of magical smoke and a whoosh of sand as a genie reappears, with bright chiming coins. Isolated sound effect, no music, no voice.                     |
+| `cthulhu-veil.mp3`       | 2.5 s    | Reality warping: a deep underwater groan swelling into overlapping reversed whispers, then sudden muffled silence. Isolated sound effect, no music, no voice. |
+
 ## Glutton Cube (seventh boss, swallows melee cards)
 
 Our own boss: a block of jelly. Melee cards may stay inside it, enough damage in a round shakes

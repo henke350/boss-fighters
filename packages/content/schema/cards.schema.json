@@ -31,10 +31,7 @@
               },
               "kind": {
                 "type": "string",
-                "enum": [
-                  "hero",
-                  "class"
-                ]
+                "enum": ["hero", "class"]
               },
               "health": {
                 "type": "integer",
@@ -47,13 +44,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "id",
-              "name",
-              "kind",
-              "health",
-              "handSize"
-            ],
+            "required": ["id", "name", "kind", "health", "handSize"],
             "additionalProperties": false
           },
           {
@@ -87,11 +78,7 @@
                         },
                         "damageType": {
                           "type": "string",
-                          "enum": [
-                            "melee",
-                            "ranged",
-                            "magic"
-                          ],
+                          "enum": ["melee", "ranged", "magic"],
                           "description": "Damage type: melee, ranged or magic."
                         },
                         "amount": {
@@ -124,9 +111,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -139,9 +124,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -154,20 +137,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "damageType",
-                        "amount"
-                      ],
+                      "required": ["kind", "damageType", "amount"],
                       "additionalProperties": false,
                       "description": "Damage to the boss; the shield of the same type absorbs it first."
                     },
@@ -180,11 +157,7 @@
                         },
                         "damageType": {
                           "type": "string",
-                          "enum": [
-                            "melee",
-                            "ranged",
-                            "magic"
-                          ],
+                          "enum": ["melee", "ranged", "magic"],
                           "description": "Damage type: melee, ranged or magic."
                         },
                         "amount": {
@@ -217,9 +190,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -232,9 +203,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -247,20 +216,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "damageType",
-                        "amount"
-                      ],
+                      "required": ["kind", "damageType", "amount"],
                       "additionalProperties": false,
                       "description": "Damage that only works after an Attack of the same type this round."
                     },
@@ -301,9 +264,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -316,9 +277,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -331,19 +290,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Reduces the boss attack against one hero of choice."
                     },
@@ -360,10 +314,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "actions"
-                      ],
+                      "required": ["kind", "actions"],
                       "additionalProperties": false,
                       "description": "Lightning: extra actions, taken immediately."
                     },
@@ -381,19 +332,11 @@
                         },
                         "target": {
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen",
-                            "all"
-                          ],
+                          "enum": ["self", "chosen", "all"],
                           "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount",
-                        "target"
-                      ],
+                      "required": ["kind", "amount", "target"],
                       "additionalProperties": false,
                       "description": "Tells the table to heal; health is tracked on the counters."
                     },
@@ -411,19 +354,11 @@
                         },
                         "target": {
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen",
-                            "all"
-                          ],
+                          "enum": ["self", "chosen", "all"],
                           "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount",
-                        "target"
-                      ],
+                      "required": ["kind", "amount", "target"],
                       "additionalProperties": false,
                       "description": "Tells the table to draw cards."
                     },
@@ -440,10 +375,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "The hero who played the card loses health."
                     },
@@ -460,10 +392,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Poison tokens on the boss: 1 damage each per Status phase."
                     },
@@ -482,16 +411,10 @@
                         "target": {
                           "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen"
-                          ]
+                          "enum": ["self", "chosen"]
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Remove up to this many status tokens (e.g. a medical bag)."
                     },
@@ -508,10 +431,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "actions"
-                      ],
+                      "required": ["kind", "actions"],
                       "additionalProperties": false,
                       "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                     },
@@ -523,9 +443,7 @@
                           "const": "healByNextAttack"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                     },
@@ -537,9 +455,7 @@
                           "const": "takeAttack"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                     },
@@ -551,9 +467,7 @@
                           "const": "playTopCard"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                     },
@@ -565,9 +479,7 @@
                           "const": "blockReaction"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss's next reaction ability doesn't happen."
                     },
@@ -584,10 +496,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                     },
@@ -604,10 +513,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "The boss loses this much life at once, whatever its shields."
                     },
@@ -623,10 +529,7 @@
                           "minLength": 1
                         }
                       },
-                      "required": [
-                        "kind",
-                        "text"
-                      ],
+                      "required": ["kind", "text"],
                       "additionalProperties": false,
                       "description": "Special rules text for the players."
                     },
@@ -657,11 +560,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -694,9 +593,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -709,9 +606,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -724,20 +619,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage to the boss; the shield of the same type absorbs it first."
                               },
@@ -750,11 +639,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -787,9 +672,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -802,9 +685,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -817,20 +698,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage that only works after an Attack of the same type this round."
                               },
@@ -871,9 +746,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -886,9 +759,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -901,19 +772,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Reduces the boss attack against one hero of choice."
                               },
@@ -930,10 +796,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "Lightning: extra actions, taken immediately."
                               },
@@ -951,19 +814,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to heal; health is tracked on the counters."
                               },
@@ -981,19 +836,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to draw cards."
                               },
@@ -1010,10 +857,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The hero who played the card loses health."
                               },
@@ -1030,10 +874,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Poison tokens on the boss: 1 damage each per Status phase."
                               },
@@ -1052,16 +893,10 @@
                                   "target": {
                                     "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen"
-                                    ]
+                                    "enum": ["self", "chosen"]
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Remove up to this many status tokens (e.g. a medical bag)."
                               },
@@ -1078,10 +913,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                               },
@@ -1093,9 +925,7 @@
                                     "const": "healByNextAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                               },
@@ -1107,9 +937,7 @@
                                     "const": "takeAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                               },
@@ -1121,9 +949,7 @@
                                     "const": "playTopCard"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                               },
@@ -1135,9 +961,7 @@
                                     "const": "blockReaction"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss's next reaction ability doesn't happen."
                               },
@@ -1154,10 +978,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                               },
@@ -1174,10 +995,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The boss loses this much life at once, whatever its shields."
                               },
@@ -1193,10 +1011,7 @@
                                     "minLength": 1
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "text"
-                                ],
+                                "required": ["kind", "text"],
                                 "additionalProperties": false,
                                 "description": "Special rules text for the players."
                               }
@@ -1211,12 +1026,7 @@
                           "description": "The same in words, e.g. \"draw 2 cards\". Shown when the app does not keep health."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "atLeast",
-                        "then",
-                        "text"
-                      ],
+                      "required": ["kind", "atLeast", "then", "text"],
                       "additionalProperties": false,
                       "description": "Effects that only happen if the hero now has this much health. Checked by the app with the 'health in the app' rule; otherwise the players are told."
                     },
@@ -1247,11 +1057,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -1284,9 +1090,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1299,9 +1103,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1314,20 +1116,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage to the boss; the shield of the same type absorbs it first."
                               },
@@ -1340,11 +1136,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -1377,9 +1169,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1392,9 +1182,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1407,20 +1195,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage that only works after an Attack of the same type this round."
                               },
@@ -1461,9 +1243,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1476,9 +1256,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -1491,19 +1269,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Reduces the boss attack against one hero of choice."
                               },
@@ -1520,10 +1293,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "Lightning: extra actions, taken immediately."
                               },
@@ -1541,19 +1311,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to heal; health is tracked on the counters."
                               },
@@ -1571,19 +1333,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to draw cards."
                               },
@@ -1600,10 +1354,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The hero who played the card loses health."
                               },
@@ -1620,10 +1371,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Poison tokens on the boss: 1 damage each per Status phase."
                               },
@@ -1642,16 +1390,10 @@
                                   "target": {
                                     "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen"
-                                    ]
+                                    "enum": ["self", "chosen"]
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Remove up to this many status tokens (e.g. a medical bag)."
                               },
@@ -1668,10 +1410,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                               },
@@ -1683,9 +1422,7 @@
                                     "const": "healByNextAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                               },
@@ -1697,9 +1434,7 @@
                                     "const": "takeAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                               },
@@ -1711,9 +1446,7 @@
                                     "const": "playTopCard"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                               },
@@ -1725,9 +1458,7 @@
                                     "const": "blockReaction"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss's next reaction ability doesn't happen."
                               },
@@ -1744,10 +1475,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                               },
@@ -1764,10 +1492,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The boss loses this much life at once, whatever its shields."
                               },
@@ -1783,10 +1508,7 @@
                                     "minLength": 1
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "text"
-                                ],
+                                "required": ["kind", "text"],
                                 "additionalProperties": false,
                                 "description": "Special rules text for the players."
                               }
@@ -1796,11 +1518,7 @@
                           "description": "What then happens."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "atLeast",
-                        "then"
-                      ],
+                      "required": ["kind", "atLeast", "then"],
                       "additionalProperties": false,
                       "description": "Effects that only happen if this card has dealt this much damage."
                     }
@@ -1809,12 +1527,7 @@
                 }
               }
             },
-            "required": [
-              "id",
-              "name",
-              "kind",
-              "effects"
-            ],
+            "required": ["id", "name", "kind", "effects"],
             "additionalProperties": false
           },
           {
@@ -1848,11 +1561,7 @@
                         },
                         "damageType": {
                           "type": "string",
-                          "enum": [
-                            "melee",
-                            "ranged",
-                            "magic"
-                          ],
+                          "enum": ["melee", "ranged", "magic"],
                           "description": "Damage type: melee, ranged or magic."
                         },
                         "amount": {
@@ -1885,9 +1594,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -1900,9 +1607,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -1915,20 +1620,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "damageType",
-                        "amount"
-                      ],
+                      "required": ["kind", "damageType", "amount"],
                       "additionalProperties": false,
                       "description": "Damage to the boss; the shield of the same type absorbs it first."
                     },
@@ -1941,11 +1640,7 @@
                         },
                         "damageType": {
                           "type": "string",
-                          "enum": [
-                            "melee",
-                            "ranged",
-                            "magic"
-                          ],
+                          "enum": ["melee", "ranged", "magic"],
                           "description": "Damage type: melee, ranged or magic."
                         },
                         "amount": {
@@ -1978,9 +1673,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -1993,9 +1686,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -2008,20 +1699,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "damageType",
-                        "amount"
-                      ],
+                      "required": ["kind", "damageType", "amount"],
                       "additionalProperties": false,
                       "description": "Damage that only works after an Attack of the same type this round."
                     },
@@ -2062,9 +1747,7 @@
                                   "description": "[min, max]: a random whole number in this range, both included."
                                 }
                               },
-                              "required": [
-                                "random"
-                              ],
+                              "required": ["random"],
                               "additionalProperties": false
                             },
                             {
@@ -2077,9 +1760,7 @@
                                   "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                 }
                               },
-                              "required": [
-                                "round"
-                              ],
+                              "required": ["round"],
                               "additionalProperties": false
                             },
                             {
@@ -2092,19 +1773,14 @@
                                   "description": "This many times the boss attack planned against the hero who plays the card."
                                 }
                               },
-                              "required": [
-                                "bossAttack"
-                              ],
+                              "required": ["bossAttack"],
                               "additionalProperties": false
                             }
                           ],
                           "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Reduces the boss attack against one hero of choice."
                     },
@@ -2121,10 +1797,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "actions"
-                      ],
+                      "required": ["kind", "actions"],
                       "additionalProperties": false,
                       "description": "Lightning: extra actions, taken immediately."
                     },
@@ -2142,19 +1815,11 @@
                         },
                         "target": {
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen",
-                            "all"
-                          ],
+                          "enum": ["self", "chosen", "all"],
                           "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount",
-                        "target"
-                      ],
+                      "required": ["kind", "amount", "target"],
                       "additionalProperties": false,
                       "description": "Tells the table to heal; health is tracked on the counters."
                     },
@@ -2172,19 +1837,11 @@
                         },
                         "target": {
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen",
-                            "all"
-                          ],
+                          "enum": ["self", "chosen", "all"],
                           "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount",
-                        "target"
-                      ],
+                      "required": ["kind", "amount", "target"],
                       "additionalProperties": false,
                       "description": "Tells the table to draw cards."
                     },
@@ -2201,10 +1858,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "The hero who played the card loses health."
                     },
@@ -2221,10 +1875,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Poison tokens on the boss: 1 damage each per Status phase."
                     },
@@ -2243,16 +1894,10 @@
                         "target": {
                           "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                           "type": "string",
-                          "enum": [
-                            "self",
-                            "chosen"
-                          ]
+                          "enum": ["self", "chosen"]
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "Remove up to this many status tokens (e.g. a medical bag)."
                     },
@@ -2269,10 +1914,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "actions"
-                      ],
+                      "required": ["kind", "actions"],
                       "additionalProperties": false,
                       "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                     },
@@ -2284,9 +1926,7 @@
                           "const": "healByNextAttack"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                     },
@@ -2298,9 +1938,7 @@
                           "const": "takeAttack"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                     },
@@ -2312,9 +1950,7 @@
                           "const": "playTopCard"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                     },
@@ -2326,9 +1962,7 @@
                           "const": "blockReaction"
                         }
                       },
-                      "required": [
-                        "kind"
-                      ],
+                      "required": ["kind"],
                       "additionalProperties": false,
                       "description": "The boss's next reaction ability doesn't happen."
                     },
@@ -2345,10 +1979,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                     },
@@ -2365,10 +1996,7 @@
                           "maximum": 9007199254740991
                         }
                       },
-                      "required": [
-                        "kind",
-                        "amount"
-                      ],
+                      "required": ["kind", "amount"],
                       "additionalProperties": false,
                       "description": "The boss loses this much life at once, whatever its shields."
                     },
@@ -2384,10 +2012,7 @@
                           "minLength": 1
                         }
                       },
-                      "required": [
-                        "kind",
-                        "text"
-                      ],
+                      "required": ["kind", "text"],
                       "additionalProperties": false,
                       "description": "Special rules text for the players."
                     },
@@ -2418,11 +2043,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -2455,9 +2076,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2470,9 +2089,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2485,20 +2102,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage to the boss; the shield of the same type absorbs it first."
                               },
@@ -2511,11 +2122,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -2548,9 +2155,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2563,9 +2168,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2578,20 +2181,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage that only works after an Attack of the same type this round."
                               },
@@ -2632,9 +2229,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2647,9 +2242,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -2662,19 +2255,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Reduces the boss attack against one hero of choice."
                               },
@@ -2691,10 +2279,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "Lightning: extra actions, taken immediately."
                               },
@@ -2712,19 +2297,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to heal; health is tracked on the counters."
                               },
@@ -2742,19 +2319,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to draw cards."
                               },
@@ -2771,10 +2340,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The hero who played the card loses health."
                               },
@@ -2791,10 +2357,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Poison tokens on the boss: 1 damage each per Status phase."
                               },
@@ -2813,16 +2376,10 @@
                                   "target": {
                                     "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen"
-                                    ]
+                                    "enum": ["self", "chosen"]
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Remove up to this many status tokens (e.g. a medical bag)."
                               },
@@ -2839,10 +2396,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                               },
@@ -2854,9 +2408,7 @@
                                     "const": "healByNextAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                               },
@@ -2868,9 +2420,7 @@
                                     "const": "takeAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                               },
@@ -2882,9 +2432,7 @@
                                     "const": "playTopCard"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                               },
@@ -2896,9 +2444,7 @@
                                     "const": "blockReaction"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss's next reaction ability doesn't happen."
                               },
@@ -2915,10 +2461,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                               },
@@ -2935,10 +2478,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The boss loses this much life at once, whatever its shields."
                               },
@@ -2954,10 +2494,7 @@
                                     "minLength": 1
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "text"
-                                ],
+                                "required": ["kind", "text"],
                                 "additionalProperties": false,
                                 "description": "Special rules text for the players."
                               }
@@ -2972,12 +2509,7 @@
                           "description": "The same in words, e.g. \"draw 2 cards\". Shown when the app does not keep health."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "atLeast",
-                        "then",
-                        "text"
-                      ],
+                      "required": ["kind", "atLeast", "then", "text"],
                       "additionalProperties": false,
                       "description": "Effects that only happen if the hero now has this much health. Checked by the app with the 'health in the app' rule; otherwise the players are told."
                     },
@@ -3008,11 +2540,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -3045,9 +2573,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3060,9 +2586,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3075,20 +2599,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage to the boss; the shield of the same type absorbs it first."
                               },
@@ -3101,11 +2619,7 @@
                                   },
                                   "damageType": {
                                     "type": "string",
-                                    "enum": [
-                                      "melee",
-                                      "ranged",
-                                      "magic"
-                                    ],
+                                    "enum": ["melee", "ranged", "magic"],
                                     "description": "Damage type: melee, ranged or magic."
                                   },
                                   "amount": {
@@ -3138,9 +2652,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3153,9 +2665,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3168,20 +2678,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "damageType",
-                                  "amount"
-                                ],
+                                "required": ["kind", "damageType", "amount"],
                                 "additionalProperties": false,
                                 "description": "Damage that only works after an Attack of the same type this round."
                               },
@@ -3222,9 +2726,7 @@
                                             "description": "[min, max]: a random whole number in this range, both included."
                                           }
                                         },
-                                        "required": [
-                                          "random"
-                                        ],
+                                        "required": ["random"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3237,9 +2739,7 @@
                                             "description": "The round number times this: { round: 1 } is 1 in round 1, 2 in round 2."
                                           }
                                         },
-                                        "required": [
-                                          "round"
-                                        ],
+                                        "required": ["round"],
                                         "additionalProperties": false
                                       },
                                       {
@@ -3252,19 +2752,14 @@
                                             "description": "This many times the boss attack planned against the hero who plays the card."
                                           }
                                         },
-                                        "required": [
-                                          "bossAttack"
-                                        ],
+                                        "required": ["bossAttack"],
                                         "additionalProperties": false
                                       }
                                     ],
                                     "description": "A fixed number, { random: [min, max] }, { round: n } (n times the round number) or { bossAttack: n } (n times the boss attack on you)."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Reduces the boss attack against one hero of choice."
                               },
@@ -3281,10 +2776,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "Lightning: extra actions, taken immediately."
                               },
@@ -3302,19 +2794,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to heal; health is tracked on the counters."
                               },
@@ -3332,19 +2816,11 @@
                                   },
                                   "target": {
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen",
-                                      "all"
-                                    ],
+                                    "enum": ["self", "chosen", "all"],
                                     "description": "self: the hero who played the card; chosen: a hero of choice; all: every hero."
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount",
-                                  "target"
-                                ],
+                                "required": ["kind", "amount", "target"],
                                 "additionalProperties": false,
                                 "description": "Tells the table to draw cards."
                               },
@@ -3361,10 +2837,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The hero who played the card loses health."
                               },
@@ -3381,10 +2854,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Poison tokens on the boss: 1 damage each per Status phase."
                               },
@@ -3403,16 +2873,10 @@
                                   "target": {
                                     "description": "self (or left out): your own tokens; chosen: a hero of choice.",
                                     "type": "string",
-                                    "enum": [
-                                      "self",
-                                      "chosen"
-                                    ]
+                                    "enum": ["self", "chosen"]
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "Remove up to this many status tokens (e.g. a medical bag)."
                               },
@@ -3429,10 +2893,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "actions"
-                                ],
+                                "required": ["kind", "actions"],
                                 "additionalProperties": false,
                                 "description": "A hero of choice gets extra actions and takes them right after this card. After a heal or cure for a hero of choice on the same card, it is that hero."
                               },
@@ -3444,9 +2905,7 @@
                                     "const": "healByNextAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, a hero of choice heals by the strength of its first Attack."
                               },
@@ -3458,9 +2917,7 @@
                                     "const": "takeAttack"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss attack on you is cancelled; you take the attack planned against another hero instead."
                               },
@@ -3472,9 +2929,7 @@
                                     "const": "playTopCard"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "Play the top card of your draw pile for free; its Lightning is ignored."
                               },
@@ -3486,9 +2941,7 @@
                                     "const": "blockReaction"
                                   }
                                 },
-                                "required": [
-                                  "kind"
-                                ],
+                                "required": ["kind"],
                                 "additionalProperties": false,
                                 "description": "The boss's next reaction ability doesn't happen."
                               },
@@ -3505,10 +2958,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "If the next hand card this hero plays has an Attack, its first Attack is this much stronger."
                               },
@@ -3525,10 +2975,7 @@
                                     "maximum": 9007199254740991
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "amount"
-                                ],
+                                "required": ["kind", "amount"],
                                 "additionalProperties": false,
                                 "description": "The boss loses this much life at once, whatever its shields."
                               },
@@ -3544,10 +2991,7 @@
                                     "minLength": 1
                                   }
                                 },
-                                "required": [
-                                  "kind",
-                                  "text"
-                                ],
+                                "required": ["kind", "text"],
                                 "additionalProperties": false,
                                 "description": "Special rules text for the players."
                               }
@@ -3557,11 +3001,7 @@
                           "description": "What then happens."
                         }
                       },
-                      "required": [
-                        "kind",
-                        "atLeast",
-                        "then"
-                      ],
+                      "required": ["kind", "atLeast", "then"],
                       "additionalProperties": false,
                       "description": "Effects that only happen if this card has dealt this much damage."
                     }
@@ -3576,12 +3016,7 @@
                 "maximum": 9007199254740991
               }
             },
-            "required": [
-              "id",
-              "name",
-              "kind",
-              "effects"
-            ],
+            "required": ["id", "name", "kind", "effects"],
             "additionalProperties": false
           }
         ],
@@ -3589,9 +3024,6 @@
       }
     }
   },
-  "required": [
-    "name",
-    "cards"
-  ],
+  "required": ["name", "cards"],
   "additionalProperties": false
 }

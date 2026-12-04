@@ -230,7 +230,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
   switch (event.type) {
     case "meltdownStarted":
       return {
-        text: `${boss} is at 0 life, but its core is exposed and ${chargeWhen(event.rounds, game.phase)}: ${event.damage} damage to every hero. Destroy the core to stop it: ${event.life} life, no shields, any damage type. The rest of this card is lost.`,
+        text: `${boss} is at 0 life, but its exposed core ${chargeWhen(event.rounds, game.phase)}: ${event.damage} damage to every hero. Destroy the core to stop it: ${event.life} life, no shields, any damage type. The rest of this card is lost.`,
         tone: "boss",
       };
     case "coreDamaged":
@@ -254,7 +254,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       const stand = game.bossDefinition.lastStand;
       const low = stand?.kind === "lastRoll" ? stand.returnFaces : 0;
       return {
-        text: `${boss} is at 0 life and stakes everything on one die. ${hero(event.heroId)} rolls: ${low + 1} or higher and ${boss} is finished, ${low} or lower and ${boss} comes back. The rest of this card is lost.`,
+        text: `${boss} is at 0 life and stakes everything on one die. ${hero(event.heroId)} rolls: ${low + 1} or higher and the fight is won, ${low} or lower and ${boss} comes back. The rest of this card is lost.`,
         tone: "boss",
       };
     }
