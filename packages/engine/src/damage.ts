@@ -2,8 +2,17 @@
 import { emptyCubeOnDefeat, engulfDamage } from "./cube";
 import { checkAbilities } from "./abilities";
 import { endFight, type Ctx } from "./context";
-import { awaitingLastRoll, beginLastStand, damageCore, meltingDown } from "./laststand";
+import {
+  awaitingLastRoll,
+  beginLastStand,
+  biggerHalf,
+  damageCore,
+  damageHalf,
+  meltingDown,
+  splitInTwo,
+} from "./laststand";
 import type { BossPosition, DamageType } from "./definitions";
+import type { BossState } from "./state";
 
 /** Damage types that can't reach the boss in each position (our rule). */
 export const OUT_OF_REACH: Readonly<Record<BossPosition, readonly DamageType[]>> = {
@@ -33,6 +42,20 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): Hi
     return { dealt: damageCore(ctx, amount, damageType), broken: false };
   }
   if (awaitingLastRoll(ctx.s.boss)) return { dealt: 0, broken: false };
+  if (splitInTwo(ctx.s.boss)) {
+    return { dealt: damageHalf(ctx, amount, damageType), broken: false };
+  }
+  // The boss's young stand in front of it (our rule): they take everything, of every type.
+  if (broodStanding(ctx.s.boss)) {
+    const dealt = damageGuards(ctx, damageType, amount);
+    chargeDamage(ctx, dealt);
+    if (!broodStanding(ctx.s.boss)) {
+      ctx.s.boss.guards = [];
+      ctx.s.boss.brood = null;
+      ctx.emit({ type: "broodDefeated" });
+    }
+    return { dealt, broken: false };
+  }
   if (OUT_OF_REACH[ctx.s.boss.position].includes(damageType)) {
     return { dealt: damageGuards(ctx, damageType, amount), broken: false };
   }
@@ -72,6 +95,11 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): Hi
   // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
   if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
   return { dealt, broken };
+}
+
+/** Are the boss's young standing in front of it? */
+export function broodStanding(boss: Pick<BossState, "brood" | "guards">): boolean {
+  return boss.brood !== null && boss.guards.some((guard) => guard.life > 0);
 }
 
 /** Damage to the boss wears down a charge it is building (our rule). */
@@ -115,6 +143,10 @@ export function reduceBossLife(
     return;
   }
   if (awaitingLastRoll(boss)) return;
+  if (splitInTwo(boss)) {
+    if (source !== "poison") damageHalf(ctx, amount, source, biggerHalf(boss));
+    return;
+  }
   boss.life = Math.max(0, boss.life - amount);
   ctx.emit({ type: "bossDamaged", amount, source, life: boss.life });
   if (boss.life === 0) {

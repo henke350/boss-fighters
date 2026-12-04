@@ -3,13 +3,19 @@
  * confirm the end of phases 4–7 with the check mark.
  */
 import { castDraft } from "immer";
-import { changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abilities";
+import { broodBites, changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abilities";
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import type { BossDefinition } from "./definitions";
 import { beginCubeRound, burnEngulfed } from "./cube";
 import { cashInDice } from "./dice";
-import { awaitingLastRoll, meltingDown, tickMeltdown, unsealCore } from "./laststand";
+import {
+  awaitingLastRoll,
+  meltingDown,
+  splitInTwo,
+  tickMeltdown,
+  unsealLastStand,
+} from "./laststand";
 import { nextInt, shuffle } from "./rng";
 import { ACTIONS_PER_ROUND, type ArenaState, type Challenge, type FightRules } from "./state";
 
@@ -50,15 +56,17 @@ export function beginRound(ctx: Ctx, round: number): void {
   const enrageAt = enrageRound(ctx.boss, ctx.s.rules);
   // A core counting down (our rule): the boss plans no attacks and raises no shields.
   const countdown = meltingDown(ctx.s.boss);
-  unsealCore(ctx);
+  unsealLastStand(ctx);
   if (enrageAt !== undefined && round >= enrageAt && !countdown) enrage(ctx);
 
   enterPhase(ctx, "planning");
   if (countdown) ctx.s.plannedAttacks = {};
   else planAttacks(ctx);
+  broodBites(ctx);
 
   const shields = ctx.boss.shields;
-  if (shields && round >= shields.fromRound && !countdown) {
+  // The halves of a split boss have no shields either.
+  if (shields && round >= shields.fromRound && !countdown && !splitInTwo(ctx.s.boss)) {
     enterPhase(ctx, "shield");
     // Iron Shields (our challenge): every shield 2 higher.
     const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
@@ -242,6 +250,8 @@ function grabHeroes(ctx: Ctx): void {
     hero.grabbed = false;
     ctx.emit({ type: "heroReleased", heroId: hero.id });
   }
+  // The boss's young (our rule) bite at the start of the round; they don't grab.
+  if (ctx.s.boss.brood) return;
   const standing = ctx.s.boss.guards.filter((guard) => guard.life > 0).length;
   if (standing === 0) return;
   const [order, rng] = shuffle(

@@ -312,6 +312,12 @@ export type AbilityAction =
    */
   | { readonly do: "veil" }
   /**
+   * The boss calls its young (our rule): guards that stand in front of it wherever it is.
+   * While one lives, all damage of every type goes into them and none reaches the boss, and
+   * each one adds `bite` to a random hero's attack at the start of every round.
+   */
+  | { readonly do: "callBrood"; readonly guards: GuardsDefinition; readonly bite: number }
+  /**
    * The boss swallows a hero, chosen at random (our rule): they take `damage` every Attack
    * phase until the heroes have dealt `freeAt` damage to the boss. Both scale with difficulty.
    * Ignored while a hero is already inside. See cube.ts.
@@ -382,6 +388,11 @@ export type BossLastStandDefinition =
       readonly returnFaces: number;
       /** The life it comes back with per hero, scaled like boss life. */
       readonly returnLifePerHero: number;
+    }
+  | {
+      readonly kind: "split";
+      /** Life of each of the two halves per hero, scaled like boss life. */
+      readonly lifePerHero: number;
     };
 
 export interface BossDefinition {

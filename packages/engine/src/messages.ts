@@ -50,6 +50,8 @@ export type Command =
   | { readonly type: "cashInDice" }
   /** Roll the boss's last die (our rule, see laststand.ts). */
   | { readonly type: "rollLastDie" }
+  /** Choose which half of a split boss the next cards hit (our rule, see laststand.ts). */
+  | { readonly type: "aimAt"; readonly half: number }
   /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
   | { readonly type: "chooseHero"; readonly heroId: string }
   /** The check mark: players are done with the current phase (p. 6). */
@@ -301,6 +303,31 @@ export type GameEvent =
       readonly returns: boolean;
     }
   | { readonly type: "bossReturned"; readonly life: number }
+  /** The boss burst into two halves of `life` each; both must be destroyed. */
+  | { readonly type: "bossSplit"; readonly life: number }
+  | {
+      readonly type: "halfDamaged";
+      readonly half: number;
+      readonly amount: number;
+      readonly life: number;
+      readonly source: DamageType | "direct";
+    }
+  | { readonly type: "halfDestroyed"; readonly half: number }
+  | { readonly type: "aimChanged"; readonly half: number }
+  /** One half of a split boss was shaken: its cardsReleased event follows. */
+  | { readonly type: "halfShaken"; readonly half: number }
+  /** The boss called `count` young of `life` each; each adds `bite` to an attack a round. */
+  | {
+      readonly type: "broodCalled";
+      readonly name: string;
+      readonly count: number;
+      readonly life: number;
+      readonly bite: number;
+    }
+  /** One of the young bit: the attackStrengthened event that follows is its bite. */
+  | { readonly type: "broodBit"; readonly heroId: string; readonly amount: number }
+  /** The last of the young fell: the boss can be hit again. */
+  | { readonly type: "broodDefeated" }
   /** From now on the app hides the boss's numbers. */
   | { readonly type: "bossVeiled" }
   /**

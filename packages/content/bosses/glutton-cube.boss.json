@@ -71,6 +71,10 @@
     "shakeAtPerExtraHero": 3,
     "holdRounds": 2
   },
+  "lastStand": {
+    "kind": "split",
+    "lifePerHero": 4
+  },
   "abilities": [
     {
       "name": "Engulf",
