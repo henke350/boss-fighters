@@ -57,6 +57,9 @@ export const SOUND_CUES = [
   "cardScan",
   "click",
   "ambience",
+  "music",
+  // The boss's second track, which takes over once it is enraged.
+  "musicEnraged",
 ] as const;
 export type SoundCue = (typeof SOUND_CUES)[number];
 

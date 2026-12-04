@@ -240,6 +240,33 @@ was raised afterwards with ffmpeg to a peak of about -2 dB. Do the same if you m
 | `hit-spirit.mp3`    | 1.7 s    | A ghost passing through: an eerie, breathy wail of wind that rises and falls, hollow and far away, with one faint bell toll. Isolated sound effect, no music, no voice. |
 | `hit-shadow.mp3`    | 1.4 s    | A dark spell that drains life: a backwards cymbal swelling up from nothing and cutting off dead, low and sinister. Isolated sound effect, no music, no voice.           |
 
+## Background music (two tracks per boss)
+
+Cues `music` and `musicEnraged`: a second loop that plays under the fight next to the place's
+ambience. Each boss has a battle track, and a fiercer one that takes over the moment it is
+enraged. The players set the music's volume, or turn it off, with the slider by the sound switch.
+
+A row whose duration says "music" is made by the ElevenLabs music API (`POST /v1/music`, model
+`music_v2_5`, instrumental only; needs a paid plan) instead of the sound effects API, and its
+prompt is sent as written, without the shared style line. One 64-second track costs about 800
+credits (measured 2026-12-04: five tracks, 4000 credits).
+
+The API's tracks have a beginning and an end, so each file is made into a seamless loop afterwards
+with ffmpeg: the last 4 seconds are crossfaded into the first 4 (run `tools/sounds/loop-music.sh`).
+
+| File                       | Length      | Prompt                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forge-music.mp3`          | 64 s, music | Instrumental epic fantasy battle soundtrack for a duel with a stone golem: pounding taiko and anvil strikes, driving staccato low strings, heroic brass fanfares, fast and dramatic, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                          |
+| `forge-music-enraged.mp3`  | 64 s, music | Instrumental furious boss battle soundtrack, a stone golem in a burning rage: thunderous double-time drums and hammering anvils, roaring low brass, frantic strings, a wordless shouting choir, 160 bpm, overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop. |
+| `abyss-music.mp3`          | 64 s, music | Instrumental dark epic battle soundtrack against a sea monster from the deep: heavy slow war drums, menacing low brass blasts, churning cellos, dissonant string stabs, ominous and dramatic, 110 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                 |
+| `abyss-music-enraged.mp3`  | 64 s, music | Instrumental terrifying boss battle soundtrack, an ancient sea god in a rage: massive pounding drums, a huge wordless dark choir, pipe organ, screaming brass clusters and frantic strings, 150 bpm, apocalyptic, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.      |
+| `crag-music.mp3`           | 64 s, music | Instrumental epic fantasy battle soundtrack against a wyvern on a mountain: galloping war drums, soaring heroic horns, fast driving strings, crashing cymbals, urgent and dramatic, 140 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                           |
+| `crag-music-enraged.mp3`   | 64 s, music | Instrumental blazing boss battle soundtrack, a wyvern in a rage breathing fire: frantic double-time drums, blaring trumpets and horns, racing violins, a wordless choir, crashing cymbals, 170 bpm, desperate, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.         |
+| `meadow-music.mp3`         | 64 s, music | Instrumental tense battle soundtrack against a huge burrowing beast: stomping tribal drums, aggressive staccato cellos and basses, growling low brass, sharp woodblock hits, dramatic and dangerous, 125 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.          |
+| `meadow-music-enraged.mp3` | 64 s, music | Instrumental frenzied boss battle soundtrack, a giant beast in a blind rage: wild pounding tribal drums, snarling low brass, shrieking fast violins, heavy bass hits, chaotic and savage, 165 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.                     |
+| `rose-music.mp3`           | 64 s, music | Instrumental dramatic gothic battle soundtrack against a demon queen: driving harpsichord arpeggios, fierce virtuoso solo violin, pounding timpani, dark sweeping strings, seductive and dangerous, 130 bpm, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.           |
+| `rose-music-enraged.mp3`   | 64 s, music | Instrumental furious gothic boss battle soundtrack, a demon queen in a rage: thundering pipe organ and timpani, a wordless operatic choir, frantic virtuoso violin, pounding drums, 160 bpm, wild and overwhelming, relentless, at full intensity from the first second to the last, no quiet intro, no fade out, no ending, made to loop.    |
+
 ## Checklist
 
 - [ ] Sharing to Explore disabled

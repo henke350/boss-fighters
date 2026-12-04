@@ -42,6 +42,7 @@ import { EMPTY_DRAFT, SetupScreen, type HeroDraft, type PlayMode } from "./scree
 import { reachNote } from "./session/describe";
 import { routeScan, Session } from "./session/session";
 import { cardInPlay, cuesFor } from "./sound/cues";
+import { musicLevelFrom } from "./sound/musicLevel";
 import { SoundPlayer } from "./sound/player";
 import { voiceLinesFor } from "./sound/voice";
 import { CardPicker, type CardKind } from "./ui/CardPicker";
@@ -130,6 +131,7 @@ const FLASH_MS = 2500;
 const DIFFICULTY_KEY = "bfc.difficulty";
 const RULES_KEY = "bfc.rules";
 const SOUND_KEY = "bfc.sound";
+const MUSIC_KEY = "bfc.music";
 const MODE_KEY = "bfc.mode";
 
 /** Single fight or campaign, as the group played last time. */
@@ -308,7 +310,8 @@ export function App({ exeCards }: AppProps) {
   }, [pending, draft, game.status]);
 
   // Sound: one player for the whole app; each boss brings its own sounds and background.
-  const [player] = useState(() => new SoundPlayer(savedSoundOn()));
+  const [musicLevel, setMusicLevel] = useState(() => musicLevelFrom(store?.getItem(MUSIC_KEY)));
+  const [player] = useState(() => new SoundPlayer(savedSoundOn(), musicLevel));
   const [soundOn, setSoundOn] = useState(player.enabled);
   useEffect(() => {
     const unlock = () => player.unlock();
@@ -337,6 +340,7 @@ export function App({ exeCards }: AppProps) {
     player.speak(voiceLinesFor(session.lastEvents));
   }, [player, session.lastEvents]);
   useEffect(() => player.setAmbience(game.status === "fighting"), [player, game.status]);
+  useEffect(() => player.setEnraged(game.boss.enraged), [player, game.boss.enraged]);
   const toggleSound = () => {
     const on = !soundOn;
     setSoundOn(on);
@@ -347,7 +351,23 @@ export function App({ exeCards }: AppProps) {
       // Storage blocked: the choice still applies until the app closes.
     }
   };
-  const soundToggle = <SoundToggle on={soundOn} onToggle={toggleSound} />;
+  const changeMusicLevel = (level: number) => {
+    setMusicLevel(level);
+    player.setMusicLevel(level);
+    try {
+      store?.setItem(MUSIC_KEY, String(level));
+    } catch {
+      // Storage blocked: the choice still applies until the app closes.
+    }
+  };
+  const soundToggle = (
+    <SoundToggle
+      on={soundOn}
+      onToggle={toggleSound}
+      musicLevel={musicLevel}
+      onMusicLevel={changeMusicLevel}
+    />
+  );
 
   /** Add the hero once both cards are known. */
   const updateDraft = (next: HeroDraft) => {
