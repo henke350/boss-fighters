@@ -2186,10 +2186,18 @@ button.seat-choose:hover {
   backface-visibility: hidden;
 }
 
+/* A painted face: the picture has a clear margin around the die, so it is zoomed to fill. */
 .die-face-art {
   padding: 0;
   border: 0;
-  background: center / cover no-repeat;
+  background: #d9c8a0 center / 125.5% no-repeat;
+}
+
+.dice-pot-art {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  object-fit: contain;
 }
 
 .die-face-1 {

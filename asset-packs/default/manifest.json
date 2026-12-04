@@ -46,6 +46,17 @@
     "arena:Falling Rocks": "voice/arena-falling-rocks.mp3",
     "arena:Calm": "voice/arena-calm.mp3"
   },
+  "dice": {
+    "faces": [
+      "dice/die-1.png",
+      "dice/die-2.png",
+      "dice/die-3.png",
+      "dice/die-4.png",
+      "dice/die-5.png",
+      "dice/die-6.png"
+    ],
+    "pot": "dice/pot.png"
+  },
   "bosses": {
     "training-golem": {
       "background": "backgrounds/training-yard.jpg",

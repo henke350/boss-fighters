@@ -23,7 +23,7 @@ interface Props {
   readonly canAct: boolean;
   readonly onRoll: () => void;
   readonly onCashIn: () => void;
-  /** Painted faces 1 to 6 and a broken die, when the asset pack has them. */
+  /** Painted faces 1 to 6 and the pot, when the asset pack has them. */
   readonly art?: DiceArt;
 }
 
@@ -107,19 +107,12 @@ export function DiceStrip({ dice, enraged, canAct, onRoll, onCashIn, art }: Prop
           style={{ "--turn-x": `${turnX}deg`, "--turn-y": `${turnY}deg` }}
         >
           {[1, 2, 3, 4, 5, 6].map((value) => (
-            <Face
-              key={value}
-              value={value}
-              art={
-                settledBust && value === face
-                  ? (art?.bust ?? art?.faces[value - 1])
-                  : art?.faces[value - 1]
-              }
-            />
+            <Face key={value} value={value} art={art?.faces[value - 1]} />
           ))}
         </div>
       </div>
 
+      {art?.pot && <img class="dice-pot-art" src={art.pot} alt="" />}
       <div class="dice-text">
         <p class="arena-title">
           <span class="arena-label">The dice</span>

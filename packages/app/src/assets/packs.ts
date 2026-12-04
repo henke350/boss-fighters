@@ -70,8 +70,8 @@ interface Manifest {
   readonly name?: string;
   readonly sounds?: SoundFiles;
   readonly voice?: Record<string, string>;
-  /** Painted dice for a dice-rolling boss: faces 1 to 6 in order, and a broken die. */
-  readonly dice?: { readonly faces?: readonly string[]; readonly bust?: string };
+  /** Painted dice for a dice-rolling boss: faces 1 to 6 in order, and a picture of the pot. */
+  readonly dice?: { readonly faces?: readonly string[]; readonly pot?: string };
   readonly bosses?: Record<
     string,
     {
@@ -188,10 +188,10 @@ export function bossArt(bossId: string): BossArt | null {
   return found;
 }
 
-/** Painted dice faces, 1 to 6, and a broken die. */
+/** Painted dice faces, 1 to 6, and a picture of the pot. */
 export interface DiceArt {
   readonly faces: readonly string[];
-  readonly bust?: string;
+  readonly pot?: string;
 }
 
 /**
@@ -205,8 +205,8 @@ export function diceArt(): DiceArt | undefined {
     if (named.length !== 6) continue;
     const faces = named.map((file) => resolve(source, file)).filter((url) => url !== undefined);
     if (faces.length !== 6) continue;
-    const bust = resolve(source, manifest.dice?.bust);
-    found = bust ? { faces, bust } : { faces };
+    const pot = resolve(source, manifest.dice?.pot);
+    found = pot ? { faces, pot } : { faces };
   }
   return found;
 }
