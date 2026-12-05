@@ -1,0 +1,77 @@
+# Rules for designing a new boss
+
+Every rule the owner has given for making bosses, in one place. Read this before proposing or
+building a boss. Each rule says when it was given, so it can be traced back to the
+conversation. A boss is done only when every point under "What every boss ships with" is in
+place.
+
+## Who the boss is
+
+- **Our own design, never a copy.** No boss, picture, sound or look may come from the original
+  board game or its app (project brief, 2026-12-03). When a boss borrows a well-known idea, use
+  only the general idea, never its artwork or text. For example, the Glutton Cube takes the idea
+  of a see-through jelly cube, not any Dungeons & Dragons picture (2026-12-04).
+- **Non-traditional bosses.** Try to make bosses that are not the usual fantasy villain
+  (2026-12-03).
+- **Monsters and creatures, not machines.** The Grand Excavator was turned down as a machine and
+  became Old Starnose, a monster animal with the same powers (2026-12-03).
+- **A clear personality.** For example, the Succubus is flirty and teasing (2026-12-03). The
+  personality shows in her rules, her lines and her pictures, not only in her name.
+
+## How the boss plays
+
+- **It works with the cards the players already have.** New mechanics must be playable with the
+  existing cards. New tokens are fine when the owner can make them at home (2026-12-03).
+- **Its state is visible on screen.** When a boss changes how it can be hit, the screen shows it
+  clearly. Example: the flying boss can't be hit in melee while it flies, and the screen shows
+  whether it is flying or landed (2026-12-03).
+- **Effects are written out, easy to see.** Arena events and similar effects are spelled out in
+  plain words on the screen, not hidden in the log (2026-12-04).
+- **A mechanic must feel good at the table.** If one doesn't, replace it rather than patch it.
+  The Djinn's wheel spin was dropped for a push-your-luck dice rule (2026-12-04).
+- **A special surprise late in the fight.** Every boss has one unique surprise it unleashes
+  during the battle, the way the original's Soul Huntress comes back from the dead just when
+  you think you have won (2026-12-04). See `docs/superpowers/specs/2026-12-04-boss-surprises-design.md`.
+- **Taunts.** Every boss says taunting things (2026-12-03).
+- **Reactions to the players (open question, 2026-12-05).** The owner asked whether bosses
+  react directly to what the players do, so the players have to work out how to avoid it. Today
+  only Cthulhu does (Eldritch Backlash on magic cards). Not yet a rule: confirm with the owner
+  before treating it as one.
+
+## What every boss ships with
+
+- **Pictures, made by Codex.** Four poses, `idle`, `hurt`, `enraged` and `defeated`, 1024 × 1024
+  with a transparent background, and a 1920 × 1080 background. The other poses are edits of
+  `idle`, so it stays the same character. Follow the shared style in `docs/ART-PROMPTS.md`
+  (2026-12-03).
+  - Always write the complete Codex prompt in the chat, ready to paste (2026-12-03).
+  - Codex can also be driven through the Codex plugin, in a separate session (2026-12-04).
+  - Anything drawn for a boss, like Cthulhu's tentacles, is a Codex picture that the code
+    animates, not shapes drawn in code (2026-12-04).
+  - Prompts never name the original game, its publisher or its bosses.
+- **The boss is big on screen.** The boss picture must be large, and the fight must fit a 1080p
+  screen without scrolling (2026-12-03 and 2026-12-05). Check a new boss's extra panels (dice,
+  cube and the like) at 1536 × 794, which is a 1080p screen at 125% scaling.
+- **Sounds, made by ElevenLabs.** Generated as files ahead of time, never during play
+  (2026-12-03). Run the ElevenLabs prompts automatically; don't hand them to the owner to run
+  (2026-12-03). Each attack gets its own sound, varied by weapon and magic type (2026-12-03 and
+  2026-12-04). Keep each place's ambience (2026-12-04). No single sound, like a loud "pling",
+  may drown out the others (2026-12-04).
+- **Voice lines.** Three taunts and the boss's other lines in its own ElevenLabs voice, listed
+  in `docs/VOICE-LINES.md` (2026-12-03).
+- **Two music tracks.** A dramatic battle soundtrack and an even more dramatic one for when the
+  boss is enraged, never calm or cosy (2026-12-04). The players can set the music's volume or
+  turn it off (2026-12-04).
+- **All music is 100% instrumental.** No choir, not even a wordless one, no singing, no voices
+  of any kind. Every music prompt in `docs/SOUND-PROMPTS.md` says so (2026-12-05).
+
+## How the work is done
+
+- Explain things in plain English, keep the code professional, and recommend one option when
+  there are several (project brief).
+- Bosses are data files (JSON with a schema), so a new boss needs as little code as possible
+  (project brief).
+- Work on a feature branch, never on main; merge by pull request (project brief).
+- Document every value taken from the original app or rules with its source (project brief).
+- Never commit unpacked APK contents, extracted assets, card photos or the manual (project
+  brief).
