@@ -33,10 +33,14 @@ place.
   during the battle, the way the original's Soul Huntress comes back from the dead just when
   you think you have won (2026-12-04). See `docs/superpowers/specs/2026-12-04-boss-surprises-design.md`.
 - **Taunts.** Every boss says taunting things (2026-12-03).
-- **Reactions to the players (open question, 2026-12-05).** The owner asked whether bosses
-  react directly to what the players do, so the players have to work out how to avoid it. Today
-  only Cthulhu does (Eldritch Backlash on magic cards). Not yet a rule: confirm with the owner
-  before treating it as one.
+- **Reactions to the players.** Every boss reacts directly to what the players do, so the
+  players have to work out how to avoid it (2026-12-05). A reaction fires when a hero plays a
+  certain kind of card (an Attack type, a heal, an item) or breaks a shield, and the boss file
+  says so with a `cardPlayed` or `shieldBroken` trigger. The players learn it by seeing it
+  happen, so the screen names the reaction each time it fires. A good reaction has a way
+  around it: wait, use another damage type, or spend an Anti-Boss-3000 on it. Example:
+  Cthulhu's Eldritch Backlash on every magic card. On 2026-12-05 Cthulhu was the only boss
+  with one; the other six still need theirs.
 
 ## What every boss ships with
 
