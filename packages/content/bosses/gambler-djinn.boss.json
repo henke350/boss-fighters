@@ -81,6 +81,25 @@
           "do": "offerDice"
         }
       ]
+    },
+    {
+      "name": "No Card Counting!",
+      "when": {
+        "on": "cardPlayed",
+        "effect": "draw"
+      },
+      "limit": "perHeroPerRound",
+      "then": [
+        {
+          "do": "message",
+          "text": "The Djinn slams the table. No card counting in my house! Every shield grows."
+        },
+        {
+          "do": "raiseShield",
+          "damageType": "all",
+          "amount": 1
+        }
+      ]
     }
   ]
 }

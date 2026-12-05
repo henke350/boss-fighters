@@ -270,6 +270,11 @@
                     "description": "Only cards with this damage type.",
                     "type": "string",
                     "enum": ["melee", "ranged", "magic"]
+                  },
+                  "cardKind": {
+                    "description": "Only this kind of card: a hand card or an item.",
+                    "type": "string",
+                    "enum": ["action", "item"]
                   }
                 },
                 "required": ["on"],
@@ -317,6 +322,11 @@
               "enraged": {
                 "description": "true: only while enraged; false: only before.",
                 "type": "boolean"
+              },
+              "shieldUp": {
+                "description": "Only while the boss's shield of this type is above 0.",
+                "type": "string",
+                "enum": ["melee", "ranged", "magic"]
               }
             },
             "additionalProperties": false
@@ -797,6 +807,11 @@
           "once": {
             "description": "Fires at most once per fight.",
             "type": "boolean"
+          },
+          "limit": {
+            "description": "A reaction fires at most once per hero per round.",
+            "type": "string",
+            "const": "perHeroPerRound"
           }
         },
         "required": ["name", "when", "then"],

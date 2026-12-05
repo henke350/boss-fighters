@@ -51,6 +51,10 @@ export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
     if (ctx.s.abilitiesUsed.includes(index)) return;
     if (!matches(ctx, ability.when, moment)) return;
     if (ability.if && !holds(ctx, ability.if)) return;
+    // Once per hero per round (our rule): remembered per ability and hero until the round ends.
+    const hero = activeHeroId(ctx);
+    const limitKey = ability.limit === "perHeroPerRound" && hero ? `${index}:${hero}` : null;
+    if (limitKey && ctx.s.reactionsThisRound.includes(limitKey)) return;
 
     // Anti-Boss-3000 cancels the next reaction ability (p. 11).
     if (ability.when.on === "cardPlayed" && ctx.s.reactionBlocks > 0) {
@@ -59,10 +63,15 @@ export function checkAbilities(ctx: Ctx, moment: AbilityMoment): void {
       return;
     }
 
+    if (limitKey) ctx.s.reactionsThisRound.push(limitKey);
     if (ability.once || ability.when.on === "lifeAtMost") {
       ctx.s.abilitiesUsed.push(index);
     }
-    ctx.emit({ type: "abilityTriggered", index, name: ability.name });
+    ctx.emit(
+      ability.when.on === "cardPlayed"
+        ? { type: "abilityTriggered", index, name: ability.name, reaction: true }
+        : { type: "abilityTriggered", index, name: ability.name },
+    );
     for (const action of ability.then) {
       runAction(ctx, action);
     }
@@ -74,6 +83,9 @@ function holds(ctx: Ctx, condition: AbilityCondition): boolean {
   if (condition.position !== undefined && boss.position !== condition.position) return false;
   if (condition.grounded !== undefined && boss.grounded !== condition.grounded) return false;
   if (condition.enraged !== undefined && boss.enraged !== condition.enraged) return false;
+  if (condition.shieldUp !== undefined && (boss.shields?.[condition.shieldUp] ?? 0) <= 0) {
+    return false;
+  }
   if (
     condition.lifeAtMost !== undefined &&
     boss.life * 100 > boss.startingLife * condition.lifeAtMost
@@ -99,6 +111,7 @@ function matches(ctx: Ctx, when: AbilityTrigger, moment: AbilityMoment): boolean
     }
     case "cardPlayed":
       if (moment.on !== "cardPlayed") return false;
+      if (when.cardKind !== undefined && moment.card.kind !== when.cardKind) return false;
       return moment.card.effects.some(
         (effect) =>
           (when.effect === undefined || effect.kind === when.effect) &&

@@ -47,6 +47,8 @@ export const SOUND_CUES = [
   "combo",
   "arenaEvent",
   "bossAbility",
+  // A boss answering a card a hero just played.
+  "reaction",
   "bossHealed",
   "kiss",
   "charmedHit",
@@ -261,7 +263,11 @@ export function cuesFor(events: readonly GameEvent[], cards?: CardSounds): Timed
         add("heroGrabbed");
         break;
       case "abilityTriggered":
-        add("bossAbility");
+        if (event.reaction) {
+          cues.push({ cue: "reaction", at, fallback: "bossAbility" });
+        } else {
+          add("bossAbility");
+        }
         break;
       case "bossHealed":
         add("bossHealed");

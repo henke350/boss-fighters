@@ -76,14 +76,16 @@
         "meltdownStart": "sounds/golem-core-alarm.mp3",
         "coreTick": "sounds/golem-core-tick.mp3",
         "coreExplode": "sounds/golem-core-explode.mp3",
-        "coreDefused": "sounds/golem-core-defused.mp3"
+        "coreDefused": "sounds/golem-core-defused.mp3",
+        "reaction": "sounds/golem-stone-recoil.mp3"
       },
       "voice": {
         "Cracked Core": "voice/golem-cracked-core.mp3",
         "taunt 1": "voice/golem-taunt-1.mp3",
         "taunt 2": "voice/golem-taunt-2.mp3",
         "taunt 3": "voice/golem-taunt-3.mp3",
-        "stand:meltdown": "voice/golem-meltdown.mp3"
+        "stand:meltdown": "voice/golem-meltdown.mp3",
+        "Stone Recoil": "voice/golem-stone-recoil.mp3"
       },
       "attacks": {
         "Stone Fist": "sounds/boss-attack.mp3",
@@ -154,7 +156,8 @@
         "broodDefeated": "sounds/wyvern-brood-lost.mp3",
         "music": "sounds/crag-music.mp3",
         "musicEnraged": "sounds/crag-music-enraged.mp3",
-        "ambience": "sounds/crag-ambience.mp3"
+        "ambience": "sounds/crag-ambience.mp3",
+        "reaction": "sounds/wyvern-dive-at-archer.mp3"
       },
       "voice": {
         "Inferno": "voice/wyvern-inferno.mp3",
@@ -162,7 +165,8 @@
         "The Mother's Cry": "voice/wyvern-mothers-cry.mp3",
         "taunt 1": "voice/wyvern-taunt-1.mp3",
         "taunt 2": "voice/wyvern-taunt-2.mp3",
-        "taunt 3": "voice/wyvern-taunt-3.mp3"
+        "taunt 3": "voice/wyvern-taunt-3.mp3",
+        "Dive at the Archer": "voice/wyvern-dive-at-archer.mp3"
       },
       "attacks": {
         "Talon Rake": "sounds/wyvern-talon-rake.mp3",
@@ -193,7 +197,8 @@
         "music": "sounds/meadow-music.mp3",
         "musicEnraged": "sounds/meadow-music-enraged.mp3",
         "ambience": "sounds/meadow-ambience.mp3",
-        "caveIn": "sounds/starnose-cave-in.mp3"
+        "caveIn": "sounds/starnose-cave-in.mp3",
+        "reaction": "sounds/starnose-fresh-blood.mp3"
       },
       "voice": {
         "Dig Down": "voice/starnose-dig-down.mp3",
@@ -203,7 +208,8 @@
         "defeated": "voice/starnose-defeated.mp3",
         "taunt 1": "voice/starnose-taunt-1.mp3",
         "taunt 2": "voice/starnose-taunt-2.mp3",
-        "taunt 3": "voice/starnose-taunt-3.mp3"
+        "taunt 3": "voice/starnose-taunt-3.mp3",
+        "Smells Fresh Blood": "voice/starnose-fresh-blood.mp3"
       },
       "attacks": {
         "Raking Claws": "sounds/claw-rake.mp3",
@@ -244,7 +250,8 @@
         "music": "sounds/rose-music.mp3",
         "musicEnraged": "sounds/rose-music-enraged.mp3",
         "ambience": "sounds/rose-ambience.mp3",
-        "unmask": "sounds/succubus-unmask.mp3"
+        "unmask": "sounds/succubus-unmask.mp3",
+        "reaction": "sounds/succubus-spurned.mp3"
       },
       "voice": {
         "Blown Kiss": "voice/succubus-blown-kiss.mp3",
@@ -256,7 +263,8 @@
         "heroesFallen": "voice/succubus-heroes-fallen.mp3",
         "taunt 1": "voice/succubus-taunt-1.mp3",
         "taunt 2": "voice/succubus-taunt-2.mp3",
-        "taunt 3": "voice/succubus-taunt-3.mp3"
+        "taunt 3": "voice/succubus-taunt-3.mp3",
+        "Spurned": "voice/succubus-spurned.mp3"
       },
       "attacks": {
         "Tail Flick": "sounds/succubus-tail-flick.mp3",
@@ -287,7 +295,8 @@
             "heroesFallen": "voice/succubus-true-heroes-fallen.mp3",
             "taunt 1": "voice/succubus-true-taunt-1.mp3",
             "taunt 2": "voice/succubus-true-taunt-2.mp3",
-            "taunt 3": "voice/succubus-true-taunt-3.mp3"
+            "taunt 3": "voice/succubus-true-taunt-3.mp3",
+            "Spurned": "voice/succubus-true-spurned.mp3"
           }
         }
       }
@@ -313,7 +322,8 @@
         "musicEnraged": "sounds/bazaar-music-enraged.mp3",
         "ambience": "sounds/bazaar-ambience.mp3",
         "lastRoll": "sounds/djinn-last-roll.mp3",
-        "bossReturned": "sounds/djinn-return.mp3"
+        "bossReturned": "sounds/djinn-return.mp3",
+        "reaction": "sounds/djinn-no-card-counting.mp3"
       },
       "voice": {
         "The Djinn's Dice 1": "voice/djinn-dice-offer-1.mp3",
@@ -330,7 +340,8 @@
         "taunt 2": "voice/djinn-taunt-2.mp3",
         "taunt 3": "voice/djinn-taunt-3.mp3",
         "stand:lastRoll": "voice/djinn-last-roll.mp3",
-        "stand:returned": "voice/djinn-returned.mp3"
+        "stand:returned": "voice/djinn-returned.mp3",
+        "No Card Counting!": "voice/djinn-no-card-counting.mp3"
       },
       "attacks": {
         "Coin Toss": "sounds/djinn-coin-toss.mp3",
@@ -367,7 +378,8 @@
         "halfDestroyed": "sounds/cube-half-pop.mp3",
         "music": "sounds/dungeon-music.mp3",
         "musicEnraged": "sounds/dungeon-music-enraged.mp3",
-        "ambience": "sounds/dungeon-ambience.mp3"
+        "ambience": "sounds/dungeon-ambience.mp3",
+        "reaction": "sounds/cube-shiny.mp3"
       },
       "voice": {
         "Engulf": "voice/cube-engulf.mp3",
@@ -382,7 +394,8 @@
         "heroesFallen": "voice/cube-heroes-fallen.mp3",
         "taunt 1": "voice/cube-taunt-1.mp3",
         "taunt 2": "voice/cube-taunt-2.mp3",
-        "taunt 3": "voice/cube-taunt-3.mp3"
+        "taunt 3": "voice/cube-taunt-3.mp3",
+        "Shiny!": "voice/cube-shiny.mp3"
       },
       "attacks": {
         "Slow Squeeze": "sounds/cube-slow-squeeze.mp3",

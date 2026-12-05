@@ -409,7 +409,13 @@ export type GameEvent =
   | { readonly type: "heroHeld"; readonly heroId: string }
   /** Attack phase: the hold is over; the tentacle token goes back. */
   | { readonly type: "heroReleased"; readonly heroId: string }
-  | { readonly type: "abilityTriggered"; readonly index: number; readonly name: string }
+  | {
+      readonly type: "abilityTriggered";
+      readonly index: number;
+      readonly name: string;
+      /** A reaction to a card a hero just played (our rule: every boss has one). */
+      readonly reaction?: boolean;
+    }
   | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
   | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }
   | { readonly type: "bossMessage"; readonly text: string }

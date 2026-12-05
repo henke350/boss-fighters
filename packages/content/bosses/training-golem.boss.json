@@ -106,6 +106,27 @@
           "bonus": 2
         }
       ]
+    },
+    {
+      "name": "Stone Recoil",
+      "when": {
+        "on": "cardPlayed",
+        "damageType": "melee"
+      },
+      "if": {
+        "shieldUp": "melee"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Your blow bounces off the stone and jars your arms. Break its melee shield first."
+        },
+        {
+          "do": "damageHeroes",
+          "amount": 1,
+          "target": "active"
+        }
+      ]
     }
   ]
 }

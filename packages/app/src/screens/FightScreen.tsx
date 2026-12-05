@@ -503,6 +503,12 @@ function Seat(props: SeatProps) {
           hero.handLimit
         )}
       </span>
+      <span class="pips" aria-label={`${hero.actionsLeft} actions left`}>
+        {pips.map((full, i) => (
+          <span key={i} class={full ? "pip pip-full" : "pip"} />
+        ))}
+        {hero.immediateActions > 0 && <span class="pip pip-extra" title="Extra action now" />}
+      </span>
       {hero.hunted && (
         <span class="seat-hunted" title="It goes after the hero who hurt it most last round">
           Hunted: its attack on you is stronger
@@ -524,12 +530,6 @@ function Seat(props: SeatProps) {
           Grabbed: 1 action fewer {game.phase === "action" ? "this round" : "next round"}
         </span>
       )}
-      <span class="pips" aria-label={`${hero.actionsLeft} actions left`}>
-        {pips.map((full, i) => (
-          <span key={i} class={full ? "pip pip-full" : "pip"} />
-        ))}
-        {hero.immediateActions > 0 && <span class="pip pip-extra" title="Extra action now" />}
-      </span>
       {planned && (
         <span class={`incoming ${planned.value === 0 ? "incoming-blocked" : ""}`}>
           <span class="incoming-label">Incoming</span>

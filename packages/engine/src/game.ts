@@ -88,6 +88,7 @@ export function createGame(options: NewGameOptions): GameState {
     actionReturn: [],
     reactionBlocks: 0,
     abilitiesUsed: [],
+    reactionsThisRound: [],
   };
 }
 

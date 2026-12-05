@@ -145,6 +145,25 @@
           "do": "unmask"
         }
       ]
+    },
+    {
+      "name": "Spurned",
+      "when": {
+        "on": "cardPlayed",
+        "effect": "protection"
+      },
+      "limit": "perHeroPerRound",
+      "then": [
+        {
+          "do": "message",
+          "text": "Playing hard to get? The Succubus pouts, and means to hit you harder."
+        },
+        {
+          "do": "strengthenAttacks",
+          "amount": 2,
+          "target": "active"
+        }
+      ]
     }
   ],
   "trueForm": {
