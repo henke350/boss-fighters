@@ -166,6 +166,25 @@
           "do": "enrage"
         }
       ]
+    },
+    {
+      "name": "Smells Fresh Blood",
+      "when": {
+        "on": "cardPlayed",
+        "effect": "heal"
+      },
+      "limit": "perHeroPerRound",
+      "then": [
+        {
+          "do": "message",
+          "text": "Old Starnose sniffs the air. It smells fresh blood, and turns towards the healer."
+        },
+        {
+          "do": "strengthenAttacks",
+          "amount": 2,
+          "target": "active"
+        }
+      ]
     }
   ]
 }

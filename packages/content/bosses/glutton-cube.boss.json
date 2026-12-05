@@ -90,6 +90,25 @@
           "freeAt": 10
         }
       ]
+    },
+    {
+      "name": "Shiny!",
+      "when": {
+        "on": "cardPlayed",
+        "cardKind": "item"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "Something shiny! The cube lunges at it and catches the hero in its jelly."
+        },
+        {
+          "do": "giveStatus",
+          "status": "paralysis",
+          "amount": 1,
+          "target": "active"
+        }
+      ]
     }
   ]
 }

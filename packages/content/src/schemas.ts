@@ -307,6 +307,10 @@ export const abilityTriggerSchema = z
         on: z.literal("cardPlayed"),
         effect: z.enum(effectKinds).optional().describe("Only cards with an effect of this kind."),
         damageType: damageTypeSchema.optional().describe("Only cards with this damage type."),
+        cardKind: z
+          .enum(["action", "item"])
+          .optional()
+          .describe("Only this kind of card: a hand card or an item."),
       })
       .strict()
       .describe("A reaction: when a card is scanned, before its effects."),
@@ -466,12 +470,19 @@ export const bossAbilitySchema = z
           .optional()
           .describe("Only while boss life is at or below this % of its starting life."),
         enraged: z.boolean().optional().describe("true: only while enraged; false: only before."),
+        shieldUp: damageTypeSchema
+          .optional()
+          .describe("Only while the boss's shield of this type is above 0."),
       })
       .strict()
       .optional()
       .describe("Fires only while this holds, e.g. take off only from the ground."),
     then: z.array(abilityActionSchema).min(1),
     once: z.boolean().optional().describe("Fires at most once per fight."),
+    limit: z
+      .literal("perHeroPerRound")
+      .optional()
+      .describe("A reaction fires at most once per hero per round."),
   })
   .strict();
 

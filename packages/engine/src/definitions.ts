@@ -239,6 +239,8 @@ export type AbilityTrigger =
       readonly on: "cardPlayed";
       readonly effect?: CardEffect["kind"];
       readonly damageType?: DamageType;
+      /** Only this kind of card: a hand card ("action") or an item. */
+      readonly cardKind?: "action" | "item";
     }
   /** A boss shield (of this type, or any) is broken. */
   | { readonly on: "shieldBroken"; readonly damageType?: DamageType };
@@ -361,6 +363,8 @@ export interface AbilityCondition {
   readonly lifeAtMost?: number;
   /** true: only while enraged; false: only before. */
   readonly enraged?: boolean;
+  /** Only while the boss's shield of this type is still up (above 0). */
+  readonly shieldUp?: DamageType;
 }
 
 export interface BossAbilityDefinition {
@@ -371,6 +375,11 @@ export interface BossAbilityDefinition {
   readonly then: readonly AbilityAction[];
   /** Fires at most once per fight. `lifeAtMost` abilities always fire only once. */
   readonly once?: boolean;
+  /**
+   * A reaction fires at most once per hero per round (our rule), so a hero who plays several
+   * cards of a kind does not set it off again and again.
+   */
+  readonly limit?: "perHeroPerRound";
 }
 
 /**

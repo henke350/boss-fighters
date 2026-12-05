@@ -203,6 +203,28 @@
           "do": "enrage"
         }
       ]
+    },
+    {
+      "name": "Dive at the Archer",
+      "when": {
+        "on": "cardPlayed",
+        "damageType": "ranged"
+      },
+      "if": {
+        "position": "air"
+      },
+      "then": [
+        {
+          "do": "message",
+          "text": "The Ash Wyvern folds its wings and dives at the archer, trailing flames."
+        },
+        {
+          "do": "giveStatus",
+          "status": "fire",
+          "amount": 1,
+          "target": "active"
+        }
+      ]
     }
   ]
 }

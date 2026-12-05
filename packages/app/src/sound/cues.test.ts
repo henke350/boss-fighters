@@ -117,6 +117,13 @@ describe("sound cues", () => {
     expect(cuesFor(events).at(-1)).toEqual({ cue: "bossDefeated", at: 220 });
   });
 
+  it("a reaction has its own sound, falling back to the ability sound", () => {
+    const events: GameEvent[] = [
+      { type: "abilityTriggered", index: 2, name: "Spurned", reaction: true },
+    ];
+    expect(cuesFor(events)).toEqual([{ cue: "reaction", at: 0, fallback: "bossAbility" }]);
+  });
+
   it("poison, enrage, abilities and healing each have a sound", () => {
     const events: GameEvent[] = [
       { type: "bossDamaged", amount: 2, source: "poison", life: 10 },

@@ -132,3 +132,17 @@ it says, and is cancelled by Anti-Boss-3000. Plus:
 - Exact sound prompts and voice lines, in the style of the existing ones.
 - Where in the engine the once-per-round memory lives (it resets at round start).
 - All numbers are first guesses, to tune after the owner has played.
+
+## As built
+
+- "While it flies" and "while the shield is up" are conditions in the ability's existing `if`
+  block (`position: "air"` and the new `shieldUp`), not a separate `while` filter: the engine
+  already had `if` for exactly this. The trigger gained `cardKind`, and the ability gained
+  `limit: "perHeroPerRound"`.
+- The `abilityTriggered` event says `reaction: true` for a reaction, so the app plays the boss's
+  `reaction` sound (or its ability sound when it has none).
+- Using the Field Satchel item against the Glutton Cube takes away the Paralysis that Shiny!
+  just gave, because the reaction lands before the item's effect. Left as is: it is a fair way
+  around, and the players have to find it.
+- Voice lines: Adam, Harry, Bill, Lily, Callum and Daniel speak their boss's line; Charlotte
+  speaks the Succubus's line after the unmasking.

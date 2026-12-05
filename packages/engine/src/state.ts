@@ -369,4 +369,6 @@ export interface GameState {
   readonly reactionBlocks: number;
   /** Indices of boss abilities that may not fire again (once-only abilities that fired). */
   readonly abilitiesUsed: readonly number[];
+  /** Reactions limited to once per hero per round that fired this round, as `index:heroId`. */
+  readonly reactionsThisRound: readonly string[];
 }

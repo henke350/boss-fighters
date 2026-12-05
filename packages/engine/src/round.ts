@@ -51,6 +51,7 @@ export const ARENA_EVENTS: readonly ArenaState[] = [
  */
 export function beginRound(ctx: Ctx, round: number): void {
   ctx.s.round = round;
+  ctx.s.reactionsThisRound = [];
   ctx.emit({ type: "roundStarted", round });
 
   // Enrage starts at its round, before planning, so this round's attacks are already stronger.

@@ -241,6 +241,21 @@ heroFreed and acidBurn are its own cues; the die is the Djinn's `dice-roll.mp3`)
 | `cube-defeat.mp3`      | 3.0 s         | A giant jelly cube collapsing into a puddle: a long wet splatter, weapons clattering on stone, a few last bubbles, silence. Isolated sound effect, no music, no voice. |
 | `dungeon-ambience.mp3` | 20 s, looping | A damp dungeon corridor: slow water drips with a long echo, a faint wet squelching and bubbling somewhere close, no voices.                                            |
 
+## Boss reactions (one per boss)
+
+Cue `reaction`: the boss answers a card a hero just played (see
+`docs/superpowers/specs/2026-12-05-boss-reactions-design.md`). Each is named under its boss's
+`sounds` in the manifest. A boss without one plays its `bossAbility` sound.
+
+| File                         | Length | Prompt                                                                                                                                                                |
+| ---------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `golem-stone-recoil.mp3`     | 1.0 s  | A steel weapon bouncing hard off solid stone: a sharp ringing clang that judders and buzzes, then a short grinding scrape. Isolated sound effect, no music, no voice. |
+| `wyvern-dive-at-archer.mp3`  | 1.6 s  | A huge dragon folding its wings and diving fast: a rising rush of wind, then a burst of flame whooshing past. Isolated sound effect, no music, no voice.              |
+| `starnose-fresh-blood.mp3`   | 1.4 s  | A huge burrowing beast sniffing the air in short greedy snorts, then a low hungry rumble. Isolated sound effect, no music, no voice.                                  |
+| `succubus-spurned.mp3`       | 1.2 s  | A sharp offended gasp turned into a dark magical sting: a quick rising shimmer that snaps shut with a whip crack. Isolated sound effect, no music, no voice.          |
+| `djinn-no-card-counting.mp3` | 1.4 s  | A heavy fist slamming a wooden gambling table, coins and dice jumping and rattling, then a deep magical hum swelling. Isolated sound effect, no music, no voice.      |
+| `cube-shiny.mp3`             | 1.2 s  | A big block of jelly lunging forward with a wet slurp and closing around a small metal object with a sticky gulp. Isolated sound effect, no music, no voice.          |
+
 ## Attack cards (one sound per boss attack card)
 
 Each boss attack card has its own sound, played once per hero it hits, one after another. The

@@ -132,3 +132,10 @@ Attack phase where nothing more important happens.
 | `succubus-true-taunt-3.mp3`       | Succubus, true form | `taunt 3`               | Beg. It will not help, but beg.                                   | Charlotte |
 | `succubus-true-defeated.mp3`      | Succubus, true form | `defeated`              | This... is not... how it ends.                                    | Charlotte |
 | `succubus-true-heroes-fallen.mp3` | Succubus, true form | `heroesFallen`          | Now you are mine. All of you.                                     | Charlotte |
+| `golem-stone-recoil.mp3`          | Training Golem      | `Stone Recoil`          | Stone does not bend. Your arms do.                                | Adam      |
+| `wyvern-dive-at-archer.mp3`       | Ash Wyvern          | `Dive at the Archer`    | You shoot at me? Then burn!                                       | Harry     |
+| `starnose-fresh-blood.mp3`        | Old Starnose        | `Smells Fresh Blood`    | Sniff. Fresh blood. Over there.                                   | Bill      |
+| `succubus-spurned.mp3`            | Succubus            | `Spurned`               | Playing hard to get? I will make you pay for that.                | Lily      |
+| `djinn-no-card-counting.mp3`      | Gambler Djinn       | `No Card Counting!`     | No card counting in my house!                                     | Callum    |
+| `cube-shiny.mp3`                  | Glutton Cube        | `Shiny!`                | Ooh. Shiny. Mine.                                                 | Daniel    |
+| `succubus-true-spurned.mp3`       | Succubus, true form | `Spurned`               | Hide behind your shield. I will tear it away.                     | Charlotte |
