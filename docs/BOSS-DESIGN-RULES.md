@@ -39,8 +39,8 @@ place.
   says so with a `cardPlayed` or `shieldBroken` trigger. The players learn it by seeing it
   happen, so the screen names the reaction each time it fires. A good reaction has a way
   around it: wait, use another damage type, or spend an Anti-Boss-3000 on it. Example:
-  Cthulhu's Eldritch Backlash on every magic card. On 2026-12-05 Cthulhu was the only boss
-  with one; the other six still need theirs.
+  Cthulhu's Eldritch Backlash on every magic card. Every boss has one
+  since 2026-12-05; see `docs/superpowers/specs/2026-12-05-boss-reactions-design.md`.
 
 ## What every boss ships with
 
