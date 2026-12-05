@@ -95,6 +95,11 @@ const REJECTED: Record<RejectReason, string> = {
   lastRollFirst: "Roll the boss's last die first.",
 };
 
+/** End a line with a full stop, unless it already ends in one, a "!" or a "?" ("Shiny!"). */
+export function sentence(text: string): string {
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
 export function rejectionText(reason: RejectReason, game?: GameState): string {
   if (reason === "outOfReach" && game) return outOfReachText(game);
   return REJECTED[reason];
@@ -705,7 +710,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         tone: "good",
       };
     case "abilityTriggered":
-      return { text: `${boss}: ${event.name}.`, tone: "boss" };
+      return { text: sentence(`${boss}: ${event.name}`), tone: "boss" };
     case "abilityBlocked":
       return { text: `${event.name} is blocked and doesn't happen.`, tone: "good" };
     case "reactionBlockAdded":

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arenaEffects, chargeWhen, nextAttackText } from "./describe";
+import { arenaEffects, chargeWhen, nextAttackText, sentence } from "./describe";
 
 describe("next attack on a seat", () => {
   it("names the attack, or a question mark when the deck is reshuffled first", () => {
@@ -35,5 +35,14 @@ describe("what an arena event does, for the arena panel", () => {
     ]);
     expect(arenaEffects("Calm")).toEqual([{ text: "Nothing changes", tone: "calm" }]);
     expect(arenaEffects("No such event")).toEqual([]);
+  });
+});
+
+describe("a log line ends in one full stop", () => {
+  it("adds a full stop, but not after a name that ends in ! or ?", () => {
+    expect(sentence("Succubus: Spurned")).toBe("Succubus: Spurned.");
+    expect(sentence("Glutton Cube: Shiny!")).toBe("Glutton Cube: Shiny!");
+    expect(sentence("Who goes first?")).toBe("Who goes first?");
+    expect(sentence("Done.")).toBe("Done.");
   });
 });
