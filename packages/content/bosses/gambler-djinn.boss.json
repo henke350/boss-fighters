@@ -46,7 +46,8 @@
     {
       "name": "All In",
       "value": 6
-    }
+    },
+    { "name": "Ace up the Sleeve", "value": 6, "secret": true }
   ],
   "shields": {
     "fromRound": 2,

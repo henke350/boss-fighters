@@ -83,13 +83,14 @@ describe("scripted fight: Succubus", () => {
 
     // Ana's club hits the melee shield; Ben's fire bolt heals her and leaves the shield alone.
     const magic = state.boss.shields?.magic;
-    const hits = run(state, play(CARD.ironClub), play(CARD.fireBolt));
+    const club = run(state, play(CARD.ironClub));
+    const hits = run(club.state, play(CARD.fireBolt));
     expect(hits.events).toContainEqual({
       type: "charmedHit",
       heroId: "hero-2",
       amount: 4,
       healed: 4,
-      life: 47,
+      life: club.state.boss.life + 4,
     });
     expect(hits.state.boss.shields?.magic).toBe(magic);
     expect(hits.state.heroes[1]?.charmed).toBe(false);

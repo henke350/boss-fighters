@@ -46,6 +46,12 @@
     {
       "name": "Heartbreaker",
       "value": 7
+    },
+    {
+      "name": "Secret Admirer",
+      "value": 5,
+      "secret": true,
+      "effects": [{ "status": "panic", "amount": 1 }]
     }
   ],
   "shields": {

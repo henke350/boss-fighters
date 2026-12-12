@@ -452,6 +452,26 @@ Two-hero Ash Wyvern and Old Starnose stay just under 60% on Advanced, and four h
 Cthulhu just under 20% on Professionals; the bots play worse than people, so this was left.
 Every life scaling keeps Advanced at 100%, so a boss file's written life is its Advanced life.
 
+### New attacks (2026-12-12)
+
+Every boss got one locked or secret attack (docs/BOSS-DESIGN-RULES.md). Locked ones join the
+deck when the named ability fires.
+
+| Boss           | New attack                   | How it appears                    |
+| -------------- | ---------------------------- | --------------------------------- |
+| Training Golem | Rune Blast 6                 | Locked; Cracked Core (50% life)   |
+| Ash Wyvern     | Searing Ash 4, 2 Fire        | Locked; Ember Shower (50% life)   |
+| Cthulhu        | Song of the Stars 6, 1 Curse | Locked; The Stars Are Right (35%) |
+| Old Starnose   | Frenzied Digging 6, 1 Panic  | Locked; Choking Dust (50% life)   |
+| Glutton Cube   | Belly Flop 6, 1 Paralysis    | Locked; new ability Overfed (50%) |
+| Gambler Djinn  | Ace up the Sleeve 6          | Secret from the start             |
+| Succubus       | Secret Admirer 5, 1 Panic    | Secret from the start             |
+
+Bot wins afterwards, for 2 / 3 / 4 heroes (200 fights each), Beginners / Advanced /
+Professionals / Insane: Golem 100/100/51–69/13–20, Wyvern 93–97/57–67/21–35/5–9, Cthulhu
+96–100/66–74/15–30/5–7, Starnose 95–99/52–73/19–24/9–12, Cube 100/89–99/32–40/3–8, Djinn
+100/94–98/48–54/5–12, Succubus 99–100/68–87/42–50/5–6. All moved a few points harder at most.
+
 ## 19. Health in the app (our rule, off by default)
 
 The original keeps health on physical counters (rulebook p. 10), and so does this app unless the
