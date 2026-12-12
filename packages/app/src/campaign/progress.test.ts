@@ -39,7 +39,7 @@ describe("campaign progress", () => {
   it("starts at the first boss with nothing earned", () => {
     const save = freshSave(campaign);
     expect(save).toEqual({
-      campaignId: "the-five",
+      campaignId: "the-seven",
       next: 0,
       wins: [],
       group: [],
@@ -60,13 +60,13 @@ describe("campaign progress", () => {
 
   it("lists what the group has earned, newest first", () => {
     expect(earnedRewards(after(2), campaign).map((reward) => reward.title)).toEqual([
-      "First loot",
+      "Bronze loot",
       "Full kit",
     ]);
   });
 
   it("after a level-up reward every player has a new Hero card to scan", () => {
-    // Stage 3 (Ash Wyvern) rewards level 2.
+    // Stage 3 (Succubus) rewards level 2.
     expect(after(2).group).toEqual(GROUP);
     expect(after(3).group).toEqual([
       { name: "Ada", heroCardId: null, classCardId: 21 },
@@ -75,10 +75,10 @@ describe("campaign progress", () => {
   });
 
   it("is won after the last boss, and a further win changes nothing", () => {
-    const won = after(5);
-    expect(isWon(after(4), campaign)).toBe(false);
+    const won = after(7);
+    expect(isWon(after(6), campaign)).toBe(false);
     expect(isWon(won, campaign)).toBe(true);
-    expect(won.wins).toHaveLength(5);
+    expect(won.wins).toHaveLength(7);
     expect(recordWin(won, campaign, GROUP, 3)).toBe(won);
   });
 

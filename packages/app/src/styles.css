@@ -2873,11 +2873,19 @@ button.seat-choose:hover {
 }
 
 .campaign-decks ul,
-.reward-steps {
+.reward-steps,
+.reward-loot {
   margin: 0;
   padding-left: 1.2rem;
   display: grid;
   gap: 0.35rem;
+}
+
+/* The Loot cards a win unlocks, by star level. */
+.reward-loot-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--step-1);
 }
 
 /* After a campaign win: what to take from the box. */

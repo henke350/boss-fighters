@@ -87,7 +87,7 @@ gambling den background).
 
 ## Not included
 
-- The campaign: he is a single-fight boss. Adding him to "The Five" is a separate decision.
+- The campaign: he is a single-fight boss. He joined the campaign ("The Seven") on 2026-12-12.
 - A line for turning the dice down: the app can't tell "declined" from "not yet rolled" until the
   first card, and a line then would talk over the card.
 - Balance from real play: the numbers are untested at the table.

@@ -10,7 +10,7 @@ import gluttonCube from "../bosses/glutton-cube.boss.json";
 import oldStarnose from "../bosses/old-starnose.boss.json";
 import succubus from "../bosses/succubus.boss.json";
 import trainingGolem from "../bosses/training-golem.boss.json";
-import theFive from "../campaigns/the-five.campaign.json";
+import theSeven from "../campaigns/the-seven.campaign.json";
 import practiceCards from "../cards/practice.cards.json";
 import { loadBoss, loadCampaign, loadCards } from "./load";
 import type { CampaignDefinition } from "./schemas";
@@ -31,8 +31,8 @@ export const BUILT_IN_BOSSES: readonly BossDefinition[] = [
 /** Campaigns (our rule): the built-in bosses in a fixed order, each with a reward step. */
 export const BUILT_IN_CAMPAIGNS: readonly CampaignDefinition[] = [
   loadCampaign(
-    theFive,
-    "campaigns/the-five.campaign.json",
+    theSeven,
+    "campaigns/the-seven.campaign.json",
     BUILT_IN_BOSSES.map((boss) => boss.id),
   ),
 ];
