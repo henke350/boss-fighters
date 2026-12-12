@@ -71,7 +71,8 @@
   },
   "enrage": {
     "round": 6,
-    "attackBonus": 2
+    "attackBonus": 2,
+    "growth": 0.5
   },
   "abilities": [
     {

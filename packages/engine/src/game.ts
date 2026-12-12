@@ -62,6 +62,7 @@ export function createGame(options: NewGameOptions): GameState {
       shields: null,
       poison: 0,
       enraged: false,
+      enragedRound: null,
       position: "ground",
       grounded: false,
       guards: [],

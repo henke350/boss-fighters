@@ -415,8 +415,10 @@ function strengthenAttack(ctx: Ctx, heroId: string, by: number): void {
 export function enrage(ctx: Ctx): void {
   if (ctx.s.boss.enraged) return;
   ctx.s.boss.enraged = true;
+  ctx.s.boss.enragedRound = ctx.s.round;
   ctx.emit({ type: "bossEnraged", round: ctx.s.round });
-  const bonus = ctx.boss.enrage?.attackBonus ?? 0;
+  // Attacks already planned this round get the first round's bonus, scaled like the attacks.
+  const bonus = scaleByDifficulty(ctx, ctx.boss.enrage?.attackBonus ?? 0);
   if (bonus !== 0 && BEFORE_ATTACK.includes(ctx.s.phase)) {
     for (const hero of ctx.s.heroes) strengthenAttack(ctx, hero.id, bonus);
   }

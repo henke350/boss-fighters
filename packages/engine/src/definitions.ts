@@ -220,12 +220,17 @@ export interface BossDifficultyDefinition {
 
 /**
  * From a set round on, the boss is enraged and every attack gets stronger (rulebook p. 10, 13).
- * Mirrors the original's `_enrageRound` / `_enrageGain` (docs/ANALYSIS.md §5.2).
+ * Works like the original's enrage (docs/ANALYSIS.md §5.6, `BossVariant.GetEnrageGain`): the
+ * bonus is added to the attack's written value before the difficulty multiplier, and grows by
+ * `growth` for every round the boss has already been enraged. The original's bonus starts at 1
+ * and grows by `_enrageGain`; ours starts at `attackBonus`.
  */
 export interface BossEnrageDefinition {
   readonly round: number;
-  /** Added to every planned attack while enraged. */
+  /** Added to every planned attack while enraged, before difficulty scaling. */
   readonly attackBonus: number;
+  /** Added to the bonus for each round the boss has already been enraged. Default 0. */
+  readonly growth?: number;
 }
 
 /**

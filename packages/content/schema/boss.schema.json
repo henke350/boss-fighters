@@ -232,7 +232,12 @@
           "type": "integer",
           "minimum": -9007199254740991,
           "maximum": 9007199254740991,
-          "description": "Added to every attack while enraged."
+          "description": "Added to every attack while enraged, before difficulty scaling."
+        },
+        "growth": {
+          "description": "Added to the bonus for each round the boss has already been enraged, like the original's enrage gain. Default 0.",
+          "type": "number",
+          "minimum": 0
         }
       },
       "required": ["round", "attackBonus"],

@@ -568,7 +568,16 @@ export const bossFileSchema = z
     enrage: z
       .object({
         round: positive.describe("First round the boss is enraged."),
-        attackBonus: wholeNumber.describe("Added to every attack while enraged."),
+        attackBonus: wholeNumber.describe(
+          "Added to every attack while enraged, before difficulty scaling.",
+        ),
+        growth: z
+          .number()
+          .min(0)
+          .optional()
+          .describe(
+            "Added to the bonus for each round the boss has already been enraged, like the original's enrage gain. Default 0.",
+          ),
       })
       .strict()
       .optional(),

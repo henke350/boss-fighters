@@ -3,7 +3,7 @@
  * from the top of the attack deck; abilities can still change the numbers when the round starts.
  */
 import { scaleValue } from "./abilities";
-import { attacksOf, CHALLENGE_ATTACK_BONUS, enrageRound } from "./round";
+import { attacksOf, CHALLENGE_ATTACK_BONUS, enrageBonus, enrageRound } from "./round";
 import type { GameState } from "./state";
 
 export interface PreviewAttack {
@@ -17,9 +17,13 @@ export function previewAttacks(state: GameState): Record<string, PreviewAttack |
   const deck = [...state.boss.attackDeck];
   const nextRound = state.round + 1;
   const enrageAt = enrageRound(boss, state.rules);
-  const enraged = state.boss.enraged || (enrageAt !== undefined && nextRound >= enrageAt);
-  const bonus =
-    (enraged ? (boss.enrage?.attackBonus ?? 0) : 0) + CHALLENGE_ATTACK_BONUS[state.rules.challenge];
+  const enragedRound = state.boss.enraged
+    ? state.boss.enragedRound
+    : enrageAt !== undefined && nextRound >= enrageAt
+      ? nextRound
+      : null;
+  const enraged = enrageBonus(boss, enragedRound, nextRound);
+  const bonus = CHALLENGE_ATTACK_BONUS[state.rules.challenge];
 
   const preview: Record<string, PreviewAttack | null> = {};
   for (const hero of state.heroes) {
@@ -28,7 +32,8 @@ export function previewAttacks(state: GameState): Record<string, PreviewAttack |
     preview[hero.id] = attack
       ? {
           name: attack.name,
-          value: scaleValue(boss, state.difficulty, attack.value, state.bossStrength) + bonus,
+          value:
+            scaleValue(boss, state.difficulty, attack.value + enraged, state.bossStrength) + bonus,
         }
       : null;
   }
