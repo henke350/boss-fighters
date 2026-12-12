@@ -33,7 +33,13 @@ export function previewAttacks(state: GameState): Record<string, PreviewAttack |
       ? {
           name: attack.name,
           value:
-            scaleValue(boss, state.difficulty, attack.value + enraged, state.bossStrength) + bonus,
+            scaleValue(
+              boss,
+              state.difficulty,
+              attack.value + enraged,
+              state.bossStrength,
+              attack.difficulty ?? boss.difficulty,
+            ) + bonus,
         }
       : null;
   }

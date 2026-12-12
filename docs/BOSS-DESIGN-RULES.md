@@ -74,6 +74,10 @@ place.
   this round's shields again from the pools. Both follow the normal drawing rules, like the
   original app's `RedrawAttacks` and `RedrawShields` (2026-12-12). A new attack replaces any
   bonus the old one had.
+- **An attack can have its own scaling.** An attack with its own `difficulty` scales with it
+  instead of the boss's, as every attack does in the original app (2026-12-12). Example: an
+  attack that heals the boss can stay the same on every level with `{ base: 1, perLevel: 0 }`.
+  Without it the attack scales like the rest of the boss.
 
 ## What every boss ships with
 

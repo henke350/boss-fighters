@@ -3,7 +3,14 @@
  * confirm the end of phases 4–7 with the check mark.
  */
 import { castDraft } from "immer";
-import { broodBites, changeStatus, checkAbilities, enrage, scaleByDifficulty } from "./abilities";
+import {
+  broodBites,
+  changeStatus,
+  checkAbilities,
+  enrage,
+  scaleAttack,
+  scaleByDifficulty,
+} from "./abilities";
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import { attacksOf, fullAttackDeck } from "./attackdeck";
@@ -248,7 +255,8 @@ function planAttack(ctx: Ctx, heroId: string, index: number) {
   const effects = attack.effects ?? [];
   const enraged = enrageBonus(ctx.boss, boss.enraged ? boss.enragedRound : null, ctx.s.round);
   const value =
-    scaleByDifficulty(ctx, attack.value + enraged) + CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
+    scaleAttack(ctx, attack, attack.value + enraged) +
+    CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
   const heal = attack.heal === undefined ? {} : { heal: attack.heal };
   ctx.s.plannedAttacks[heroId] = { name: attack.name, value, effects: castDraft(effects), ...heal };
   return { name: attack.name, value, effects, ...heal };

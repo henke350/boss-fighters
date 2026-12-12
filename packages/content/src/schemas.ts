@@ -251,6 +251,21 @@ export const bossAttackSchema = z
       .optional()
       .describe("Life the boss regains when this attack hits, never above its starting life."),
     copies: positive.optional().describe("Copies of this attack in the attack deck. Default 1."),
+    difficulty: z
+      .object({
+        base: z.number().positive().describe("Factor at Beginners (level 0)."),
+        perLevel: z
+          .number()
+          .min(0)
+          .describe(
+            "Added to the factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6.",
+          ),
+      })
+      .strict()
+      .optional()
+      .describe(
+        "This attack's own scaling, used instead of the boss's difficulty: value × (base + steps × perLevel), rounded. { base: 1, perLevel: 0 } keeps it the same on every level. Leave out to use the boss's scaling.",
+      ),
   })
   .strict();
 
