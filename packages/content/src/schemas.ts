@@ -280,6 +280,12 @@ export const bossShieldSchema = z
       .boolean()
       .optional()
       .describe("true: damage beyond a breaking shield is lost. Default false: it hits the boss."),
+    persistent: z
+      .boolean()
+      .optional()
+      .describe(
+        "true: a damaged shield keeps its remaining value into the next round; only a broken one is raised fresh. Default false: shields are renewed every round.",
+      ),
   })
   .strict();
 

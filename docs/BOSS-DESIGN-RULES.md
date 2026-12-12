@@ -32,6 +32,10 @@ place.
 - **A special surprise late in the fight.** Every boss has one unique surprise it unleashes
   during the battle, the way the original's Soul Huntress comes back from the dead just when
   you think you have won (2026-12-04). See `docs/superpowers/specs/2026-12-04-boss-surprises-design.md`.
+- **Shields can keep their damage.** A boss file may set `shields.persistent: true`: a shield
+  still standing keeps its remaining value into the next round, and only a broken one is raised
+  fresh. Default off, shields renew every round. Source: the original app's
+  `BossShield._persistent` flag (docs/ANALYSIS.md) (2026-12-12).
 - **Taunts.** Every boss says taunting things (2026-12-03).
 - **Reactions to the players.** Every boss reacts directly to what the players do, so the
   players have to work out how to avoid it (2026-12-05). A reaction fires when a hero plays a
