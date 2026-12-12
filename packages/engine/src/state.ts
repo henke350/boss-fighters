@@ -362,6 +362,10 @@ export interface GameState {
     readonly heals: boolean;
     /** The hero chosen for this card's last choice; "this Hero" on the card means them. */
     readonly chosenHeroId: string | null;
+    /** A boss reaction made this card weaker by this much (weakenCard). */
+    readonly weakenedBy?: number;
+    /** A boss reaction stopped this card's effects (denyCard). */
+    readonly denied?: boolean;
   } | null;
   /** A hero who was given an action by a card and takes it as soon as that card is done. */
   readonly grantedTurn: string | null;

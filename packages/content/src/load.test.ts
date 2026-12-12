@@ -56,6 +56,15 @@ describe("boss file validation", () => {
     expect(message).toContain("life.base");
   });
 
+  it("only lets a card reaction weaken or deny the card", () => {
+    const ability = (when: object) => ({
+      ...validBoss,
+      abilities: [{ name: "Spoilsport", when, then: [{ do: "denyCard" }] }],
+    });
+    expect(() => loadBoss(ability({ on: "cardPlayed" }))).not.toThrow();
+    expect(errorOf(() => loadBoss(ability({ on: "roundStart" })))).toContain("denyCard");
+  });
+
   it("rejects bad ids, empty attack lists and unknown fields", () => {
     expect(errorOf(() => loadBoss({ ...validBoss, id: "Big Boss" }))).toContain("lowercase");
     expect(errorOf(() => loadBoss({ ...validBoss, attacks: [] }))).toContain("attacks");

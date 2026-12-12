@@ -711,6 +711,13 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "abilityTriggered":
       return { text: sentence(`${boss}: ${event.name}`), tone: "boss" };
+    case "cardWeakened":
+      return {
+        text: `${card(event.cardId)} is ${event.amount} weaker this time.`,
+        tone: "boss",
+      };
+    case "cardDenied":
+      return { text: `${card(event.cardId)} does nothing this time.`, tone: "boss" };
     case "abilityBlocked":
       return { text: `${event.name} is blocked and doesn't happen.`, tone: "good" };
     case "reactionBlockAdded":

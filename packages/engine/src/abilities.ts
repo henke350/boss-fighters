@@ -284,6 +284,25 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       }
       return;
     }
+    case "weakenCard": {
+      const card = ctx.s.currentCard;
+      if (!card || card.denied) return;
+      card.weakenedBy = (card.weakenedBy ?? 0) + action.amount;
+      ctx.emit({
+        type: "cardWeakened",
+        heroId: card.heroId,
+        cardId: card.cardId,
+        amount: action.amount,
+      });
+      return;
+    }
+    case "denyCard": {
+      const card = ctx.s.currentCard;
+      if (!card || card.denied) return;
+      card.denied = true;
+      ctx.emit({ type: "cardDenied", heroId: card.heroId, cardId: card.cardId });
+      return;
+    }
     default: {
       const unhandled: never = action;
       throw new Error(`Unhandled boss ability action: ${JSON.stringify(unhandled)}`);

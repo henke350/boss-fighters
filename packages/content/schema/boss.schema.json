@@ -419,6 +419,35 @@
                   "properties": {
                     "do": {
                       "type": "string",
+                      "const": "weakenCard"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": ["do", "amount"],
+                  "additionalProperties": false,
+                  "description": "Only in a cardPlayed reaction: the card's Attacks, Supports, Protection and heals are this much weaker (not below 0)."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "denyCard"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "Only in a cardPlayed reaction: the card does nothing. The card and the Action are still spent."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
                       "const": "healBoss"
                     },
                     "amount": {

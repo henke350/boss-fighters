@@ -47,7 +47,7 @@ chose to do, the screen names it every time it fires, and there is always a way 
 | Training Golem | **Stone Recoil**       | A hero plays a melee Attack while the melee shield is still up | That hero takes 1 damage                      | Break the melee shield first, or hit with ranged or magic     |
 | Ash Wyvern     | **Dive at the Archer** | A hero plays a ranged Attack while it flies                    | That hero gets 1 Fire                         | Shoot it once it has landed, or use magic in the air          |
 | Old Starnose   | **Smells Fresh Blood** | A hero plays a card that heals                                 | Its attack on that hero this round rises by 2 | Heal when your attack is small or you have Protection ready   |
-| Succubus       | **Spurned**            | A hero plays a Protection card                                 | Her attack on that hero this round rises by 2 | Block big, or let a hero she isn't attacking stay open        |
+| Succubus       | **Spurned**            | A hero plays a Protection card                                 | That Protection card is 2 weaker (2026-12-12) | Block big, or let a hero she isn't attacking stay open        |
 | Gambler Djinn  | **No Card Counting!**  | A hero plays a card that draws cards                           | Every shield gets +1                          | Draw less, or draw in a round you don't mean to break shields |
 | Glutton Cube   | **Shiny!**             | A hero uses an Item                                            | That hero gets 1 Paralysis                    | Use items early, or when Paralysis costs you least            |
 
@@ -69,7 +69,9 @@ Messages (the text shown when it fires; the owner may reword):
   flames."
 - Smells Fresh Blood: "Old Starnose sniffs the air. It smells fresh blood, and turns towards the
   healer."
-- Spurned: "Playing hard to get? The Succubus pouts, and means to hit you harder."
+- Spurned: "Playing hard to get? The Succubus pouts, and her kiss melts your guard. This
+  Protection is 2 weaker." (Until 2026-12-12 Spurned raised her attack by 2 instead; it now
+  weakens the card itself, so the players see what she did to it.)
 - No Card Counting!: "The Djinn slams the table. No card counting in my house! Every shield
   grows."
 - Shiny!: "Something shiny! The cube lunges at it and catches the hero in its jelly."
