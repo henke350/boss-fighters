@@ -192,8 +192,8 @@ export interface BossShieldDefinition {
 /**
  * How attack and shield values scale with the difficulty level:
  * value × (base + level × perLevel), rounded, at least 1. Mirrors the original app's
- * `_scaleBase` / `_scaleDifficultyFactor` fields (docs/ANALYSIS.md §5.2, §7; the formula is
- * inferred, not confirmed). Without it, values are used as written at every level.
+ * `_scaleBase` / `_scaleDifficultyFactor` fields (docs/ANALYSIS.md §5.6 confirms the formula).
+ * Without it, values are used as written at every level.
  */
 export interface BossDifficultyDefinition {
   readonly base: number;
@@ -426,8 +426,19 @@ export type BossLastStandDefinition =
 export interface BossDefinition {
   readonly id: string;
   readonly name: string;
-  /** Boss life = base + perHero × number of heroes. */
-  readonly life: { readonly base: number; readonly perHero?: number };
+  /**
+   * Boss life = (base + perHero × number of heroes) × the difficulty factor, rounded. Without
+   * `difficulty` the boss has the same life at every level.
+   */
+  readonly life: {
+    readonly base: number;
+    readonly perHero?: number;
+    /**
+     * How life scales with the difficulty level: × (base + level × perLevel). The original app
+     * scales boss life by difficulty the same way (docs/ANALYSIS.md §5.6, `BossVariant.GetFullLp`).
+     */
+    readonly difficulty?: BossDifficultyDefinition;
+  };
   /**
    * Each round, every hero gets one attack drawn from a shuffled deck built from this list.
    * The deck reshuffles when empty. (How the original assigns attacks is an open question,

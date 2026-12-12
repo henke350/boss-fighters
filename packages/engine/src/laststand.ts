@@ -14,7 +14,7 @@
  * The damage left on the card that brought the boss to 0 is lost. The app never ends a fight as
  * lost by itself, so after the explosion the fight is won; the players give up if everyone fell.
  */
-import { enrage, scaleByDifficulty } from "./abilities";
+import { enrage, lifeFactor, scaleByDifficulty } from "./abilities";
 import { damageHero, endFight, reject, type Ctx } from "./context";
 import { releaseFromHalf, splitCube } from "./cube";
 import type { DamageType } from "./definitions";
@@ -47,9 +47,13 @@ export function meltingDown(boss: Pick<BossState, "lastStand">): boolean {
   return boss.lastStand?.kind === "meltdown";
 }
 
-/** Life "per hero", scaled the way boss life is: boss strength, then Glass Boss halves it. */
+/**
+ * Life "per hero", scaled the way boss life is: difficulty and boss strength, then Glass Boss
+ * halves it.
+ */
 function lifeFor(ctx: Ctx, perHero: number): number {
-  const full = Math.max(1, Math.round(perHero * ctx.s.heroes.length * ctx.s.bossStrength));
+  const factor = lifeFactor(ctx.boss, ctx.s.difficulty) * ctx.s.bossStrength;
+  const full = Math.max(1, Math.round(perHero * ctx.s.heroes.length * factor));
   return ctx.s.rules.challenge === "glassBoss" ? Math.ceil(full / 2) : full;
 }
 

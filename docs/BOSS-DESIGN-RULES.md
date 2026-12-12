@@ -41,6 +41,10 @@ place.
   around it: wait, use another damage type, or spend an Anti-Boss-3000 on it. Example:
   Cthulhu's Eldritch Backlash on every magic card. Every boss has one
   since 2026-12-05; see `docs/superpowers/specs/2026-12-05-boss-reactions-design.md`.
+- **Difficulty changes boss life too.** The level chosen before the fight scales the boss's life
+  as well as its attacks and shields, as in the original app (2026-12-12). The boss file says how
+  with `life.difficulty`; the first guess for every boss is 90%, 100%, 110% and 120% of the
+  written life from Beginners to Insane, so Advanced keeps the written life.
 
 ## What every boss ships with
 
