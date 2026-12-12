@@ -41,6 +41,12 @@ place.
   around it: wait, use another damage type, or spend an Anti-Boss-3000 on it. Example:
   Cthulhu's Eldritch Backlash on every magic card. Every boss has one
   since 2026-12-05; see `docs/superpowers/specs/2026-12-05-boss-reactions-design.md`.
+- **A reaction can change the card.** A `cardPlayed` reaction fires before the card does
+  anything, so it can weaken the card (`weakenCard`: every Attack, Support, Protection and heal
+  on it is that much weaker) or stop it (`denyCard`: the card does nothing, but it and the
+  Action are spent), like the original app's `DenyCard` (2026-12-12). The screen says what
+  happened to the card. Use `denyCard` sparingly: losing a whole card stings, so it needs a
+  clear way around it. Example: the Succubus's Spurned makes a Protection card 2 weaker.
 - **Difficulty changes boss life too.** The level chosen before the fight scales the boss's life
   as well as its attacks and shields, as in the original app (2026-12-12). The boss file says how
   with `life.difficulty`; the first guess for every boss is 90%, 100%, 110% and 120% of the

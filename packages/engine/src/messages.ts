@@ -417,6 +417,15 @@ export type GameEvent =
       readonly reaction?: boolean;
     }
   | { readonly type: "abilityBlocked"; readonly index: number; readonly name: string }
+  /** A boss reaction weakened the card being played. */
+  | {
+      readonly type: "cardWeakened";
+      readonly heroId: string;
+      readonly cardId: number;
+      readonly amount: number;
+    }
+  /** A boss reaction stopped the card being played: it does nothing. */
+  | { readonly type: "cardDenied"; readonly heroId: string; readonly cardId: number }
   | { readonly type: "reactionBlockAdded"; readonly heroId: string; readonly total: number }
   | { readonly type: "bossMessage"; readonly text: string }
   | { readonly type: "bossHealed"; readonly amount: number; readonly life: number }

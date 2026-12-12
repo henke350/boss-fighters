@@ -157,12 +157,11 @@
       "then": [
         {
           "do": "message",
-          "text": "Playing hard to get? The Succubus pouts, and means to hit you harder."
+          "text": "Playing hard to get? The Succubus pouts, and her kiss melts your guard. This Protection is 2 weaker."
         },
         {
-          "do": "strengthenAttacks",
-          "amount": 2,
-          "target": "active"
+          "do": "weakenCard",
+          "amount": 2
         }
       ]
     }

@@ -258,6 +258,16 @@ export type AbilityTrigger =
 export type AbilityAction =
   /** Text shown to the players, e.g. special rules they resolve on the table. */
   | { readonly do: "message"; readonly text: string }
+  /**
+   * Only in a `cardPlayed` reaction: every Attack, Support, Protection and heal on the card the
+   * boss reacts to is this much weaker (never below 0). Our rule.
+   */
+  | { readonly do: "weakenCard"; readonly amount: number }
+  /**
+   * Only in a `cardPlayed` reaction: the card the boss reacts to does nothing. The card and the
+   * Action are still spent. Mirrors the original app's `DenyCard` trigger action (ANALYSIS §5.2).
+   */
+  | { readonly do: "denyCard" }
   /** The boss regains life, never above its starting life. */
   | { readonly do: "healBoss"; readonly amount: number }
   /** Adds to a boss shield (or all three), even outside the Shield phase. */

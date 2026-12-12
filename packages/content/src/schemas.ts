@@ -336,6 +336,18 @@ export const abilityTriggerSchema = z
 export const abilityActionSchema = z
   .discriminatedUnion("do", [
     z.object({ do: z.literal("message"), text: z.string().min(1) }).strict(),
+    z
+      .object({ do: z.literal("weakenCard"), amount: positive })
+      .strict()
+      .describe(
+        "Only in a cardPlayed reaction: the card's Attacks, Supports, Protection and heals are this much weaker (not below 0).",
+      ),
+    z
+      .object({ do: z.literal("denyCard") })
+      .strict()
+      .describe(
+        "Only in a cardPlayed reaction: the card does nothing. The card and the Action are still spent.",
+      ),
     z.object({ do: z.literal("healBoss"), amount: positive }).strict(),
     z
       .object({
@@ -496,7 +508,13 @@ export const bossAbilitySchema = z
       .optional()
       .describe("A reaction fires at most once per hero per round."),
   })
-  .strict();
+  .strict()
+  .refine(
+    (ability) =>
+      ability.when.on === "cardPlayed" ||
+      ability.then.every((action) => action.do !== "weakenCard" && action.do !== "denyCard"),
+    { message: "weakenCard and denyCard only work in a cardPlayed reaction.", path: ["then"] },
+  );
 
 export const bossFileSchema = z
   .object({

@@ -148,15 +148,23 @@ describe("Old Starnose: Smells Fresh Blood", () => {
 });
 
 describe("Succubus: Spurned", () => {
-  it("hits a hero who blocks 2 harder, once per hero per round, and again next round", () => {
+  it("weakens a hero's Protection by 2, once per hero per round, and again next round", () => {
     const state = fight("succubus");
     const before = attackOn(state, "hero-1");
     const blocked = playCard(state, CARD.towerShield);
     expect(fired(blocked.events, "Spurned")).toBe(true);
-    // The planned attack already counts the Tower Shield's 3 Protection.
-    expect(attackOn(blocked.state, "hero-1")).toBe(before + 2 - 3);
+    expect(blocked.events).toContainEqual({
+      type: "cardWeakened",
+      heroId: "hero-1",
+      cardId: CARD.towerShield,
+      amount: 2,
+    });
+    // The Tower Shield's 3 Protection, 2 weaker: it blocks only 1.
+    expect(attackOn(blocked.state, "hero-1")).toBe(before - 1);
     const twice = playCard(run(blocked.state, pass).state, CARD.towerShield);
     expect(fired(twice.events, "Spurned")).toBe(false);
+    // The second Tower Shield of the round blocks its full 3.
+    expect(attackOn(twice.state, "hero-1")).toBe(before - 1 - 3);
 
     const next = nextRound(blocked.state);
     expect(fired(playCard(next, CARD.towerShield).events, "Spurned")).toBe(true);

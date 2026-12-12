@@ -3,7 +3,13 @@ import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
 import { broodStanding, damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
-import { STATUS_KINDS, type CardDefinition, type CardEffect, type DamageType } from "./definitions";
+import {
+  STATUS_KINDS,
+  type CardDefinition,
+  type CardEffect,
+  type DamageType,
+  type ValueDef,
+} from "./definitions";
 import { afterCardOnCube } from "./cube";
 import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
 import { awaitingLastRoll, meltingDown, splitInTwo, unsealLastStand } from "./laststand";
@@ -64,6 +70,9 @@ export function playCard(ctx: Ctx, cardId: number): void {
     changeStatus(ctx, hero.id, "panic", -1);
   }
   checkAbilities(ctx, { on: "cardPlayed", card });
+  // A reaction may have denied the card before it does anything.
+  // (A weakened card loses the amount as each effect resolves, see cardAmount.)
+  if (ctx.s.currentCard?.denied) effects = [];
   resolveEffects(ctx, hero.id, cardId, effects);
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
     afterCardOnCube(ctx, hero.id, cardId);
@@ -141,19 +150,14 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
     // Protection reduces the boss attack against the chosen hero, never below 0 (p. 7).
     const planned = ctx.s.plannedAttacks[targetId];
     if (planned) {
-      const by = Math.min(resolveValue(ctx, effect.amount, heroId), planned.value);
+      const by = Math.min(cardAmount(ctx, effect.amount, heroId), planned.value);
       planned.value -= by;
       ctx.emit({ type: "attackReduced", heroId: targetId, by, remaining: planned.value });
     }
   } else if (effect?.kind === "heal") {
-    ctx.emit({
-      type: "instruction",
-      heroId,
-      kind: "heal",
-      amount: effect.amount,
-      target: "chosen",
-    });
-    changeHealth(ctx, targetId, effect.amount);
+    const amount = cardAmount(ctx, effect.amount, heroId);
+    ctx.emit({ type: "instruction", heroId, kind: "heal", amount, target: "chosen" });
+    changeHealth(ctx, targetId, amount);
   } else if (effect?.kind === "cureStatus") {
     cureStatus(ctx, targetId, effect.amount);
   } else if (effect?.kind === "grantAction") {
@@ -221,6 +225,15 @@ function finishAction(ctx: Ctx, heroId: string): void {
     }
   }
   startAttackPhase(ctx);
+}
+
+/**
+ * An amount printed on the card being played, less what a boss reaction weakened it by
+ * (weakenCard), never below 0.
+ */
+function cardAmount(ctx: Ctx, value: ValueDef, heroId: string): number {
+  const weakenedBy = ctx.s.currentCard?.weakenedBy ?? 0;
+  return Math.max(0, resolveValue(ctx, value, heroId) - weakenedBy);
 }
 
 /** Resolve card effects in order (p. 6). Pauses at an effect that needs the players to choose. */
@@ -316,7 +329,7 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
     case "attack": {
       const amount = Math.max(
         0,
-        resolveValue(ctx, effect.amount, heroId) +
+        cardAmount(ctx, effect.amount, heroId) +
           bonusFor(ctx, effect.damageType) +
           combo(ctx, heroId, effect.damageType) +
           boost(ctx, heroId),
@@ -337,7 +350,7 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
       }
       const amount = Math.max(
         0,
-        resolveValue(ctx, effect.amount, heroId) + bonusFor(ctx, effect.damageType),
+        cardAmount(ctx, effect.amount, heroId) + bonusFor(ctx, effect.damageType),
       );
       hitBoss(ctx, heroId, effect.damageType, amount);
       return;
@@ -350,14 +363,10 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
       return;
     }
     case "heal":
-    case "draw":
-      ctx.emit({
-        type: "instruction",
-        heroId,
-        kind: effect.kind,
-        amount: effect.amount,
-        target: effect.target,
-      });
+    case "draw": {
+      const amount =
+        effect.kind === "heal" ? cardAmount(ctx, effect.amount, heroId) : effect.amount;
+      ctx.emit({ type: "instruction", heroId, kind: effect.kind, amount, target: effect.target });
       if (effect.kind === "heal") {
         // A heal for a hero of choice is handled in chooseHero when health is in the app.
         const healed =
@@ -366,9 +375,10 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
             : effect.target === "self"
               ? [heroId]
               : [];
-        for (const id of healed) changeHealth(ctx, id, effect.amount);
+        for (const id of healed) changeHealth(ctx, id, amount);
       }
       return;
+    }
     case "loseHealth":
       ctx.emit({
         type: "instruction",
