@@ -49,8 +49,12 @@ place.
   clear way around it. Example: the Succubus's Spurned makes a Protection card 2 weaker.
 - **Difficulty changes boss life too.** The level chosen before the fight scales the boss's life
   as well as its attacks and shields, as in the original app (2026-12-12). The boss file says how
-  with `life.difficulty`; the first guess for every boss is 90%, 100%, 110% and 120% of the
+  with `life.difficulty`; the first guess for every boss is 90%, 100%, 110% and 116% of the
   written life from Beginners to Insane, so Advanced keeps the written life.
+- **Difficulty goes up in uneven steps.** Beginners, Advanced and Professionals are one full
+  step apart, and Insane is only 0.6 of a step above Professionals, in the proportions of the
+  original app's difficulty values 0.2, 0.7, 1.2 and 1.5 (2026-12-12). Every boss's `perLevel`
+  (for attacks, shields and life) counts per step: 0, 1, 2 and 2.6 steps.
 - **Shields are drawn from a pool.** Each damage type the boss guards has a pool of shield
   values, and each round draws one, like the original app (2026-12-12). No value repeats until
   the pool is used up, so the group has to look at the shields every round before choosing where
