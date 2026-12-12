@@ -4,8 +4,8 @@
   "name": "Ash Wyvern",
   "life": {
     "base": 2,
-    "perHero": 21,
-    "difficulty": { "base": 0.9, "perLevel": 0.1 }
+    "perHero": 16,
+    "difficulty": { "base": 0.95, "perLevel": 0.05 }
   },
   "attacks": [
     {
@@ -56,7 +56,7 @@
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.175
+    "perLevel": 0.15
   },
   "enrage": {
     "round": 6,

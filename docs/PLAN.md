@@ -417,6 +417,41 @@ Wins after the pass, for 2 / 3 / 4 heroes (300 fights each):
 Every ability is now seen in most fights at every group size (Cthulhu's dive: 95% or more), except
 Tentacles Regrow (under 10%: the bots rarely break his melee shield).
 
+### Second pass (2026-12-12)
+
+After the life scaling, shield pools and growing enrage from the original app went in, several
+bosses had drifted off the targets (200 fights each; wins for 2 / 3 / 4 heroes): Ash Wyvern won
+only 78–84% on Beginners and 17–20% on Advanced; Cthulhu, Old Starnose and the Succubus won 4–19%
+on Professionals; the Gambler Djinn won 49–66% on Insane. Copying the original app's own
+difficulty spread (life 96–135%, attacks 85–114%) made things worse, so each boss was tuned on
+its own instead.
+
+| Boss           | Change                                                                                               |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| Training Golem | Life scaling 0.85 + 0.15 per step (was 0.9 + 0.1); shields +2 per extra hero (was +1).               |
+| Succubus       | Attack and shield `perLevel` 0.175 → 0.125.                                                          |
+| Ash Wyvern     | Life per hero 21 → 16; life scaling 0.95 + 0.05 per step; attack and shield `perLevel` 0.175 → 0.15. |
+| Old Starnose   | Attack and shield `perLevel` 0.15 → 0.1.                                                             |
+| Cthulhu        | Life per hero 19 → 18; life scaling 0.95 + 0.05 per step.                                            |
+| Gambler Djinn  | Life per hero 22 → 24; life scaling 0.8 + 0.2 per step.                                              |
+| Glutton Cube   | Shields +2 per extra hero (was +1).                                                                  |
+
+Wins after the second pass, for 2 / 3 / 4 heroes (200 fights each):
+
+| Boss           | Beginners       | Advanced       | Professionals | Insane       |
+| -------------- | --------------- | -------------- | ------------- | ------------ |
+| Training Golem | 100 / 100 / 100 | 99 / 100 / 100 | 67 / 55 / 67  | 18 / 15 / 24 |
+| Succubus       | 100 / 100 / 100 | 79 / 81 / 84   | 50 / 56 / 50  | 8 / 7 / 6    |
+| Gambler Djinn  | 100 / 100 / 100 | 95 / 97 / 100  | 53 / 56 / 60  | 10 / 14 / 15 |
+| Glutton Cube   | 100 / 100 / 100 | 95 / 99 / 100  | 50 / 52 / 58  | 15 / 11 / 9  |
+| Ash Wyvern     | 94 / 98 / 99    | 57 / 68 / 65   | 35 / 25 / 29  | 14 / 5 / 9   |
+| Old Starnose   | 97 / 98 / 100   | 55 / 74 / 78   | 27 / 22 / 29  | 15 / 13 / 15 |
+| Cthulhu        | 94 / 100 / 100  | 73 / 80 / 75   | 42 / 27 / 18  | 14 / 10 / 7  |
+
+Two-hero Ash Wyvern and Old Starnose stay just under 60% on Advanced, and four heroes against
+Cthulhu just under 20% on Professionals; the bots play worse than people, so this was left.
+Every life scaling keeps Advanced at 100%, so a boss file's written life is its Advanced life.
+
 ## 19. Health in the app (our rule, off by default)
 
 The original keeps health on physical counters (rulebook p. 10), and so does this app unless the

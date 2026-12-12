@@ -4,8 +4,8 @@
   "name": "Cthulhu",
   "life": {
     "base": 4,
-    "perHero": 19,
-    "difficulty": { "base": 0.9, "perLevel": 0.1 }
+    "perHero": 18,
+    "difficulty": { "base": 0.95, "perLevel": 0.05 }
   },
   "attacks": [
     {

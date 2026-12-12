@@ -55,7 +55,7 @@
       "ranged": [3, 4, 5],
       "magic": [3, 4, 5]
     },
-    "perExtraHero": 1
+    "perExtraHero": 2
   },
   "difficulty": {
     "base": 0.8,

@@ -59,7 +59,7 @@
   },
   "difficulty": {
     "base": 0.8,
-    "perLevel": 0.175
+    "perLevel": 0.125
   },
   "enrage": {
     "round": 6,
