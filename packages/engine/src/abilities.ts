@@ -29,6 +29,7 @@ import { offerDice } from "./dice";
 import { awaitingLastRoll, meltingDown, splitInTwo } from "./laststand";
 import { fullAttackDeck } from "./attackdeck";
 import { nextInt, shuffle } from "./rng";
+import { raiseShields, redrawAttack } from "./round";
 import type { RoundPhase } from "./state";
 
 /** A moment at which boss abilities are checked. */
@@ -159,6 +160,16 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       for (const heroId of targets(ctx, action.target)) {
         strengthenAttack(ctx, heroId, action.amount);
       }
+      return;
+    case "redrawAttack":
+      if (!BEFORE_ATTACK.includes(ctx.s.phase)) return;
+      for (const heroId of targets(ctx, action.target)) {
+        redrawAttack(ctx, heroId);
+      }
+      return;
+    case "redrawShields":
+      if (!boss.shields || !ctx.boss.shields) return;
+      raiseShields(ctx);
       return;
     case "giveStatus":
       for (const heroId of targets(ctx, action.target)) {

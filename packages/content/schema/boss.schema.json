@@ -524,6 +524,35 @@
                   "properties": {
                     "do": {
                       "type": "string",
+                      "const": "redrawAttack"
+                    },
+                    "target": {
+                      "type": "string",
+                      "enum": ["active", "all", "random", "hunted"],
+                      "description": "active: the hero whose action set it off (random if nobody is acting); all; random: one hero; hunted: the boss's prey this round."
+                    }
+                  },
+                  "required": ["do", "target"],
+                  "additionalProperties": false,
+                  "description": "Before the Attack phase: the target heroes' attacks this round go back and each gets a new one from the attack deck."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "redrawShields"
+                    }
+                  },
+                  "required": ["do"],
+                  "additionalProperties": false,
+                  "description": "The boss raises this round's shields again from scratch. Nothing without shields."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
                       "const": "giveStatus"
                     },
                     "status": {

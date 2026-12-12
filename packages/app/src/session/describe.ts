@@ -357,6 +357,14 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
         tone: "boss",
       };
     }
+    case "attackRedrawn": {
+      const status = event.effects.length ? `, plus ${statusList(event.effects)}` : "";
+      const extra = status + (event.heal ? `, and it heals ${event.heal}` : "");
+      return {
+        text: `${boss} changes its mind and aims ${event.name} (${event.value}${extra}) at ${hero(event.heroId)} instead.`,
+        tone: "boss",
+      };
+    }
     case "shieldsRaised": {
       if (veiled) return { text: `${boss} raises shields nobody can read.`, tone: "boss" };
       const s = event.shields;

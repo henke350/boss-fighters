@@ -305,6 +305,17 @@ export type AbilityAction =
     }
   /** Adds damage to this round's planned attacks against the target heroes. */
   | { readonly do: "strengthenAttacks"; readonly amount: number; readonly target: AbilityTarget }
+  /**
+   * Before the Attack phase: the target heroes' planned attacks go back and each gets a new one,
+   * drawn from the attack deck like in the Planning phase. Mirrors the original app's
+   * `RedrawAttacks` (docs/ANALYSIS.md §5.2).
+   */
+  | { readonly do: "redrawAttack"; readonly target: AbilityTarget }
+  /**
+   * This round's shields are raised again from scratch, like in the Shield phase. Nothing happens
+   * in a round without shields. Mirrors the original app's `RedrawShields`.
+   */
+  | { readonly do: "redrawShields" }
   /** Gives the target heroes status tokens. */
   | {
       readonly do: "giveStatus";

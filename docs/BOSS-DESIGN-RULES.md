@@ -69,6 +69,11 @@ place.
   the pool is used up, so the group has to look at the shields every round before choosing where
   to hit. The first pools are the old value ± 1, for example `[4, 5, 6]`. A type the boss doesn't
   guard stays `0`, and the Training Golem keeps fixed shields so new players learn the rule first.
+- **An ability can redraw.** `redrawAttack` (with a target, before the Attack phase) sends the
+  targeted heroes' attacks back and draws new ones from the attack deck; `redrawShields` raises
+  this round's shields again from the pools. Both follow the normal drawing rules, like the
+  original app's `RedrawAttacks` and `RedrawShields` (2026-12-12). A new attack replaces any
+  bonus the old one had.
 
 ## What every boss ships with
 

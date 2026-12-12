@@ -371,6 +371,18 @@ export const abilityActionSchema = z
       .strict()
       .describe("Adds damage to this round's attacks against the target heroes."),
     z
+      .object({ do: z.literal("redrawAttack"), target: abilityTargetSchema })
+      .strict()
+      .describe(
+        "Before the Attack phase: the target heroes' attacks this round go back and each gets a new one from the attack deck.",
+      ),
+    z
+      .object({ do: z.literal("redrawShields") })
+      .strict()
+      .describe(
+        "The boss raises this round's shields again from scratch. Nothing without shields.",
+      ),
+    z
       .object({
         do: z.literal("giveStatus"),
         status: statusKindSchema,
