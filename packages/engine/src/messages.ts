@@ -130,7 +130,13 @@ export type GameEvent =
       readonly value: number;
       readonly effects: readonly BossAttackEffect[];
       readonly heal?: number;
+      /** A secret attack: the app hides the value until it hits. */
+      readonly secret?: true;
     }
+  /** A boss ability unlocked attacks: they are now in the attack deck. */
+  | { readonly type: "attacksUnlocked"; readonly names: readonly string[] }
+  /** A boss ability locked attacks: they left the attack deck. */
+  | { readonly type: "attacksLocked"; readonly names: readonly string[] }
   | { readonly type: "shieldsRaised"; readonly shields: Readonly<Record<DamageType, number>> }
   /** A boss ability swapped a hero's planned attack for a new one from the attack deck. */
   | {
@@ -140,6 +146,8 @@ export type GameEvent =
       readonly value: number;
       readonly effects: readonly BossAttackEffect[];
       readonly heal?: number;
+      /** A secret attack: the app hides the value until it hits. */
+      readonly secret?: true;
     }
   | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
   | { readonly type: "cardPlayed"; readonly heroId: string; readonly cardId: number }
@@ -170,6 +178,8 @@ export type GameEvent =
       readonly heroId: string;
       readonly by: number;
       readonly remaining: number;
+      /** The attack is secret: the app doesn't show what is left of it. */
+      readonly secret?: true;
     }
   | { readonly type: "extraActions"; readonly heroId: string; readonly actions: number }
   | {
@@ -230,7 +240,11 @@ export type GameEvent =
       readonly heroId: string;
       readonly fromHeroId: string;
       /** The attack the hero takes over; null when that hero had none left. */
-      readonly attack: { readonly name: string; readonly value: number } | null;
+      readonly attack: {
+        readonly name: string;
+        readonly value: number;
+        readonly secret?: true;
+      } | null;
     }
   /** A card's condition was checked ("if you have 15 or more health", "if this deals 9 or more"). */
   | {

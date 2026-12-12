@@ -266,6 +266,14 @@ export const bossAttackSchema = z
       .describe(
         "This attack's own scaling, used instead of the boss's difficulty: value × (base + steps × perLevel), rounded. { base: 1, perLevel: 0 } keeps it the same on every level. Leave out to use the boss's scaling.",
       ),
+    locked: z
+      .boolean()
+      .optional()
+      .describe("Left out of the attack deck until an ability unlocks it (unlockAttacks)."),
+    secret: z
+      .boolean()
+      .optional()
+      .describe("The players see the name but not the strength until the attack hits."),
   })
   .strict();
 
@@ -390,6 +398,22 @@ export const abilityActionSchema = z
       .strict()
       .describe(
         "Before the Attack phase: the target heroes' attacks this round go back and each gets a new one from the attack deck.",
+      ),
+    z
+      .object({
+        do: z.literal("unlockAttacks"),
+        attacks: z.array(z.string().min(1)).min(1).describe("Names of the attacks to unlock."),
+      })
+      .strict()
+      .describe("Named locked attacks join the attack deck, every copy, shuffled in."),
+    z
+      .object({
+        do: z.literal("lockAttacks"),
+        attacks: z.array(z.string().min(1)).min(1).describe("Names of the attacks to lock."),
+      })
+      .strict()
+      .describe(
+        "Named attacks leave the attack deck; one already planned this round still hits. The last open attack is never locked.",
       ),
     z
       .object({ do: z.literal("redrawShields") })
@@ -684,7 +708,35 @@ export const bossFileSchema = z
       .optional()
       .describe("What the boss does the first time it reaches 0 life instead of falling."),
   })
-  .strict();
+  .strict()
+  .superRefine((boss, ctx) => {
+    // Locked attacks: the boss needs an open attack to draw, and abilities must name real ones.
+    const lists = [boss.attacks, ...(boss.trueForm ? [boss.trueForm.attacks] : [])];
+    for (const [i, list] of lists.entries()) {
+      if (list.every((attack) => attack.locked)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "At least one attack must be open (not locked).",
+          path: i === 0 ? ["attacks"] : ["trueForm", "attacks"],
+        });
+      }
+    }
+    const known = new Set(lists.flat().map((attack) => attack.name));
+    for (const [a, ability] of (boss.abilities ?? []).entries()) {
+      for (const [t, action] of ability.then.entries()) {
+        if (action.do !== "unlockAttacks" && action.do !== "lockAttacks") continue;
+        for (const name of action.attacks) {
+          if (!known.has(name)) {
+            ctx.addIssue({
+              code: "custom",
+              message: `No attack is called "${name}".`,
+              path: ["abilities", a, "then", t, "attacks"],
+            });
+          }
+        }
+      }
+    }
+  });
 
 /** What the players may add to their decks after winning a campaign stage (their own cards). */
 export const campaignRewardSchema = z

@@ -191,6 +191,17 @@ export interface BossAttackDefinition {
    * `_scaleDifficultyFactor` (docs/ANALYSIS.md §5.6, `RuntimeBossAttack.ScaleDifficulty`).
    */
   readonly difficulty?: BossDifficultyDefinition;
+  /**
+   * Left out of the attack deck until an ability unlocks it (`unlockAttacks`). Mirrors the
+   * original app's `_enabled` and its `EnDisableShieldOrAttack` trigger action (docs/ANALYSIS.md
+   * §5.8): most of its bosses start with about 4 attacks and gain the rest during the fight.
+   */
+  readonly locked?: boolean;
+  /**
+   * The players see the attack's name but not its strength until it hits. Mirrors the original
+   * app's `_secret`, which shows "?" instead of the value (docs/ANALYSIS.md §5.8).
+   */
+  readonly secret?: boolean;
 }
 
 /** A shield's strength: one number, or a pool of values to draw from (at least one). */
@@ -323,6 +334,16 @@ export type AbilityAction =
    * in a round without shields. Mirrors the original app's `RedrawShields`.
    */
   | { readonly do: "redrawShields" }
+  /**
+   * Named attacks join the attack deck (every copy, shuffled in). Attacks already open are left
+   * alone. Mirrors the original app's `EnDisableShieldOrAttack` (docs/ANALYSIS.md §5.8).
+   */
+  | { readonly do: "unlockAttacks"; readonly attacks: readonly string[] }
+  /**
+   * Named attacks leave the attack deck and its discard. An attack already planned this round
+   * still hits. The boss's last open attack is never locked.
+   */
+  | { readonly do: "lockAttacks"; readonly attacks: readonly string[] }
   /** Gives the target heroes status tokens. */
   | {
       readonly do: "giveStatus";

@@ -466,6 +466,8 @@ function Seat(props: SeatProps) {
   const healthState =
     hero.health <= 0 ? "down" : hero.health * 4 <= hero.startingHealth ? "low" : "fine";
   const planned = game.plannedAttacks[hero.id];
+  // A secret attack shows its strength only once it hits, in the Attack phase.
+  const hidden = planned?.secret === true && game.phase !== "attack";
   const prompt = game.prompt;
   const isTurn =
     (prompt.kind === "action" || prompt.kind === "chooseHero") && prompt.heroId === hero.id;
@@ -531,10 +533,15 @@ function Seat(props: SeatProps) {
         </span>
       )}
       {planned && (
-        <span class={`incoming ${planned.value === 0 ? "incoming-blocked" : ""}`}>
+        <span class={`incoming ${planned.value === 0 && !hidden ? "incoming-blocked" : ""}`}>
           <span class="incoming-label">Incoming</span>
           <span class="incoming-name">{planned.name}</span>
-          <span class="incoming-value">{planned.value}</span>
+          <span
+            class="incoming-value"
+            title={hidden ? "A secret attack: its strength shows when it hits" : undefined}
+          >
+            {hidden ? "?" : planned.value}
+          </span>
           {planned.effects.length > 0 && (
             <span class="incoming-effects">
               {planned.effects.map((e, i) => (

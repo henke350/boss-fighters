@@ -71,6 +71,28 @@ describe("boss file validation", () => {
     expect(errorOf(() => loadBoss({ ...validBoss, lifee: 3 }))).toContain("lifee");
   });
 
+  it("checks locked attacks: one stays open, and abilities name real attacks", () => {
+    const attacks = [
+      { name: "Jab", value: 1 },
+      { name: "Fury", value: 7, locked: true, secret: true },
+    ];
+    const unlock = (names: string[]) => ({
+      ...validBoss,
+      attacks,
+      abilities: [
+        {
+          name: "Wakes Up",
+          when: { on: "roundStart" },
+          then: [{ do: "unlockAttacks", attacks: names }],
+        },
+      ],
+    });
+    expect(() => loadBoss(unlock(["Fury"]))).not.toThrow();
+    expect(errorOf(() => loadBoss(unlock(["Furry"])))).toContain("Furry");
+    const allLocked = { ...validBoss, attacks: [{ name: "Fury", value: 7, locked: true }] };
+    expect(errorOf(() => loadBoss(allLocked))).toContain("open");
+  });
+
   it("rejects unknown status effects on attacks", () => {
     const boss = {
       ...validBoss,

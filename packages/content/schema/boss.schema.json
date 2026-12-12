@@ -121,6 +121,14 @@
             },
             "required": ["base", "perLevel"],
             "additionalProperties": false
+          },
+          "locked": {
+            "description": "Left out of the attack deck until an ability unlocks it (unlockAttacks).",
+            "type": "boolean"
+          },
+          "secret": {
+            "description": "The players see the name but not the strength until the attack hits.",
+            "type": "boolean"
           }
         },
         "required": ["name", "value"],
@@ -553,6 +561,48 @@
                   "required": ["do", "target"],
                   "additionalProperties": false,
                   "description": "Before the Attack phase: the target heroes' attacks this round go back and each gets a new one from the attack deck."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "unlockAttacks"
+                    },
+                    "attacks": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": "Names of the attacks to unlock."
+                    }
+                  },
+                  "required": ["do", "attacks"],
+                  "additionalProperties": false,
+                  "description": "Named locked attacks join the attack deck, every copy, shuffled in."
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "string",
+                      "const": "lockAttacks"
+                    },
+                    "attacks": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "description": "Names of the attacks to lock."
+                    }
+                  },
+                  "required": ["do", "attacks"],
+                  "additionalProperties": false,
+                  "description": "Named attacks leave the attack deck; one already planned this round still hits. The last open attack is never locked."
                 },
                 {
                   "type": "object",
@@ -1082,6 +1132,14 @@
                 },
                 "required": ["base", "perLevel"],
                 "additionalProperties": false
+              },
+              "locked": {
+                "description": "Left out of the attack deck until an ability unlocks it (unlockAttacks).",
+                "type": "boolean"
+              },
+              "secret": {
+                "description": "The players see the name but not the strength until the attack hits.",
+                "type": "boolean"
               }
             },
             "required": ["name", "value"],

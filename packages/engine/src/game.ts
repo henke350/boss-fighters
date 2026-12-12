@@ -75,6 +75,7 @@ export function createGame(options: NewGameOptions): GameState {
       veiled: false,
       cavedIn: false,
       unmasked: false,
+      lockedAttacks: [],
       attackDeck: [],
       attackDiscard: [],
       shieldDecks: { melee: [], ranged: [], magic: [] },

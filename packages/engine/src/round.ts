@@ -258,8 +258,15 @@ function planAttack(ctx: Ctx, heroId: string, index: number) {
     scaleAttack(ctx, attack, attack.value + enraged) +
     CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
   const heal = attack.heal === undefined ? {} : { heal: attack.heal };
-  ctx.s.plannedAttacks[heroId] = { name: attack.name, value, effects: castDraft(effects), ...heal };
-  return { name: attack.name, value, effects, ...heal };
+  const secret = attack.secret ? { secret: true as const } : {};
+  ctx.s.plannedAttacks[heroId] = {
+    name: attack.name,
+    value,
+    effects: castDraft(effects),
+    ...heal,
+    ...secret,
+  };
+  return { name: attack.name, value, effects, ...heal, ...secret };
 }
 
 /**
@@ -268,7 +275,10 @@ function planAttack(ctx: Ctx, heroId: string, index: number) {
  */
 function settleDiscard(ctx: Ctx): void {
   const boss = ctx.s.boss;
-  boss.attackDiscard = withoutCards(fullAttackDeck(ctx.boss, boss.unmasked), boss.attackDeck);
+  boss.attackDiscard = withoutCards(
+    fullAttackDeck(ctx.boss, boss.unmasked, boss.lockedAttacks),
+    boss.attackDeck,
+  );
 }
 
 /** The cards of `cards` without one copy of each card in `taken`. */
@@ -420,4 +430,4 @@ export function confirm(ctx: Ctx): void {
   }
 }
 
-export { attacksOf, fullAttackDeck } from "./attackdeck";
+export { attacksOf, fullAttackDeck, lockedAtStart } from "./attackdeck";

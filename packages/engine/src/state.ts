@@ -129,6 +129,8 @@ export interface PlannedAttack {
   readonly effects: NonNullable<BossAttackDefinition["effects"]>;
   /** Life the boss regains if this attack hits (our rule). */
   readonly heal?: number;
+  /** The players don't see the value until the attack hits (a secret attack). */
+  readonly secret?: true;
 }
 
 export interface BossState {
@@ -166,6 +168,8 @@ export interface BossState {
   readonly cavedIn: boolean;
   /** The boss has shown its true form (our rule): it uses its `trueForm` attacks. */
   readonly unmasked: boolean;
+  /** Names of attacks left out of the attack deck (locked attacks) in the current attack list. */
+  readonly lockedAttacks: readonly string[];
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
