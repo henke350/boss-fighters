@@ -782,6 +782,66 @@ physical sorted deck.
 To fill these in, the user can read off their physical box: the back of each STOP card in order,
 the glyph on each Action card of the starting decks, and the box each 456–475 card came in.
 
+### 5.10 Card effects in our card format: confirmed
+
+Question: how much of each card's effect can be read from the data and written in our card format
+(`packages/content/src/schemas.ts`)? The converted file is kept locally as
+`work/cards/original.cards.json` (gitignored, publisher content); this section gives only the
+mapping and counts.
+
+**Records.** 239 `DeckCard` records outside the internal test deck (27 cards). Two of them are
+developer cards (a boss-killer cheat card and an untranslated test item) and are left out, so 237
+cards are converted: 12 Hero, 12 Class (starting and level 2), 202 Action and 11 Item cards. The
+`_id` is the first of the record's 14 fixed tail bytes (§5.9). Read that way, `extract_cards.py`
+gets seven ids wrong: it only finds records whose key starts with `Card_Name_`, so it misses the 5
+`Promo_*` records and gives their ids to the card before them, and for the last card of a deck it
+can pick up an id from the deck trailer or the next deck. Curse cards are not in the data (§5.9).
+
+**Element layout.** Every element starts with its type (`B*` + index), the `"` v v header and an
+int32 `1` (base class). Value slots are `"` int32 2, two bytes, then an `IValue` object. Field order
+after the base int:
+
+| Element                  | Fields read                                                           | Our effect                                                           |
+| ------------------------ | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `PlainAttack`            | value slot, `_kind` (int32: 0 melee, 1 ranged, 2 magic)               | `attack`                                                             |
+| `SupportAttack`          | value slot, `_kind`                                                   | `support`                                                            |
+| `Defense`                | value slot                                                            | `protection`                                                         |
+| `Haste`                  | `_value` (int32)                                                      | `haste`                                                              |
+| `Heal`                   | `_value`, `_allHeroes` (byte)                                         | `heal` (`all` or `chosen`)                                           |
+| `DrawCards`              | `_number`, `_allHeroes`, `_currentHero`, …                            | `draw` (`all`, `self` or `chosen`)                                   |
+| `GetDamage`              | `_amount`                                                             | `loseHealth`                                                         |
+| `ShieldIgnoringDamage`   | value slot                                                            | `bossLosesLife`                                                      |
+| `ApplyWeakeningState`    | value slot, list of `WeakeningStates` (0 Paralysis, 1 Fear, 2 Poison) | `poisonBoss` for Poison, otherwise a note                            |
+| `RemoveState`            | `_state`, `_allHeroes`, `_anyState`, `_amount`, `_entirely`           | `cureStatus` (`chosen`); every hero or all tokens: a note            |
+| `PushOtherPlayer`        | `_numCards`, which-hero question key, play-cards message key          | with a question: `grantAction`; top card: `playTopCard`; else a note |
+| `Taunt`                  | none                                                                  | `takeAttack`                                                         |
+| `HeroRace` / `HeroClass` | `_id`, adjective key, `_cardsDrawn`, `_life`                          | `hero` / `class` with `handSize` and `health`                        |
+
+Values: `ConstDecimalValue` gives a number, `RandomDecimalRange` (min slot, max slot, step) gives
+`{ random }`, `ContextValue` 0x42 gives `{ round: 1 }` and 0x37 `{ bossAttack: 1 }`. Other value
+types (operators, runtime values) are worked out by the original app during the fight.
+`TriggerActionEffect` messages (`Ingame_*` keys, English from `MainLoca`) are matched against a few
+sentence patterns (heal, lose health, draw, remove Status tokens); a message under a condition on
+context value 0x38 (damage dealt by the card) becomes `ifDamage`, a heal message in a buff that
+waits for the next card becomes `healByNextAttack`, and an "Attack +n" reminder buff becomes
+`boostNextAttack`. Everything else is kept as a `note`. `Effect_Description_*` keys have no text in
+`MainLoca`: the printed card text is not in the app.
+
+**Checked against the photographed cards.** Of the 88 cards in the user's own card file, 75 come
+out identical. The 13 differences: 5 of the 8 starting Hero and Class cards have a different
+`_life` in the data than printed (by 1 to 2 points); the "15 health or more" bonus of three cards is
+only a yes/no question in the app, so the bonus itself is not in the data; and five cards differ in
+the wording of a note, in a Lightning that is only printed, or in one effect the app handles with a
+global rule.
+
+**What could only be described.** Of the 133 Action and Item cards not in the user's file, 46 map
+fully and 87 keep at least one note: 34 whose effect is only a message text, 30 whose effect lives
+in the app's triggers and buffs (bonuses on later cards, totems, delayed effects), 6 with values the
+app works out during the fight, 7 whose effect is only printed, 3 location cards without an effect,
+4 shield-destroying cards and 3 with other single elements (repeat a card, remove a boss attack
+effect, remove tokens from every hero). Our format has no effect for these; a new one would be
+needed for shield destruction, repeating a card and delayed bonuses.
+
 ---
 
 ## 6. QR scan → game event (inferred from class names)
