@@ -746,6 +746,13 @@ export const campaignRewardSchema = z
       .array(z.string().min(1))
       .min(1)
       .describe("What to take from the box, one sentence each, in our own words."),
+    starLevels: z
+      .array(z.number().int().min(1).max(10))
+      .min(1)
+      .optional()
+      .describe(
+        "Star levels of the Loot cards this win unlocks. The app names the cards from the players' own local list, if there is one.",
+      ),
     newHeroCards: z
       .boolean()
       .optional()

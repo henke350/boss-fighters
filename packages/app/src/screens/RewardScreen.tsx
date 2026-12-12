@@ -1,9 +1,12 @@
 import type { CampaignReward } from "@bfc/content";
+import { lootLines, type LootList } from "../campaign/lootlist";
 
 interface Props {
   readonly bossName: string;
   /** What this win unlocked; undefined after the last boss. */
   readonly reward: CampaignReward | undefined;
+  /** The players' own list of Loot cards per star level; may be empty. */
+  readonly loot: LootList;
   /** The boss that is next on the ladder, if any. */
   readonly nextBossName: string | undefined;
   readonly onBack: () => void;
@@ -17,7 +20,7 @@ const LOOT_RULES =
   "A deck holds at most one Loot card of each star level. For every Loot card you have earned you may take one Action card out, as long as your deck keeps at least 20 cards. You may swap Loot cards before any fight.";
 
 /** After a campaign win: what the players may now take from their box. */
-export function RewardScreen({ bossName, reward, nextBossName, onBack }: Props) {
+export function RewardScreen({ bossName, reward, loot, nextBossName, onBack }: Props) {
   return (
     <main class="reward">
       <section class="reward-card" aria-labelledby="reward-title">
@@ -37,6 +40,16 @@ export function RewardScreen({ bossName, reward, nextBossName, onBack }: Props) 
                 </li>
               )}
             </ul>
+            {reward.starLevels && (
+              <>
+                <h2 class="reward-loot-title">The new Loot cards</h2>
+                <ul class="reward-loot">
+                  {lootLines(reward.starLevels, loot).map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p class="hint">{LOOT_RULES}</p>
             <p class="hint">
               Between fights: health back to full, Status tokens off, decks shuffled.

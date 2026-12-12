@@ -1,0 +1,87 @@
+{
+  "$schema": "../schema/campaign.schema.json",
+  "id": "the-seven",
+  "name": "The Seven",
+  "stages": [
+    {
+      "bossId": "training-golem",
+      "strength": 1,
+      "reward": {
+        "title": "Full kit",
+        "steps": [
+          "Add your remaining Action cards to your deck.",
+          "Lay out the Healing Potion (one per hero for each fight, heals 8) and the Backpack (draw 3 cards, as often as you like)."
+        ]
+      }
+    },
+    {
+      "bossId": "gambler-djinn",
+      "strength": 1.05,
+      "reward": {
+        "title": "Bronze loot",
+        "starLevels": [1, 2],
+        "steps": [
+          "Open the bronze Loot box and take out the Loot cards of star level 1. Then open the silver Loot box and take out those of star level 2.",
+          "Each player picks one Loot card of each of these star levels for their deck. The rest go back in the Storage box.",
+          "Lay out the Lucky Charm (play the top card of your draw pile) and the Medical Bag (remove 2 of your own Status tokens).",
+          "Shuffle the Curse cards into a face-down Curse pile before every fight."
+        ]
+      }
+    },
+    {
+      "bossId": "succubus",
+      "strength": 1.1,
+      "reward": {
+        "title": "Veterans",
+        "starLevels": [3, 4],
+        "newHeroCards": true,
+        "steps": [
+          "Take the Loot cards of star levels 3 and 4 from the silver box.",
+          "Each player picks one Loot card of each of these star levels.",
+          "Your heroes reach level 2: each hero now has an ability of their own.",
+          "Lay out the Waterskin (heals 3). Grandpa's Glass Eye goes to the Troll, if a Troll is playing."
+        ]
+      }
+    },
+    {
+      "bossId": "glutton-cube",
+      "strength": 1.15,
+      "reward": {
+        "title": "Champions",
+        "starLevels": [5, 6],
+        "newHeroCards": true,
+        "steps": [
+          "Take the Loot cards of star levels 5 and 6 from the silver box.",
+          "Each player picks one Loot card of each of these star levels.",
+          "Your heroes reach level 3: they have more health.",
+          "Your classes now have abilities of their own. Read them to each other."
+        ]
+      }
+    },
+    {
+      "bossId": "ash-wyvern",
+      "strength": 1.2,
+      "reward": {
+        "title": "Gold loot",
+        "starLevels": [7, 8],
+        "steps": [
+          "Open the gold Loot box and take out the Loot cards of star levels 7 and 8.",
+          "Each player picks one Loot card of each of these star levels."
+        ]
+      }
+    },
+    {
+      "bossId": "old-starnose",
+      "strength": 1.3,
+      "reward": {
+        "title": "Legends",
+        "starLevels": [9, 10],
+        "steps": [
+          "Take the Loot cards of star levels 9 and 10 from the gold box.",
+          "Each player picks one Loot card of each of these star levels. Your decks are now complete."
+        ]
+      }
+    },
+    { "bossId": "cthulhu", "strength": 1.4 }
+  ]
+}

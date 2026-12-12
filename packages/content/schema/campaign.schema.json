@@ -48,6 +48,16 @@
                 },
                 "description": "What to take from the box, one sentence each, in our own words."
               },
+              "starLevels": {
+                "description": "Star levels of the Loot cards this win unlocks. The app names the cards from the players' own local list, if there is one.",
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 10
+                }
+              },
               "newHeroCards": {
                 "description": "The heroes level up: every player scans a new Hero card before the next fight.",
                 "type": "boolean"

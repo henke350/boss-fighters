@@ -38,6 +38,7 @@ import { saveCardsFile, type ExternalCards } from "./platform";
 import { CameraPanel } from "./scan/CameraPanel";
 import { CampaignPanel } from "./screens/CampaignPanel";
 import { FightScreen } from "./screens/FightScreen";
+import { LOCAL_LOOT } from "./campaign/lootlist";
 import { RewardScreen } from "./screens/RewardScreen";
 import { EMPTY_DRAFT, SetupScreen, type HeroDraft, type PlayMode } from "./screens/SetupScreen";
 import { reachNote } from "./session/describe";
@@ -451,6 +452,7 @@ export function App({ exeCards }: AppProps) {
         <RewardScreen
           bossName={bossOf(wonStage.bossId).name}
           reward={wonStage.reward}
+          loot={LOCAL_LOOT}
           nextBossName={campaignWon ? undefined : bossOf(stage.bossId).name}
           onBack={() => {
             setShowReward(false);

@@ -683,6 +683,105 @@ Which trigger conditions fire them was not parsed.
 - A kind on boss attacks is not needed for play; we can drop it or keep it as a label.
 - Attacks can stay switched off until a trigger enables them by id, which matches phase changes.
 
+### 5.9 Campaign unlocks (Loot deck and star levels): confirmed
+
+Question: which cards does the original campaign hand out after each boss, and where is that
+decided? Short answer: the app keeps only a **star level**. Every card that is unlocked during the
+campaign carries its star level, and the win that brings the group to star level _S_ unlocks the
+cards with _S_ stars. The physical order behind each STOP card is not in the data. The full list
+(ids, names, stars) is kept locally in `work/cards/loot-unlocks.json` (gitignored, publisher
+content); this section gives only structure and counts. Offsets are into `GameData.decompressed.bin`
+of 2.0.1213, code addresses are zword addresses in `libil2cpp.so` 2.0.1216.
+
+**Decks.** `GameData._decks` (count 15 at offset 29) holds, in this order: 4 Hero decks and 4 Class
+decks of 10 cards each (offsets 33–15917), `Deck_Name_Characters` (45 cards, offset 18741), an
+internal test deck (27 cards, offset 54416), `Loot` (71 cards, offset 57407) and the 4 expansion
+Hero decks (offsets 87984–103827). A deck is `"` 4 4, its name key, an int32 card count, then the
+`DeckCard` records.
+
+**`DeckCard` writer** (`0x165c0d0`) order: `_nameLocaKey`, `_elements`, `_id` (uint32), `_goldPrice`
+(uint16), `_hideCardNameRenderer`, `_numberOfCardsInDeck` (byte), the four icon-row booleans,
+`_suppressPrice`, then `_allowConsecutiveScans`. So the record ends with 14 fixed bytes, and the
+`_id` is the first 4 of them. Read this way, the items `extract_cards.py` could not place (§3.3)
+have ids too (see §9, question 5). `_numberOfCardsInDeck` is 1 for almost every card; it is 4 for
+one starting item and the three expansion location cards and 16 for the Slime card (the rulebook
+says 20 Slime cards).
+
+**Star level per card.** The `BonusCard` element (type index 52) has one field of its own,
+`_numberStars` (byte; class field at 0x21, writer `0x1660e78`). It is written after the base
+element data as `B*` 52, `"` 1 1, int32 1, byte _stars_. All 96 `BonusCard` elements in the file
+sit on 93 cards (three items carry two with the same value): all 71 Loot cards and 22 of the 45
+Characters cards. No Hero or Class Action card has one.
+
+**Star level per boss.** `BossVariant` has `_minStars` (byte, 0xB8) and `_numStarsWhenDefeated`
+(byte, 0xC8). The writer (`0x1689494`) writes `_numStarsWhenDefeated` and then `_roundCountDownStart`
+(int32) between `_strategyTextKey` and `_tipsTextKey`, so the byte sits right after the
+`BossAbilities_*` key (e.g. 125859 for The Prince, 542602 for Madame Voodoo).
+
+| Boss (campaign order)      | `_minStars` | `_numStarsWhenDefeated` |
+| -------------------------- | ----------- | ----------------------- |
+| Mr. Puppet (training)      | 0           | 0                       |
+| The Prince … Madame Voodoo | 0, 1, … 9   | 1 each                  |
+| Elite variants (5)         | 0           | 0                       |
+| Expansion bosses 1–4       | 1, 3, 5, 7  | 2 each                  |
+| Lava Phoenix               | 9           | 1                       |
+| Event bosses (2)           | 3, 5        | 0                       |
+
+So base boss _N_ (The Prince = 1) needs _N_ − 1 stars and its first win raises the group to _N_.
+The expansion bosses give two levels each, which matches their win texts ("take the Loot cards of
+star level 2 and 3", MainLoca `Ingame_WinScreen_Text_First_Exp1_*`). The base win texts only say
+"turn over the next Stop card" (`Ingame_WinScreen_Text_First`), with three custom ones: after the
+training fight (read on in the rulebook), after Soul Huntress (open the silver box) and after
+Magmaros (open the gold box). The app has no unlock screen for the base campaign; the only
+`UnlockScreen_*` key is the expansion paywall.
+
+**Hero and Class upgrades.** `HeroCardElement` (writer `0x166e744`) ends with `_autoReplaceWith`
+(GUID of another hero element) and `_numStarsToAutoReplace` (int32). Every starting Hero card points
+to its level-2 card at **3** stars and every starting Class card to its level-2 card at **6** stars
+(`HeroGroup.ConditionallyReplaceCharactersWithAdvancedCharactersAndViceVersa`). Those level-2 cards
+carry the same star marks (3 and 6).
+
+**Counts per stage, base campaign.** Loot = Loot-deck cards with that star (each star level has
+exactly 5 base Loot cards). Other = star-marked items and level-2 cards from the Characters deck,
+plus one item that sits in the Loot deck at star 3. Physical extras come from the rulebook (pages
+9–15) and are not in the data.
+
+| After    | Star | Loot | Other (data)                   | Physical extras (rulebook)                           |
+| -------- | ---- | ---- | ------------------------------ | ---------------------------------------------------- |
+| Training | 0    | 0    | —                              | remaining Action cards, 2 starting items, Rule cards |
+| Boss 1   | 1    | 5    | 1 item                         | 17 Curse cards                                       |
+| Boss 2   | 2    | 5    | 1 item                         | silver box opened                                    |
+| Boss 3   | 3    | 5    | 4 Hero level-2 cards, 2 items  | —                                                    |
+| Boss 4   | 4    | 5    | —                              | —                                                    |
+| Boss 5   | 5    | 5    | —                              | "Heroes level 3: more health" (no card in data)      |
+| Boss 6   | 6    | 5    | 4 Class level-2 cards          | —                                                    |
+| Boss 7   | 7    | 5    | 1 item                         | gold box opened                                      |
+| Boss 8   | 8    | 5    | Slime card (16 copies in data) | rulebook: 20 Slime cards                             |
+| Boss 9   | 9    | 5    | —                              | an item for boss 10 only (no star-9 card in data)    |
+| Boss 10  | 10   | 5    | —                              | (end of campaign; stars 10 are used by Elite bosses) |
+
+Every row matches the rulebook's "New Rules for Boss _N_ + 1" page: the items and level-ups it
+introduces are exactly the star-_N_ cards. The other cards of the 71-card Loot deck are 20 cards
+added later (ids 456–475, two per star level, ten of them named after the ten base bosses) and the
+Characters deck's 9 expansion cards (1 item at star 1, 2 Hero level-2 cards and 1 item at star 3,
+3 location cards at star 5, 2 Class level-2 cards at star 6). Whether ids 456–475 are in the base
+box, the expansion or a promotion is not in the data.
+
+**Order.** The Loot deck in the data is sorted by star level and, within a level, alphabetically
+by the German name key, with ids 456–475 appended. That is editor order, not the order of the
+physical sorted deck.
+
+**What the data does not say.**
+
+- Which 4 of the 10 Action cards in each Hero and Class deck are the "remaining" ones handed out
+  after the training fight (the rulebook says each starting deck has 6). No card field marks them.
+- What is printed on the STOP and instruction cards, the glyph symbols, and the Curse cards (not
+  scanned, so not in the data).
+- Which box holds ids 456–475.
+
+To fill these in, the user can read off their physical box: the back of each STOP card in order,
+the glyph on each Action card of the starting decks, and the box each 456–475 card came in.
+
 ---
 
 ## 6. QR scan → game event (inferred from class names)
@@ -739,7 +838,8 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
    [GAMEDATA-TYPES.md](GAMEDATA-TYPES.md)).
 3. ~~**Difficulty formula**~~ Answered: boss life scales with player count and difficulty (§5.6).
 4. ~~**How attacks are assigned to heroes**~~ Answered: a shuffled deck without repeats (§5.6).
-5. Healing Potion id and the 4 cards with no id (§3.3).
+5. ~~Healing Potion id and the 4 cards with no id (§3.3).~~ Answered: read from the `DeckCard`
+   `_id` field (§5.9), the potion is 333 and the four cards are 450–452 and 259.
 6. ~~**Shield overkill and persistence defaults**~~ Answered: `_discardOverkill` and `_persistent`
    default to false (`BossShield` constructor). In the data 20 of 153 shields discard overkill (4
    bosses) and 27 are persistent (6 bosses); 17 of 23 bosses use neither (§5.7). What the app does
@@ -755,3 +855,6 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
 10. Which trigger conditions fire the 499 `EnDisableShieldOrAttack` actions, and how often the data
     uses `ModifyPlayersBossAttackValue` to change, hide or nullify attacks and effects (§5.8). Needs
     a trigger parser.
+11. Campaign unlocks (§5.9): which 4 Action cards per starting deck come after the training fight,
+    what the STOP cards say, and which box holds Loot ids 456–475. Not in the data; needs the
+    physical box.
