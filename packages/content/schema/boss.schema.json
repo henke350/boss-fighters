@@ -103,6 +103,24 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 9007199254740991
+          },
+          "difficulty": {
+            "description": "This attack's own scaling, used instead of the boss's difficulty: value × (base + steps × perLevel), rounded. { base: 1, perLevel: 0 } keeps it the same on every level. Leave out to use the boss's scaling.",
+            "type": "object",
+            "properties": {
+              "base": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Factor at Beginners (level 0)."
+              },
+              "perLevel": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Added to the factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6."
+              }
+            },
+            "required": ["base", "perLevel"],
+            "additionalProperties": false
           }
         },
         "required": ["name", "value"],
@@ -1046,6 +1064,24 @@
                 "type": "integer",
                 "minimum": 1,
                 "maximum": 9007199254740991
+              },
+              "difficulty": {
+                "description": "This attack's own scaling, used instead of the boss's difficulty: value × (base + steps × perLevel), rounded. { base: 1, perLevel: 0 } keeps it the same on every level. Leave out to use the boss's scaling.",
+                "type": "object",
+                "properties": {
+                  "base": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "Factor at Beginners (level 0)."
+                  },
+                  "perLevel": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Added to the factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6."
+                  }
+                },
+                "required": ["base", "perLevel"],
+                "additionalProperties": false
               }
             },
             "required": ["name", "value"],

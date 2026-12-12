@@ -184,6 +184,13 @@ export interface BossAttackDefinition {
   readonly heal?: number;
   /** How many copies of this attack are in the boss's attack deck. Default 1. */
   readonly copies?: number;
+  /**
+   * This attack's own difficulty scaling, used instead of the boss's `difficulty`. Without it the
+   * boss's scaling applies. `{ base: 1, perLevel: 0 }` keeps the value the same on every level.
+   * Mirrors the original app, where every attack has its own `_scaleBase` /
+   * `_scaleDifficultyFactor` (docs/ANALYSIS.md §5.6, `RuntimeBossAttack.ScaleDifficulty`).
+   */
+  readonly difficulty?: BossDifficultyDefinition;
 }
 
 /** A shield's strength: one number, or a pool of values to draw from (at least one). */

@@ -15,7 +15,9 @@ import {
   type BossPosition,
   type AbilityTarget,
   type AbilityTrigger,
+  type BossAttackDefinition,
   type BossDefinition,
+  type BossDifficultyDefinition,
   DIFFICULTY_STEPS,
   type DifficultyLevel,
   type GuardsDefinition,
@@ -443,14 +445,32 @@ export function scaleByDifficulty(ctx: Ctx, value: number): number {
   return scaleValue(ctx.boss, ctx.s.difficulty, value, ctx.s.bossStrength);
 }
 
-/** The same scaling without a running command, e.g. for the next-attack preview. */
+/**
+ * Scale an attack's value: by the attack's own scaling when it has one, otherwise by the boss's.
+ * Each attack in the original app scales itself (docs/ANALYSIS.md §5.6,
+ * `RuntimeBossAttack.ScaleDifficulty`).
+ */
+export function scaleAttack(ctx: Ctx, attack: BossAttackDefinition, value: number): number {
+  return scaleValue(
+    ctx.boss,
+    ctx.s.difficulty,
+    value,
+    ctx.s.bossStrength,
+    attack.difficulty ?? ctx.boss.difficulty,
+  );
+}
+
+/**
+ * The same scaling without a running command, e.g. for the next-attack preview. `scaling`
+ * defaults to the boss's; pass an attack's own scaling to scale that attack.
+ */
 export function scaleValue(
   boss: BossDefinition,
   difficulty: DifficultyLevel,
   value: number,
   strength = 1,
+  scaling: BossDifficultyDefinition | undefined = boss.difficulty,
 ) {
-  const scaling = boss.difficulty;
   if (!scaling || value <= 0) return value;
   const factor = (scaling.base + DIFFICULTY_STEPS[difficulty] * scaling.perLevel) * strength;
   return Math.max(1, Math.round(value * factor));
