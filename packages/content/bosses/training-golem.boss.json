@@ -5,7 +5,7 @@
   "life": {
     "base": 4,
     "perHero": 22,
-    "difficulty": { "base": 0.9, "perLevel": 0.1 }
+    "difficulty": { "base": 0.85, "perLevel": 0.15 }
   },
   "attacks": [
     {
@@ -37,7 +37,7 @@
       "ranged": 3,
       "magic": 5
     },
-    "perExtraHero": 1
+    "perExtraHero": 2
   },
   "difficulty": {
     "base": 0.8,

@@ -49,9 +49,9 @@ function fight(): GameState {
 }
 
 describe("scripted fight: Gambler Djinn", () => {
-  it("has 46 life against two heroes and no dice in round 1", () => {
+  it("has 50 life against two heroes and no dice in round 1", () => {
     const state = fight();
-    expect(state.boss.life).toBe(46);
+    expect(state.boss.life).toBe(50);
     expect(state.boss.dice).toBeNull();
   });
 
