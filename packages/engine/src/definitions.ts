@@ -204,6 +204,13 @@ export interface BossShieldDefinition {
    * original default is not yet confirmed (docs/ANALYSIS.md §9).
    */
   readonly discardOverkill?: boolean;
+  /**
+   * Whether damage to a shield lasts into the next round. false (default): every shield is raised
+   * fresh each round. true: a shield still standing keeps its remaining value as it is (no new
+   * pool draw, no second perExtraHero, difficulty or Iron Shields bonus); only a broken shield (0)
+   * is raised fresh. Mirrors the original app's `BossShield._persistent` flag (docs/ANALYSIS.md).
+   */
+  readonly persistent?: boolean;
 }
 
 /**

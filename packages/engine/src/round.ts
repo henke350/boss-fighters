@@ -90,11 +90,15 @@ export function beginRound(ctx: Ctx, round: number): void {
     // A shield written as 0 is a type the boss doesn't guard: it stays 0 in a bigger group.
     const shield = (value: number) =>
       scaleByDifficulty(ctx, value === 0 ? 0 : value + grown) + extra;
-    const values = {
-      melee: shield(drawShield(ctx, "melee", shields.values.melee)),
-      ranged: shield(drawShield(ctx, "ranged", shields.values.ranged)),
-      magic: shield(drawShield(ctx, "magic", shields.values.magic)),
+    // Persistent shields (the original app's `BossShield._persistent`): a shield still standing
+    // from last round carries over as it is, already grown and scaled, so it draws nothing from
+    // its pool and gets no second growth or Iron Shields bonus. Only a broken one (0) is raised.
+    const standing = shields.persistent ? ctx.s.boss.shields : null;
+    const raise = (type: DamageType) => {
+      const left = standing?.[type] ?? 0;
+      return left > 0 ? left : shield(drawShield(ctx, type, shields.values[type]));
     };
+    const values = { melee: raise("melee"), ranged: raise("ranged"), magic: raise("magic") };
     ctx.s.boss.shields = values;
     ctx.emit({ type: "shieldsRaised", shields: { ...values } });
   } else {
