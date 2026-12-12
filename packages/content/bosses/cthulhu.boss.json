@@ -54,6 +54,12 @@
           "amount": 1
         }
       ]
+    },
+    {
+      "name": "Song of the Stars",
+      "value": 6,
+      "locked": true,
+      "effects": [{ "status": "curse", "amount": 1 }]
     }
   ],
   "shields": {
@@ -221,7 +227,8 @@
         },
         {
           "do": "veil"
-        }
+        },
+        { "do": "unlockAttacks", "attacks": ["Song of the Stars"] }
       ]
     },
     {

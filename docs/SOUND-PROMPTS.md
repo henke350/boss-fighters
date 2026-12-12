@@ -264,37 +264,44 @@ manifest names them under `bosses.<id>.attacks` by card name; a card without one
 Lash (`tentacle-lash.mp3`), Fire Breath (`fire-breath.mp3`), Raking Claws (`claw-rake.mp3`) and
 Thorned Whip (`whip-crack.mp3`).
 
-| File                          | Duration | Prompt                                                                                                                                                 |
-| ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `golem-boulder-toss.mp3`      | 1.2 s    | A heavy boulder heaved through the air with a low whoosh, then a deep crashing thud onto a wooden shield.                                              |
-| `golem-mud-spit.mp3`          | 0.8 s    | A thick wet glob of mud spat out with a gurgle, then a sloppy splat against armour.                                                                    |
-| `cthulhu-crushing-coils.mp3`  | 1.5 s    | Huge slimy coils wrapping tight around someone, wet rubbery squeezing and creaking leather armour.                                                     |
-| `cthulhu-whispers.mp3`        | 2.0 s    | Many eerie overlapping whispers rising from deep water, unintelligible and unsettling, with a low droning hum.                                         |
-| `cthulhu-brine-torrent.mp3`   | 1.5 s    | A powerful blast of seawater gushing out and drenching someone, a roaring splash and dripping.                                                         |
-| `cthulhu-gaze.mp3`            | 2.0 s    | A deep ominous pulsing hum swelling up, an otherworldly glowing resonance, a heartbeat thud underneath.                                                |
-| `wyvern-talon-rake.mp3`       | 0.8 s    | Huge sharp talons raking across a metal shield, a harsh scraping screech and a heavy swipe.                                                            |
-| `wyvern-tail-lash.mp3`        | 0.8 s    | A thick scaly tail whipping through the air with a low whoosh and slamming into a wooden shield.                                                       |
-| `wyvern-wing-buffet.mp3`      | 1.2 s    | Great leathery wings beating down hard, a powerful gust of wind, ash and dust swirling.                                                                |
-| `wyvern-diving-strike.mp3`    | 1.5 s    | A large winged beast diving from high above with a rising whistling rush of air, then a huge crashing impact.                                          |
-| `mole-tunnel-collapse.mp3`    | 1.5 s    | The ground caving in under someone, rumbling earth, cracking roots and dirt pouring down.                                                              |
-| `mole-snout-lash.mp3`         | 0.8 s    | A fleshy snout whipping out with a wet snuffling snort and a soft slap.                                                                                |
-| `mole-burrowing-charge.mp3`   | 1.5 s    | A giant creature tearing through soil underground at speed, a rising rumble, then bursting up with a heavy thud.                                       |
-| `mole-shrill-squeal.mp3`      | 1.0 s    | A giant mole letting out a piercing shrill squeal, ear-splitting and frantic.                                                                          |
-| `succubus-tail-flick.mp3`     | 0.6 s    | A thin whip-like tail flicking fast through the air, a sharp swish and a light snap.                                                                   |
-| `succubus-velvet-slap.mp3`    | 0.6 s    | A sharp open-handed slap on a cheek, crisp and stinging, with a soft rustle of velvet.                                                                 |
-| `succubus-sweet-nothings.mp3` | 1.5 s    | A woman's soft breathy whisper with no clear words, close to the ear, and a faint dreamy magical shimmer.                                              |
-| `succubus-lingering-kiss.mp3` | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                                                                |
-| `succubus-heartbreaker.mp3`   | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                                                                  |
-| `djinn-coin-toss.mp3`         | 0.8 s    | A heavy gold coin flicked into the air with a bright metallic ping, spinning, then striking a helmet with a clang.                                     |
-| `djinn-sandstorm.mp3`         | 1.5 s    | A sudden blast of wind hurling sand, a harsh hissing gust that scours wood and metal.                                                                  |
-| `djinn-snake-eyes.mp3`        | 1.0 s    | Two dice rattling in a cup and thrown on a table, landing with two sharp knocks, followed by a snake's hiss.                                           |
-| `djinn-cursed-coin.mp3`       | 1.2 s    | A coin spinning on a table that slows into a dark, low magical hum and a cold whisper of wind.                                                         |
-| `djinn-all-in.mp3`            | 1.5 s    | A huge pile of coins and chips shoved across a table and crashing down in a heavy avalanche with a deep thud.                                          |
-| `cube-slow-squeeze.mp3`       | 1.3 s    | Thick jelly slowly squeezing around creaking metal armour, a long wet stretch and a groan of bending steel. Isolated sound effect, no music, no voice. |
-| `cube-acid-splash.mp3`        | 0.9 s    | A splash of thick acid thrown onto stone and metal, splat then a fierce sizzle. Isolated sound effect, no music, no voice.                             |
-| `cube-sticky-grip.mp3`        | 1.0 s    | A sticky tendril of slime slapping onto a leather boot and stretching with a gluey squelch. Isolated sound effect, no music, no voice.                 |
-| `cube-sour-burp.mp3`          | 1.0 s    | A giant blob letting out a deep, wet, bubbling burp. Isolated sound effect, no music, no voice.                                                        |
-| `cube-acid-bath.mp3`          | 1.6 s    | A wave of acid crashing over a stone floor, a heavy slosh followed by loud hissing and bubbling. Isolated sound effect, no music, no voice.            |
+| File                            | Duration | Prompt                                                                                                                                                                    |
+| ------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `golem-boulder-toss.mp3`        | 1.2 s    | A heavy boulder heaved through the air with a low whoosh, then a deep crashing thud onto a wooden shield.                                                                 |
+| `golem-mud-spit.mp3`            | 0.8 s    | A thick wet glob of mud spat out with a gurgle, then a sloppy splat against armour.                                                                                       |
+| `cthulhu-crushing-coils.mp3`    | 1.5 s    | Huge slimy coils wrapping tight around someone, wet rubbery squeezing and creaking leather armour.                                                                        |
+| `cthulhu-whispers.mp3`          | 2.0 s    | Many eerie overlapping whispers rising from deep water, unintelligible and unsettling, with a low droning hum.                                                            |
+| `cthulhu-brine-torrent.mp3`     | 1.5 s    | A powerful blast of seawater gushing out and drenching someone, a roaring splash and dripping.                                                                            |
+| `cthulhu-gaze.mp3`              | 2.0 s    | A deep ominous pulsing hum swelling up, an otherworldly glowing resonance, a heartbeat thud underneath.                                                                   |
+| `wyvern-talon-rake.mp3`         | 0.8 s    | Huge sharp talons raking across a metal shield, a harsh scraping screech and a heavy swipe.                                                                               |
+| `wyvern-tail-lash.mp3`          | 0.8 s    | A thick scaly tail whipping through the air with a low whoosh and slamming into a wooden shield.                                                                          |
+| `wyvern-wing-buffet.mp3`        | 1.2 s    | Great leathery wings beating down hard, a powerful gust of wind, ash and dust swirling.                                                                                   |
+| `wyvern-diving-strike.mp3`      | 1.5 s    | A large winged beast diving from high above with a rising whistling rush of air, then a huge crashing impact.                                                             |
+| `mole-tunnel-collapse.mp3`      | 1.5 s    | The ground caving in under someone, rumbling earth, cracking roots and dirt pouring down.                                                                                 |
+| `mole-snout-lash.mp3`           | 0.8 s    | A fleshy snout whipping out with a wet snuffling snort and a soft slap.                                                                                                   |
+| `mole-burrowing-charge.mp3`     | 1.5 s    | A giant creature tearing through soil underground at speed, a rising rumble, then bursting up with a heavy thud.                                                          |
+| `mole-shrill-squeal.mp3`        | 1.0 s    | A giant mole letting out a piercing shrill squeal, ear-splitting and frantic.                                                                                             |
+| `succubus-tail-flick.mp3`       | 0.6 s    | A thin whip-like tail flicking fast through the air, a sharp swish and a light snap.                                                                                      |
+| `succubus-velvet-slap.mp3`      | 0.6 s    | A sharp open-handed slap on a cheek, crisp and stinging, with a soft rustle of velvet.                                                                                    |
+| `succubus-sweet-nothings.mp3`   | 1.5 s    | A woman's soft breathy whisper with no clear words, close to the ear, and a faint dreamy magical shimmer.                                                                 |
+| `succubus-lingering-kiss.mp3`   | 1.2 s    | A slow kiss sound followed by a dark magical shimmer that fades into a low ominous hum.                                                                                   |
+| `succubus-heartbreaker.mp3`     | 1.2 s    | A heavy magical blow, a deep thud and a sharp crack like glass breaking, ringing out.                                                                                     |
+| `djinn-coin-toss.mp3`           | 0.8 s    | A heavy gold coin flicked into the air with a bright metallic ping, spinning, then striking a helmet with a clang.                                                        |
+| `djinn-sandstorm.mp3`           | 1.5 s    | A sudden blast of wind hurling sand, a harsh hissing gust that scours wood and metal.                                                                                     |
+| `djinn-snake-eyes.mp3`          | 1.0 s    | Two dice rattling in a cup and thrown on a table, landing with two sharp knocks, followed by a snake's hiss.                                                              |
+| `djinn-cursed-coin.mp3`         | 1.2 s    | A coin spinning on a table that slows into a dark, low magical hum and a cold whisper of wind.                                                                            |
+| `djinn-all-in.mp3`              | 1.5 s    | A huge pile of coins and chips shoved across a table and crashing down in a heavy avalanche with a deep thud.                                                             |
+| `cube-slow-squeeze.mp3`         | 1.3 s    | Thick jelly slowly squeezing around creaking metal armour, a long wet stretch and a groan of bending steel. Isolated sound effect, no music, no voice.                    |
+| `cube-acid-splash.mp3`          | 0.9 s    | A splash of thick acid thrown onto stone and metal, splat then a fierce sizzle. Isolated sound effect, no music, no voice.                                                |
+| `cube-sticky-grip.mp3`          | 1.0 s    | A sticky tendril of slime slapping onto a leather boot and stretching with a gluey squelch. Isolated sound effect, no music, no voice.                                    |
+| `cube-sour-burp.mp3`            | 1.0 s    | A giant blob letting out a deep, wet, bubbling burp. Isolated sound effect, no music, no voice.                                                                           |
+| `cube-acid-bath.mp3`            | 1.6 s    | A wave of acid crashing over a stone floor, a heavy slosh followed by loud hissing and bubbling. Isolated sound effect, no music, no voice.                               |
+| `golem-rune-blast.mp3`          | 1.4 s    | A glowing stone rune flaring up with a deep magical hum, then a heavy burst of force that cracks rock and scatters gravel. Isolated sound effect, no music, no voice.     |
+| `wyvern-searing-ash.mp3`        | 1.4 s    | A cloud of hot ash and embers raining down, crackling and hissing as it lands on metal armour, with a low roar of heat. Isolated sound effect, no music, no voice.        |
+| `cthulhu-song-of-the-stars.mp3` | 1.8 s    | An eerie, wordless alien hum rising from deep underwater, warbling and ringing like glass, ending in a heavy pressure thud. Isolated sound effect, no music, no voice.    |
+| `starnose-frenzied-digging.mp3` | 1.4 s    | Huge claws digging frantically through earth and stone, a fast scrabbling flurry of dirt and pebbles ending in a heavy impact. Isolated sound effect, no music, no voice. |
+| `cube-belly-flop.mp3`           | 1.5 s    | A giant wobbling blob of jelly dropping onto a stone floor with a huge wet slap, then a long squelching wobble. Isolated sound effect, no music, no voice.                |
+| `djinn-ace-up-the-sleeve.mp3`   | 1.2 s    | A playing card flicked out of a silk sleeve with a crisp snap, then a sudden sharp magical sting and a bright metallic ring. Isolated sound effect, no music, no voice.   |
+| `succubus-secret-admirer.mp3`   | 1.3 s    | A sealed love letter fluttering through the air with a soft papery whoosh, then a sudden sharp stinging snap like a slap. Isolated sound effect, no music, no voice.      |
 
 ## Hero hits by weapon and spell
 

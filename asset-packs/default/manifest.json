@@ -90,7 +90,8 @@
       "attacks": {
         "Stone Fist": "sounds/boss-attack.mp3",
         "Boulder Toss": "sounds/golem-boulder-toss.mp3",
-        "Mud Spit": "sounds/golem-mud-spit.mp3"
+        "Mud Spit": "sounds/golem-mud-spit.mp3",
+        "Rune Blast": "sounds/golem-rune-blast.mp3"
       }
     },
     "cthulhu": {
@@ -131,7 +132,8 @@
         "Crushing Coils": "sounds/cthulhu-crushing-coils.mp3",
         "Whispers from the Deep": "sounds/cthulhu-whispers.mp3",
         "Brine Torrent": "sounds/cthulhu-brine-torrent.mp3",
-        "Gaze of the Sleeper": "sounds/cthulhu-gaze.mp3"
+        "Gaze of the Sleeper": "sounds/cthulhu-gaze.mp3",
+        "Song of the Stars": "sounds/cthulhu-song-of-the-stars.mp3"
       }
     },
     "ash-wyvern": {
@@ -173,7 +175,8 @@
         "Fire Breath": "sounds/fire-breath.mp3",
         "Tail Lash": "sounds/wyvern-tail-lash.mp3",
         "Wing Buffet": "sounds/wyvern-wing-buffet.mp3",
-        "Diving Strike": "sounds/wyvern-diving-strike.mp3"
+        "Diving Strike": "sounds/wyvern-diving-strike.mp3",
+        "Searing Ash": "sounds/wyvern-searing-ash.mp3"
       }
     },
     "old-starnose": {
@@ -216,7 +219,8 @@
         "Tunnel Collapse": "sounds/mole-tunnel-collapse.mp3",
         "Snout Lash": "sounds/mole-snout-lash.mp3",
         "Burrowing Charge": "sounds/mole-burrowing-charge.mp3",
-        "Shrill Squeal": "sounds/mole-shrill-squeal.mp3"
+        "Shrill Squeal": "sounds/mole-shrill-squeal.mp3",
+        "Frenzied Digging": "sounds/starnose-frenzied-digging.mp3"
       },
       "forms": {
         "tunnels": {
@@ -275,7 +279,8 @@
         "Heartbreaker": "sounds/succubus-heartbreaker.mp3",
         "Rending Claws": "sounds/succubus-rending-claws.mp3",
         "Soul Drain": "sounds/succubus-soul-drain.mp3",
-        "Hellfire Kiss": "sounds/succubus-hellfire-kiss.mp3"
+        "Hellfire Kiss": "sounds/succubus-hellfire-kiss.mp3",
+        "Secret Admirer": "sounds/succubus-secret-admirer.mp3"
       },
       "forms": {
         "trueForm": {
@@ -349,7 +354,8 @@
         "Sandstorm": "sounds/djinn-sandstorm.mp3",
         "Snake Eyes": "sounds/djinn-snake-eyes.mp3",
         "Cursed Coin": "sounds/djinn-cursed-coin.mp3",
-        "All In": "sounds/djinn-all-in.mp3"
+        "All In": "sounds/djinn-all-in.mp3",
+        "Ace up the Sleeve": "sounds/djinn-ace-up-the-sleeve.mp3"
       }
     },
     "glutton-cube": {
@@ -403,7 +409,8 @@
         "Jelly Slam": "sounds/cube-slam.mp3",
         "Sticky Grip": "sounds/cube-sticky-grip.mp3",
         "Sour Burp": "sounds/cube-sour-burp.mp3",
-        "Acid Bath": "sounds/cube-acid-bath.mp3"
+        "Acid Bath": "sounds/cube-acid-bath.mp3",
+        "Belly Flop": "sounds/cube-belly-flop.mp3"
       }
     }
   }

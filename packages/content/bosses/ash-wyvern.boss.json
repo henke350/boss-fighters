@@ -43,6 +43,12 @@
     {
       "name": "Diving Strike",
       "value": 7
+    },
+    {
+      "name": "Searing Ash",
+      "value": 4,
+      "locked": true,
+      "effects": [{ "status": "fire", "amount": 2 }]
     }
   ],
   "shields": {
@@ -161,7 +167,8 @@
           "status": "fire",
           "amount": 1,
           "target": "all"
-        }
+        },
+        { "do": "unlockAttacks", "attacks": ["Searing Ash"] }
       ]
     },
     {

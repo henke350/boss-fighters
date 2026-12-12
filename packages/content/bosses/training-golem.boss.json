@@ -28,7 +28,8 @@
           "amount": 1
         }
       ]
-    }
+    },
+    { "name": "Rune Blast", "value": 6, "locked": true }
   ],
   "shields": {
     "fromRound": 2,
@@ -69,7 +70,8 @@
           "do": "raiseShield",
           "damageType": "all",
           "amount": 1
-        }
+        },
+        { "do": "unlockAttacks", "attacks": ["Rune Blast"] }
       ]
     },
     {

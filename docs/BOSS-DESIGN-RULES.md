@@ -86,6 +86,11 @@ place.
   the Attack phase, as the original app's `_secret` attacks do (§5.8, 2026-12-12). A Protection
   still works on it, but the players can't see how much is left. Use it sparingly: a secret
   attack makes it hard to plan Protection, so give it a name that hints at its strength.
+- **Every boss has a locked or a secret attack.** Owner's rule (2026-12-12), as in the original
+  app, where most bosses gain attacks during the fight and a few hide one's strength. Lock an
+  attack that fits a turning point and unlock it there (Cthulhu's Song of the Stars when the
+  stars are right); keep secret attacks for tricksters (the Djinn's Ace up the Sleeve, the
+  Succubus's Secret Admirer). `attackvariety.test.ts` checks every built-in boss.
 - **An attack can have its own scaling.** An attack with its own `difficulty` scales with it
   instead of the boss's, as every attack does in the original app (2026-12-12). Example: an
   attack that heals the boss can stay the same on every level with `{ base: 1, perLevel: 0 }`.

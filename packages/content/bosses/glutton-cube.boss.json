@@ -46,6 +46,12 @@
     {
       "name": "Acid Bath",
       "value": 7
+    },
+    {
+      "name": "Belly Flop",
+      "value": 6,
+      "locked": true,
+      "effects": [{ "status": "paralysis", "amount": 1 }]
     }
   ],
   "shields": {
@@ -78,6 +84,17 @@
     "lifePerHero": 4
   },
   "abilities": [
+    {
+      "name": "Overfed",
+      "when": { "on": "lifeAtMost", "percent": 50 },
+      "then": [
+        {
+          "do": "message",
+          "text": "The cube is so full it wobbles. It hurls its whole bulk at the heroes!"
+        },
+        { "do": "unlockAttacks", "attacks": ["Belly Flop"] }
+      ]
+    },
     {
       "name": "Engulf",
       "when": {
