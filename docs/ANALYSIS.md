@@ -176,15 +176,19 @@ formula and how attacks are drawn.
   own fields, so the format is not self-describing. Tokens identified:
   - `BB` + 16-byte GUID: a polymorphic object's type, first use.
   - `B*` + uint16: a later reference to a type by index.
+  - Read from the native code (§5.6): after the object's `B`, the reader takes one byte. `*` (42)
+    means a uint16 index into its type table follows; any other byte (always `B` here) means a GUID
+    follows, and that type is appended to the table. A generic serializer factory then reads its
+    type arguments the same way, so they get table entries too (written as a single `B` + GUID).
   - `"` + int32 v + int32 v: an object header (class version, written twice).
   - `"` + int32 n: a list of n items.
   - `0x01` + int32 length + UTF-8: a string. `0x00` means null.
   - 16-byte .NET `decimal` in memory layout (flags, hi, lo, mid): **all game numbers are decimals**.
   - Raw int32/bytes for ids, enums and booleans.
-- **Type GUIDs**: 106 distinct ones. They appear in the metadata as `"{GUID}"` string literals, but
-  linking a literal to its class needs the native code. So types are identified by content for now
-  (§5.3). Type-reference indices drift by 4 from the definition order after offset ≈10,700 (some
-  types are registered by a marker I haven't identified). **Open question.**
+- **Type GUIDs**: 107 distinct ones, all named from the native code in
+  [GAMEDATA-TYPES.md](GAMEDATA-TYPES.md) (§5.6). The "drift by 4" seen earlier came from the
+  generic factory `PropertyTreeViewValueSlotSerializerFactory`: its type arguments `ConditionTypes`,
+  `ICondition`, `ValueTypes` and `IValue` are four table entries written with a single `B`.
 - The **localisation** (`MainLoca`, 3 MB CSV, `;`-separated, `'`-quoted) has 1,561 keys in 14
   languages. GameData stores only keys like `Card_Name_Sternenklinge`, which `MainLoca` turns into
   "Star Blade".
@@ -235,21 +239,23 @@ Trigger language:
              Binary/Unary operators, PlayerTurns, NamedListCount, TruncateDecimalPrecision
 ```
 
-Type GUIDs identified by content (**inferred**, from what the records contain):
+Type GUIDs first identified by content. All are now **confirmed** from the native code (§5.6) except
+`E881F5EF`, which is the `AttackKinds` enum, not a named trigger. The full list is in
+[GAMEDATA-TYPES.md](GAMEDATA-TYPES.md).
 
-| GUID (prefix) | Class                      | Evidence                                            |
-| ------------- | -------------------------- | --------------------------------------------------- |
-| `F41017CA`    | ConstDecimalValue          | holds one decimal; used everywhere a number appears |
-| `7D987E3E`    | PlainAttack                | wraps one value; Star Blade = 3, Bone Club = 4      |
-| `EF1CCF82`    | SupportAttack              | Arrow Volley = 4, Magic Arrow Flurry = 3            |
-| `E62DA4D1`    | GeneralEffectOrDescription | description key + icon key                          |
-| `F7EEFDAF`    | CustomTag                  | `Card_Tag_Heal`                                     |
-| `11A3C7C5`    | MessageAction              | shows an `Ingame_*` text                            |
-| `006C3439`    | BossVariant                | starts with `BossName_*`                            |
-| `00DED0BD`    | BossAttack                 | starts with `Attack_*`                              |
-| `D891AA02`    | BossAttackEffectGeneral    | value 2 on Toxic Spin = 2 Poison (manual p. 8)      |
-| `605FA41B`    | BossShield                 | 6 per boss, with scale factors                      |
-| `E881F5EF`    | Trigger (named)            | editor names like `Init`, `Wütend` (enraged)        |
+| GUID (prefix) | Class                                | Evidence                                            |
+| ------------- | ------------------------------------ | --------------------------------------------------- |
+| `F41017CA`    | ConstDecimalValue                    | holds one decimal; used everywhere a number appears |
+| `7D987E3E`    | PlainAttack                          | wraps one value; Star Blade = 3, Bone Club = 4      |
+| `EF1CCF82`    | SupportAttack                        | Arrow Volley = 4, Magic Arrow Flurry = 3            |
+| `E62DA4D1`    | GeneralEffectOrDescription           | description key + icon key                          |
+| `F7EEFDAF`    | CustomTag                            | `Card_Tag_Heal`                                     |
+| `11A3C7C5`    | MessageAction                        | shows an `Ingame_*` text                            |
+| `006C3439`    | BossVariant                          | starts with `BossName_*`                            |
+| `00DED0BD`    | BossAttack                           | starts with `Attack_*`                              |
+| `D891AA02`    | BossAttackEffectGeneral              | value 2 on Toxic Spin = 2 Poison (manual p. 8)      |
+| `605FA41B`    | BossShield                           | 6 per boss, with scale factors                      |
+| `E881F5EF`    | ~~Trigger (named)~~ AttackKinds enum | editor names like `Init`, `Wütend` (enraged)        |
 
 ### 5.4 Bosses in the data: confirmed (names from `MainLoca`)
 
@@ -319,8 +325,22 @@ back until every attack has been drawn once, and two heroes never hold the same 
 time.
 
 Type GUIDs: 22 types carry a `[SerializedType("{GUID}")]` attribute (21 enums plus
-`ContextCardId`), so those GUIDs are mapped exactly. The other class GUIDs are given out in
-registration code that has not been read yet, so §9 Q2 stays open.
+`ContextCardId`) and two interfaces an `[IdentifyedType("{GUID}")]` attribute (`IValue`,
+`ICondition`). Every other class passes its GUID as a string to the base constructor of its nested
+`Serializer` (for example `CardPlayedTrigger.Serializer` at `0x169127c` loads
+`{86049C41-62C9-41AD-AC42-B00C38B34E84}`). A scan of the whole code section for loads of GUID
+string literals found 160 such GUIDs. Together they name all 107 types in `GameData`
+([GAMEDATA-TYPES.md](GAMEDATA-TYPES.md)).
+
+How the scan resolves a string literal: an `adrp` + `ldr` pair loads a GOT slot, the slot's
+`R_AARCH64_RELATIVE` relocation points to a metadata-usage word, and that word is
+`(5 << 29) | (index << 1) | 1` for string literal _index_ in `global-metadata.dat`.
+
+The type table, from `TypeSerializerRepository.GetTypeSerializer` (`0x1749510`): a byte other than
+`*` is followed by a GUID, whose factory is looked up and appended to the table before the factory
+reads anything else. `*` is followed by a uint16 table index. With this rule all 23,163 type
+references in `GameData` point inside the 107-entry table; with the earlier `BB`-only rule, 479 point
+past its end.
 
 ---
 
@@ -373,9 +393,9 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
 
 1. ~~**Native code.**~~ Answered: `libil2cpp.so` of 2.0.1216 was read from a BlueStacks install
    (§5.6).
-2. **Type-index drift** in the GameData format (§5.2): 4 type slots are registered by an unknown
-   marker. This needs fixing before a complete, typed decode of the trigger language. Next step:
-   read the serializer registration code in `libil2cpp.so` (§5.6).
+2. ~~**Type-index drift**~~ Answered: the four extra entries are the type arguments of a generic
+   factory, and all 107 type GUIDs are named (§5.2, §5.6,
+   [GAMEDATA-TYPES.md](GAMEDATA-TYPES.md)).
 3. ~~**Difficulty formula**~~ Answered: boss life scales with player count and difficulty (§5.6).
 4. ~~**How attacks are assigned to heroes**~~ Answered: a shuffled deck without repeats (§5.6).
 5. Healing Potion id and the 4 cards with no id (§3.3).
