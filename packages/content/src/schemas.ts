@@ -534,12 +534,14 @@ export const bossFileSchema = z
             perLevel: z
               .number()
               .min(0)
-              .describe("Added to the life factor per level (up to 3, Insane)."),
+              .describe(
+                "Added to the life factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6.",
+              ),
           })
           .strict()
           .optional()
           .describe(
-            "How boss life scales with the difficulty level: × (base + level × perLevel), rounded. Leave out for the same life at every level.",
+            "How boss life scales with the difficulty level: × (base + steps × perLevel), rounded, where steps is 0, 1, 2 and 2.6 from Beginners to Insane. Leave out for the same life at every level.",
           ),
       })
       .strict(),
@@ -551,12 +553,17 @@ export const bossFileSchema = z
     difficulty: z
       .object({
         base: z.number().positive().describe("Factor at Beginners (level 0)."),
-        perLevel: z.number().min(0).describe("Added to the factor per level (up to 3, Insane)."),
+        perLevel: z
+          .number()
+          .min(0)
+          .describe(
+            "Added to the factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6.",
+          ),
       })
       .strict()
       .optional()
       .describe(
-        "Attack and shield values × (base + level × perLevel), rounded. Leave out: no scaling.",
+        "Attack and shield values × (base + steps × perLevel), rounded, where steps is 0, 1, 2 and 2.6 from Beginners to Insane. Leave out: no scaling.",
       ),
     enrage: z
       .object({

@@ -30,7 +30,7 @@
           "maximum": 9007199254740991
         },
         "difficulty": {
-          "description": "How boss life scales with the difficulty level: × (base + level × perLevel), rounded. Leave out for the same life at every level.",
+          "description": "How boss life scales with the difficulty level: × (base + steps × perLevel), rounded, where steps is 0, 1, 2 and 2.6 from Beginners to Insane. Leave out for the same life at every level.",
           "type": "object",
           "properties": {
             "base": {
@@ -41,7 +41,7 @@
             "perLevel": {
               "type": "number",
               "minimum": 0,
-              "description": "Added to the life factor per level (up to 3, Insane)."
+              "description": "Added to the life factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6."
             }
           },
           "required": ["base", "perLevel"],
@@ -202,7 +202,7 @@
       "additionalProperties": false
     },
     "difficulty": {
-      "description": "Attack and shield values × (base + level × perLevel), rounded. Leave out: no scaling.",
+      "description": "Attack and shield values × (base + steps × perLevel), rounded, where steps is 0, 1, 2 and 2.6 from Beginners to Insane. Leave out: no scaling.",
       "type": "object",
       "properties": {
         "base": {
@@ -213,7 +213,7 @@
         "perLevel": {
           "type": "number",
           "minimum": 0,
-          "description": "Added to the factor per level (up to 3, Insane)."
+          "description": "Added to the factor per step: Beginners 0, Advanced 1, Professionals 2, Insane 2.6."
         }
       },
       "required": ["base", "perLevel"],

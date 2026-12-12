@@ -136,7 +136,7 @@ describe("setup (rulebook p. 3–5)", () => {
   });
 
   it("difficulty scales boss life when the boss asks for it (like the original app)", () => {
-    // 30 written life × (0.8 + level × 0.15): 24, 28.5 → 29, 33, 37.5 → 38.
+    // 30 written life × (0.8 + steps × 0.15), steps 0, 1, 2, 2.6: 24, 28.5 → 29, 33, 35.7 → 36.
     const boss = bossWith({
       life: { base: 20, perHero: 5, difficulty: { base: 0.8, perLevel: 0.15 } },
     });
@@ -145,7 +145,7 @@ describe("setup (rulebook p. 3–5)", () => {
         type: "startFight",
         difficulty,
       }).state.boss.startingLife;
-    expect(([0, 1, 2, 3] as const).map(lifeAt)).toEqual([24, 29, 33, 38]);
+    expect(([0, 1, 2, 3] as const).map(lifeAt)).toEqual([24, 29, 33, 36]);
   });
 
   it("boss life is the same at every level when the boss has no life scaling", () => {
@@ -162,7 +162,7 @@ describe("setup (rulebook p. 3–5)", () => {
   });
 
   it("life scaling comes before boss strength and Glass Boss", () => {
-    // 30 × 1.25 (level 3) × 1.2 strength = 45; Glass Boss halves it: 22.5 → 23.
+    // 30 × 1.19 (Insane, 2.6 steps) × 1.2 strength = 42.84 → 43; Glass Boss halves it: 21.5 → 22.
     const boss = bossWith({
       life: { base: 20, perHero: 5, difficulty: { base: 0.8, perLevel: 0.15 } },
     });
@@ -173,7 +173,7 @@ describe("setup (rulebook p. 3–5)", () => {
       bossStrength: 1.2,
       rules: { challenge: "glassBoss" },
     });
-    expect(state.boss.startingLife).toBe(23);
+    expect(state.boss.startingLife).toBe(22);
   });
 
   it("createGame refuses a boss without attacks", () => {

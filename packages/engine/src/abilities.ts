@@ -16,6 +16,7 @@ import {
   type AbilityTarget,
   type AbilityTrigger,
   type BossDefinition,
+  DIFFICULTY_STEPS,
   type DifficultyLevel,
   type GuardsDefinition,
   type ActionCardDefinition,
@@ -438,18 +439,18 @@ export function scaleValue(
 ) {
   const scaling = boss.difficulty;
   if (!scaling || value <= 0) return value;
-  const factor = (scaling.base + difficulty * scaling.perLevel) * strength;
+  const factor = (scaling.base + DIFFICULTY_STEPS[difficulty] * scaling.perLevel) * strength;
   return Math.max(1, Math.round(value * factor));
 }
 
 /**
- * How much the difficulty level multiplies boss life: base + level × perLevel, or 1 when the
+ * How much the difficulty level multiplies boss life: base + steps × perLevel, or 1 when the
  * boss's life doesn't scale. Rounded to 3 decimals so e.g. 0.8 + 3 × 0.15 is exactly 1.25.
  */
 export function lifeFactor(boss: BossDefinition, difficulty: DifficultyLevel): number {
   const scaling = boss.life.difficulty;
   if (!scaling) return 1;
-  return Math.round((scaling.base + difficulty * scaling.perLevel) * 1000) / 1000;
+  return Math.round((scaling.base + DIFFICULTY_STEPS[difficulty] * scaling.perLevel) * 1000) / 1000;
 }
 
 /** Add (or with a negative change, remove) a hero's status tokens. Never below 0. */

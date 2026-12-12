@@ -27,6 +27,14 @@ export const DIFFICULTY_LEVELS = ["Beginners", "Advanced", "Professionals", "Ins
 export type DifficultyLevel = 0 | 1 | 2 | 3;
 
 /**
+ * How many difficulty steps each level counts for when a boss scales a value: two full steps,
+ * then a smaller one to Insane. The proportions are the original app's difficulty values
+ * 0.2, 0.7, 1.2 and 1.5: steps of 0.5, 0.5 and 0.3, so (value − 0.2) / 0.5 (docs/ANALYSIS.md
+ * §5.6, `DataInstaller.DifficultiesDecimal`, 0x164cdbc). Index = level.
+ */
+export const DIFFICULTY_STEPS = [0, 1, 2, 2.6] as const;
+
+/**
  * A number, a random whole number between min and max (both included, equal chances), or a
  * number that grows with the round: { round: 1 } is 1 in round 1, 2 in round 2, and so on.
  * Example of the random form: Meteor Shower deals 1–3 per damage type (rulebook p. 11).
@@ -200,7 +208,8 @@ export interface BossShieldDefinition {
 
 /**
  * How attack and shield values scale with the difficulty level:
- * value × (base + level × perLevel), rounded, at least 1. Mirrors the original app's
+ * value × (base + steps × perLevel), rounded, at least 1, where steps is the level's
+ * DIFFICULTY_STEPS entry. Mirrors the original app's
  * `_scaleBase` / `_scaleDifficultyFactor` fields (docs/ANALYSIS.md §5.6 confirms the formula).
  * Without it, values are used as written at every level.
  */
@@ -453,7 +462,8 @@ export interface BossDefinition {
     readonly base: number;
     readonly perHero?: number;
     /**
-     * How life scales with the difficulty level: × (base + level × perLevel). The original app
+     * How life scales with the difficulty level: × (base + steps × perLevel), steps as in
+     * DIFFICULTY_STEPS. The original app
      * scales boss life by difficulty the same way (docs/ANALYSIS.md §5.6, `BossVariant.GetFullLp`).
      */
     readonly difficulty?: BossDifficultyDefinition;
