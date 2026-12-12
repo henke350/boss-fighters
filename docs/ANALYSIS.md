@@ -2,6 +2,7 @@
 
 Date: 2026-12-03 · Sources: `manual/boss-fighters-qr-rules.pdf` (16 pages, v1.0, © 2025 Pegasus
 Spiele), `cards/*.jpg` (4 photos), `apk/Boss Fighters QR.apk` (app data version `2.0.1213`).
+§5.6 adds findings from the native code of version `2.0.1216` (2026-12-12).
 Scripts that reproduce every result are in [`tools/analysis/`](../tools/analysis/README.md).
 Unpacked and extracted files live in the gitignored `work/` folder.
 
@@ -143,14 +144,14 @@ This table is original game content. It stays in `work/` and is not committed.
 
 ## 4. How the original app is built
 
-| Aspect                 | Finding                                                                                                                                                             | Confidence                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Engine                 | **Unity, IL2CPP backend**: `global-metadata.dat` v31 (Unity 2022.3 / 6 era), no `Assembly-CSharp.dll`                                                               | confirmed                                 |
-| Native code            | `libil2cpp.so` is **not in this APK**. The manifest declares `requiredSplitTypes = base__abi`, so it lives in the ABI split APK (e.g. `split_config.arm64_v8a.apk`) | confirmed                                 |
-| Developer              | Brave Squire GmbH. Assemblies `BraveSquire.KillTheBoss.Public/Unity`, `BraveSquire.Tools.*`, `BraveSquire.ZxingTools.Internal` (manual p. 16)                       | confirmed                                 |
-| Libraries              | Zenject (dependency injection), zxing.unity (QR), Coffee.UIParticle, CFXR (particle effects), NativeShare, TextMeshPro                                              | confirmed                                 |
-| Obfuscation/encryption | **None.** Metadata has normal magic bytes and readable names; the data file is only compressed                                                                      | confirmed                                 |
-| QR scanning            | zxing via `BraveSquire.ZxingTools`, front camera. The payload is decoded to an int id (§3)                                                                          | confirmed (format) / inferred (code path) |
+| Aspect                 | Finding                                                                                                                                                                                                         | Confidence                                |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Engine                 | **Unity, IL2CPP backend**: `global-metadata.dat` v31 (Unity 2022.3 / 6 era), no `Assembly-CSharp.dll`                                                                                                           | confirmed                                 |
+| Native code            | `libil2cpp.so` is **not in this APK**. The manifest declares `requiredSplitTypes = base__abi`, so it lives in the ABI split APK (e.g. `split_config.arm64_v8a.apk`). Taken from an install of 2.0.1216 for §5.6 | confirmed                                 |
+| Developer              | Brave Squire GmbH. Assemblies `BraveSquire.KillTheBoss.Public/Unity`, `BraveSquire.Tools.*`, `BraveSquire.ZxingTools.Internal` (manual p. 16)                                                                   | confirmed                                 |
+| Libraries              | Zenject (dependency injection), zxing.unity (QR), Coffee.UIParticle, CFXR (particle effects), NativeShare, TextMeshPro                                                                                          | confirmed                                 |
+| Obfuscation/encryption | **None.** Metadata has normal magic bytes and readable names; the data file is only compressed                                                                                                                  | confirmed                                 |
+| QR scanning            | zxing via `BraveSquire.ZxingTools`, front camera. The payload is decoded to an int id (§3)                                                                                                                      | confirmed (format) / inferred (code path) |
 
 ---
 
@@ -164,9 +165,8 @@ and cards are **data** in a single TextAsset called `GameData`. Some boss-specif
 hard-coded, e.g. `BaronResolveMinionsAction`, `BattleRoarFlagCondition`, `BombossRoundCounter`.
 
 Without `libil2cpp.so` I can recover class names, field names and their order, but **not method
-bodies**. That means not exactly how phases are sequenced, how attacks are drawn, or the difficulty
-formula. If you can get the ABI split APK from your phone (§9, Q1), the methods can be recovered too.
-Even with it, they would be ARM64 machine code that needs Ghidra to read, which is a lot of work.
+bodies**. §5.6 reads the method bodies that matter most from the native code: the difficulty
+formula and how attacks are drawn.
 
 ### 5.2 The GameData file: confirmed
 
@@ -296,6 +296,32 @@ The same information, written in the proposed JSON boss format (see PLAN.md):
 }
 ```
 
+### 5.6 Rules from the native code: confirmed
+
+Source: `libil2cpp.so` (arm64, 51,112,920 bytes) from `split_config.arm64_v8a.apk`, app version
+**2.0.1216**, copied out of an install in the BlueStacks Android emulator. Unity 2022.3.62f2, IL2CPP
+metadata v31.1. Method names and addresses come from Cpp2IL 2022.1.0-pre-release.21; method bodies
+were read with zword 0.2.1 (decompiler and disassembler). Addresses are virtual addresses in
+`libil2cpp.so` (Cpp2IL's RVA + `0x4000`). The tools and their output stay in the gitignored `work/`
+folder. Every row below is read from the code, so all are **confirmed** for 2.0.1216.
+
+| Rule              | What the code does                                                                                                                                                                                                                                                                                                                                             | Source (method, address)                                                                                                        |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Boss life         | `life = round((difficulty × _difficultyMultiplier + _difficultyMultiplierOffset) × (_baseLifePoints + players × _lifePointsPerPlayer))`. Computed in `double`; `Math.Round` rounds a half to the even number                                                                                                                                                   | `BossVariant.GetFullLp` `0x1688674`, called from `RuntimeBoss.ScaleToDifficulty` `0x1727798` with `HeroGroupSeating.NumPlayers` |
+| Difficulty levels | Four: **0.2, 0.7, 1.2, 1.5** (`new decimal(2, 0, 0, false, 1)` and so on). The difficulty button with index _i_ stores `DifficultiesDecimal[i]` in `HeroGroup.Difficulty`                                                                                                                                                                                      | `DataInstaller` static constructor `0x164cdbc`; `DifficultySetter.OnButtonClick` `0x16f5aec`                                    |
+| Attack strength   | The attack's multiplier is multiplied by `_scaleBase + _scaleDifficultyFactor × difficulty`                                                                                                                                                                                                                                                                    | `RuntimeBossAttack.ScaleDifficulty` `0x1727b34`                                                                                 |
+| Shield strength   | The shield's scale is set to `_scaleBase + _scaleDifficultyFactor × difficulty`, then the shield is reset                                                                                                                                                                                                                                                      | `RuntimeBossShield.ScaleDifficulty` `0x1727bfc`                                                                                 |
+| Drawing attacks   | A **shuffled deck**. Candidates are the unused attacks (`_attacksUnused`) that are enabled, not held by another player right now, and in the optional filter. The first candidate moves to `_attacksUsed`. With no candidate left, the used pile goes back into the unused list, which is shuffled (`ListExtensions.Shuffle`), and the draw is tried once more | `RuntimeBoss.GetNextAttack` `0x1728fd8`                                                                                         |
+| Drawing shields   | Same two-pile pattern (`_shieldsUnused`, `_shieldsUsed`)                                                                                                                                                                                                                                                                                                       | `RuntimeBoss.DrawNextShield`, fields of `RuntimeBoss`                                                                           |
+
+What this means in play: boss life grows by `_lifePointsPerPlayer` for each player. No attack comes
+back until every attack has been drawn once, and two heroes never hold the same attack at the same
+time.
+
+Type GUIDs: 22 types carry a `[SerializedType("{GUID}")]` attribute (21 enums plus
+`ContextCardId`), so those GUIDs are mapped exactly. The other class GUIDs are given out in
+registration code that has not been read yet, so §9 Q2 stays open.
+
 ---
 
 ## 6. QR scan → game event (inferred from class names)
@@ -318,11 +344,11 @@ The same information, written in the proposed JSON boss format (see PLAN.md):
 
 | Where                           | Mechanism                                                                                      | Confidence       |
 | ------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------- |
-| Boss attacks per hero (phase 1) | Drawn from the boss's attack list (`RedrawAttacksAction`). The tutorial uses a scripted order  | inferred         |
-| Shields (phase 2)               | `RedrawShieldsAction`, `IsShieldDrawnCondition`: shields are drawn from the shield list        | inferred         |
+| Boss attacks per hero (phase 1) | Shuffled deck, no repeats until it runs out (§5.6). The tutorial uses a scripted order         | confirmed (§5.6) |
+| Shields (phase 2)               | Drawn from the shield list with the same two-pile pattern (§5.6)                               | confirmed (§5.6) |
 | Card values                     | `RandomDecimalRange`, e.g. Meteor Shower 1–3, equal chances (manual p. 11)                     | confirmed        |
 | Targets                         | `RandomPlayerDisplay`, `ApplyWeakeningState._randomizeEach/_rng`                               | inferred         |
-| Difficulty                      | `_scaleBase + difficulty × _scaleDifficultyFactor` on attacks and shields (e.g. 0.8 + 0.225·d) | inferred formula |
+| Difficulty                      | `_scaleBase + difficulty × _scaleDifficultyFactor` on attacks and shields (e.g. 0.8 + 0.225·d) | confirmed (§5.6) |
 
 Physical randomness (shuffling, Curse pile, Panic random card) is handled by the players, not the app.
 
@@ -345,13 +371,11 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
 
 ## 9. Open questions
 
-1. **Native code.** Can you export the full app from your phone? With USB debugging:
-   `adb shell pm path de.pegasus.KilltheBoss` lists the base APK and the split APKs. Pulling
-   `split_config.arm64_v8a.apk` gives us `libil2cpp.so`. With it, Il2CppDumper/Cpp2IL can map every
-   GUID to its class and show the phase/difficulty code. **Not required** for the recommended plan.
+1. ~~**Native code.**~~ Answered: `libil2cpp.so` of 2.0.1216 was read from a BlueStacks install
+   (§5.6).
 2. **Type-index drift** in the GameData format (§5.2): 4 type slots are registered by an unknown
-   marker. This needs fixing before a complete, typed decode of the trigger language.
-3. **Difficulty formula** and `_lifePointsPerPlayer`: does boss life scale with player count?
-4. **How attacks are assigned to heroes** each round: random from the full list, a shuffled deck, or
-   weighted? This can be checked by watching the original app over a few rounds.
+   marker. This needs fixing before a complete, typed decode of the trigger language. Next step:
+   read the serializer registration code in `libil2cpp.so` (§5.6).
+3. ~~**Difficulty formula**~~ Answered: boss life scales with player count and difficulty (§5.6).
+4. ~~**How attacks are assigned to heroes**~~ Answered: a shuffled deck without repeats (§5.6).
 5. Healing Potion id and the 4 cards with no id (§3.3).
