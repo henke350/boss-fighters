@@ -195,7 +195,8 @@ export function arenaHelp(name: string): string {
 
 /** The seat line for next round's attack; "?" when the deck is reshuffled before it's drawn. */
 export function nextAttackText(next: PreviewAttack | null): string {
-  return next ? `Next round: ${next.name} ${next.value}` : "Next round: ?";
+  if (!next) return "Next round: ?";
+  return `Next round: ${next.name} ${next.secret ? "?" : next.value}`;
 }
 
 /**
@@ -208,6 +209,13 @@ export function chargeWhen(roundsLeft: number, phase: RoundPhase): string {
   if (rounds <= 0) return "goes off this round";
   if (rounds === 1) return "goes off next round";
   return `goes off in ${rounds} rounds`;
+}
+
+/** "A", "A and B", "A, B and C". */
+function listOf(names: readonly string[]): string {
+  return names.length <= 1
+    ? (names[0] ?? "")
+    : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 function statusList(
@@ -353,7 +361,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       const status = event.effects.length ? `, plus ${statusList(event.effects)}` : "";
       const extra = status + (event.heal ? `, and it heals ${event.heal}` : "");
       return {
-        text: `${boss} aims ${event.name} (${event.value}${extra}) at ${hero(event.heroId)}.`,
+        text: `${boss} aims ${event.name} (${event.secret ? "?" : event.value}${extra}) at ${hero(event.heroId)}.`,
         tone: "boss",
       };
     }
@@ -361,10 +369,17 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       const status = event.effects.length ? `, plus ${statusList(event.effects)}` : "";
       const extra = status + (event.heal ? `, and it heals ${event.heal}` : "");
       return {
-        text: `${boss} changes its mind and aims ${event.name} (${event.value}${extra}) at ${hero(event.heroId)} instead.`,
+        text: `${boss} changes its mind and aims ${event.name} (${event.secret ? "?" : event.value}${extra}) at ${hero(event.heroId)} instead.`,
         tone: "boss",
       };
     }
+    case "attacksUnlocked":
+      return {
+        text: `${boss} has ${event.names.length === 1 ? "a new attack" : "new attacks"}: ${listOf(event.names)}.`,
+        tone: "boss",
+      };
+    case "attacksLocked":
+      return { text: `${boss} stops using ${listOf(event.names)}.`, tone: "good" };
     case "shieldsRaised": {
       if (veiled) return { text: `${boss} raises shields nobody can read.`, tone: "boss" };
       const s = event.shields;
@@ -415,7 +430,9 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "attackReduced":
       return {
-        text: `The attack on ${hero(event.heroId)} drops by ${event.by} to ${event.remaining}.`,
+        text: event.secret
+          ? `The attack on ${hero(event.heroId)} drops by ${event.by}.`
+          : `The attack on ${hero(event.heroId)} drops by ${event.by} to ${event.remaining}.`,
         tone: "good",
       };
     case "extraActions":
@@ -503,7 +520,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "attackTaken":
       return {
         text: event.attack
-          ? `${hero(event.heroId)} steps in: ${event.attack.name} (${event.attack.value}) now hits ${hero(event.heroId)} instead of ${hero(event.fromHeroId)}.`
+          ? `${hero(event.heroId)} steps in: ${event.attack.name} (${event.attack.secret ? "?" : event.attack.value}) now hits ${hero(event.heroId)} instead of ${hero(event.fromHeroId)}.`
           : `${hero(event.heroId)} steps in for ${hero(event.fromHeroId)}, who had no attack left. Nobody is hit.`,
         tone: "good",
       };

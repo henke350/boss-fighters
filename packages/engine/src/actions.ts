@@ -152,7 +152,14 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
     if (planned) {
       const by = Math.min(cardAmount(ctx, effect.amount, heroId), planned.value);
       planned.value -= by;
-      ctx.emit({ type: "attackReduced", heroId: targetId, by, remaining: planned.value });
+      const secret = planned.secret ? { secret: true as const } : {};
+      ctx.emit({
+        type: "attackReduced",
+        heroId: targetId,
+        by,
+        remaining: planned.value,
+        ...secret,
+      });
     }
   } else if (effect?.kind === "heal") {
     const amount = healAmount(ctx, effect, heroId);
@@ -499,7 +506,9 @@ function takeAttack(ctx: Ctx, heroId: string, fromHeroId: string): void {
     type: "attackTaken",
     heroId,
     fromHeroId,
-    attack: theirs ? { name: theirs.name, value: theirs.value } : null,
+    attack: theirs
+      ? { name: theirs.name, value: theirs.value, ...(theirs.secret ? { secret: true } : {}) }
+      : null,
   });
 }
 

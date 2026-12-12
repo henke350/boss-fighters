@@ -1,5 +1,7 @@
+import { BUILT_IN_BOSSES, PRACTICE_CARDS } from "@bfc/content";
+import { createGame, dispatch } from "@bfc/engine";
 import { describe, expect, it } from "vitest";
-import { arenaEffects, chargeWhen, nextAttackText, sentence } from "./describe";
+import { arenaEffects, chargeWhen, describeEvent, nextAttackText, sentence } from "./describe";
 
 describe("next attack on a seat", () => {
   it("names the attack, or a question mark when the deck is reshuffled first", () => {
@@ -46,3 +48,48 @@ describe("a log line ends in one full stop", () => {
     expect(sentence("Done.")).toBe("Done.");
   });
 });
+
+describe("a secret attack in the log", () => {
+  const game = secretFight();
+  const ana = game.heroes[0]!.id;
+
+  it("names the attack but hides its strength until it hits", () => {
+    const line = describeEvent(
+      {
+        type: "attackPlanned",
+        heroId: ana,
+        name: "Shadow Strike",
+        value: 6,
+        effects: [],
+        secret: true,
+      },
+      game,
+    );
+    expect(line?.text).toBe("Training Golem aims Shadow Strike (?) at Ana.");
+  });
+
+  it("says a Protection worked without giving the number away", () => {
+    const line = describeEvent(
+      { type: "attackReduced", heroId: ana, by: 2, remaining: 4, secret: true },
+      game,
+    );
+    expect(line?.text).toBe("The attack on Ana drops by 2.");
+  });
+
+  it("shows a question mark for next round's secret attack", () => {
+    expect(nextAttackText({ name: "Shadow Strike", value: 6, secret: true })).toBe(
+      "Next round: Shadow Strike ?",
+    );
+  });
+});
+
+function secretFight() {
+  let game = createGame({ boss: BUILT_IN_BOSSES[0]!, cards: PRACTICE_CARDS, seed: "secret" });
+  game = dispatch(game, {
+    type: "addHero",
+    name: "Ana",
+    heroCardId: 9001,
+    classCardId: 9011,
+  }).state;
+  return game;
+}

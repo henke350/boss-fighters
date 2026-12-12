@@ -29,7 +29,7 @@ import {
 import { engulf } from "./cube";
 import { offerDice } from "./dice";
 import { awaitingLastRoll, meltingDown, splitInTwo } from "./laststand";
-import { fullAttackDeck } from "./attackdeck";
+import { attacksOf, fullAttackDeck, lockedAtStart } from "./attackdeck";
 import { nextInt, shuffle } from "./rng";
 import { raiseShields, redrawAttack } from "./round";
 import type { RoundPhase } from "./state";
@@ -173,6 +173,12 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       if (!boss.shields || !ctx.boss.shields) return;
       raiseShields(ctx);
       return;
+    case "unlockAttacks":
+      unlockAttacks(ctx, action.attacks);
+      return;
+    case "lockAttacks":
+      lockAttacks(ctx, action.attacks);
+      return;
     case "giveStatus":
       for (const heroId of targets(ctx, action.target)) {
         changeStatus(ctx, heroId, action.status, action.amount);
@@ -253,7 +259,8 @@ function runAction(ctx: Ctx, action: AbilityAction): void {
       const freed = ctx.s.heroes.filter((hero) => hero.charmed).map((hero) => hero.id);
       for (const hero of ctx.s.heroes) hero.charmed = false;
       if (ctx.boss.trueForm) {
-        const [deck, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss, true));
+        boss.lockedAttacks = lockedAtStart(ctx.boss.trueForm.attacks);
+        const [deck, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss, true, boss.lockedAttacks));
         ctx.s.rng = rng;
         boss.attackDeck = deck;
         boss.attackDiscard = [];
@@ -435,6 +442,49 @@ export function enrage(ctx: Ctx): void {
   if (bonus !== 0 && BEFORE_ATTACK.includes(ctx.s.phase)) {
     for (const hero of ctx.s.heroes) strengthenAttack(ctx, hero.id, bonus);
   }
+}
+
+/**
+ * Named locked attacks join the attack deck, every copy, shuffled into what is left to draw
+ * (docs/ANALYSIS.md §5.8, `EnDisableShieldOrAttack`). Attacks already open are left alone.
+ */
+function unlockAttacks(ctx: Ctx, names: readonly string[]): void {
+  const boss = ctx.s.boss;
+  const opened = names.filter((name) => boss.lockedAttacks.includes(name));
+  if (opened.length === 0) return;
+  boss.lockedAttacks = boss.lockedAttacks.filter((name) => !opened.includes(name));
+  const added = attacksOf(ctx.boss, boss.unmasked).flatMap((attack, index) =>
+    opened.includes(attack.name) ? Array.from({ length: attack.copies ?? 1 }, () => index) : [],
+  );
+  const [deck, rng] = shuffle(ctx.s.rng, [...boss.attackDeck, ...added]);
+  ctx.s.rng = rng;
+  boss.attackDeck = deck;
+  ctx.emit({ type: "attacksUnlocked", names: opened });
+}
+
+/**
+ * Named attacks leave the attack deck and its discard. An attack already planned this round still
+ * hits. The boss always keeps at least one open attack, so the last one asked for stays.
+ */
+function lockAttacks(ctx: Ctx, names: readonly string[]): void {
+  const boss = ctx.s.boss;
+  const attacks = attacksOf(ctx.boss, boss.unmasked);
+  const closed: string[] = [];
+  for (const name of names) {
+    if (boss.lockedAttacks.includes(name) || closed.includes(name)) continue;
+    if (!attacks.some((attack) => attack.name === name)) continue;
+    const open = attacks.filter(
+      (attack) => !boss.lockedAttacks.includes(attack.name) && !closed.includes(attack.name),
+    );
+    if (open.length <= 1) break;
+    closed.push(name);
+  }
+  if (closed.length === 0) return;
+  boss.lockedAttacks = [...boss.lockedAttacks, ...closed];
+  const isOpen = (index: number) => !closed.includes(attacks[index]?.name ?? "");
+  boss.attackDeck = boss.attackDeck.filter(isOpen);
+  boss.attackDiscard = boss.attackDiscard.filter(isOpen);
+  ctx.emit({ type: "attacksLocked", names: closed });
 }
 
 /**

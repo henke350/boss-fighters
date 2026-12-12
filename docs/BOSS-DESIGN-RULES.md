@@ -77,6 +77,15 @@ place.
   this round's shields again from the pools. Both follow the normal drawing rules, like the
   original app's `RedrawAttacks` and `RedrawShields` (2026-12-12). A new attack replaces any
   bonus the old one had.
+- **A boss can learn new attacks.** An attack marked `locked` stays out of the attack deck
+  until an ability's `unlockAttacks` shuffles it in; `lockAttacks` takes attacks out again (one
+  already planned still hits, and the last open attack never goes). Use it to make a fight
+  change as it goes: new attacks at half life or when enraged. Most of the original app's bosses
+  start with about 4 attacks and unlock the rest this way (docs/ANALYSIS.md §5.8, 2026-12-12).
+- **An attack can be secret.** A `secret` attack shows its name but "?" for its strength until
+  the Attack phase, as the original app's `_secret` attacks do (§5.8, 2026-12-12). A Protection
+  still works on it, but the players can't see how much is left. Use it sparingly: a secret
+  attack makes it hard to plan Protection, so give it a name that hints at its strength.
 - **An attack can have its own scaling.** An attack with its own `difficulty` scales with it
   instead of the boss's, as every attack does in the original app (2026-12-12). Example: an
   attack that heals the boss can stay the same on every level with `{ base: 1, perLevel: 0 }`.
