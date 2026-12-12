@@ -52,8 +52,8 @@
     "fromRound": 2,
     "values": {
       "melee": 0,
-      "ranged": 4,
-      "magic": 4
+      "ranged": [3, 4, 5],
+      "magic": [3, 4, 5]
     },
     "perExtraHero": 1
   },

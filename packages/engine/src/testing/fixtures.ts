@@ -230,8 +230,9 @@ export const addTrollRogue: Command = {
 export function fightInActionPhase(
   boss: BossDefinition = bossWith(),
   extraHeroes: Command[] = [],
+  seed = "test",
 ): Run {
-  const game = createGame({ boss, cards: CARDS, seed: "test" });
+  const game = createGame({ boss, cards: CARDS, seed });
   return run(
     game,
     addDwarfWarrior,

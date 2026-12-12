@@ -123,19 +123,64 @@
           "type": "object",
           "properties": {
             "melee": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "A pool: each round draws one value from a shuffled deck of these, no repeats until it is used up, then it reshuffles."
+                }
+              ],
+              "description": "One strength, the same every round, or a pool of strengths to draw from."
             },
             "ranged": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "A pool: each round draws one value from a shuffled deck of these, no repeats until it is used up, then it reshuffles."
+                }
+              ],
+              "description": "One strength, the same every round, or a pool of strengths to draw from."
             },
             "magic": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "minItems": 1,
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "description": "A pool: each round draws one value from a shuffled deck of these, no repeats until it is used up, then it reshuffles."
+                }
+              ],
+              "description": "One strength, the same every round, or a pool of strengths to draw from."
             }
           },
           "required": ["melee", "ranged", "magic"],

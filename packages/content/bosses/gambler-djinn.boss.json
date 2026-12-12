@@ -51,9 +51,9 @@
   "shields": {
     "fromRound": 2,
     "values": {
-      "melee": 3,
-      "ranged": 3,
-      "magic": 4
+      "melee": [2, 3, 4],
+      "ranged": [2, 3, 4],
+      "magic": [3, 4, 5]
     },
     "perExtraHero": 1
   },

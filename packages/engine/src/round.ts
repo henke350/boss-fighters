@@ -7,7 +7,7 @@ import { broodBites, changeStatus, checkAbilities, enrage, scaleByDifficulty } f
 import { changeHealth, damageHero, enterPhase, reject, type Ctx } from "./context";
 import { reduceBossLife } from "./damage";
 import { attacksOf, fullAttackDeck } from "./attackdeck";
-import type { BossDefinition } from "./definitions";
+import type { BossDefinition, DamageType, ShieldValue } from "./definitions";
 import { beginCubeRound, burnEngulfed } from "./cube";
 import { cashInDice } from "./dice";
 import {
@@ -78,9 +78,9 @@ export function beginRound(ctx: Ctx, round: number): void {
     const shield = (value: number) =>
       scaleByDifficulty(ctx, value === 0 ? 0 : value + grown) + extra;
     const values = {
-      melee: shield(shields.values.melee),
-      ranged: shield(shields.values.ranged),
-      magic: shield(shields.values.magic),
+      melee: shield(drawShield(ctx, "melee", shields.values.melee)),
+      ranged: shield(drawShield(ctx, "ranged", shields.values.ranged)),
+      magic: shield(drawShield(ctx, "magic", shields.values.magic)),
     };
     ctx.s.boss.shields = values;
     ctx.emit({ type: "shieldsRaised", shields: { ...values } });
@@ -139,6 +139,24 @@ function chooseArenaEvent(ctx: Ctx, round: number): void {
       damageHero(ctx, hero.id, event.heroDamage);
     }
   }
+}
+
+/**
+ * This round's written shield of one type: the number itself, or the next value of the type's
+ * shuffled pool, reshuffling the whole pool once it is used up.
+ */
+function drawShield(ctx: Ctx, type: DamageType, value: ShieldValue): number {
+  if (typeof value === "number") return value;
+  const decks = ctx.s.boss.shieldDecks;
+  let deck = [...decks[type]];
+  if (deck.length === 0) {
+    const [shuffled, rng] = shuffle(ctx.s.rng, [...value]);
+    ctx.s.rng = rng;
+    deck = shuffled;
+  }
+  const drawn = deck.pop() ?? 0;
+  ctx.s.boss.shieldDecks = { ...decks, [type]: deck };
+  return drawn;
 }
 
 /** Phase 1: each hero gets one attack from the boss's shuffled attack deck (p. 6). */

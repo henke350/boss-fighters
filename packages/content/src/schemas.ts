@@ -254,11 +254,23 @@ export const bossAttackSchema = z
   })
   .strict();
 
+const shieldValueSchema = z
+  .union([
+    nonNegative,
+    z
+      .array(nonNegative)
+      .min(1)
+      .describe(
+        "A pool: each round draws one value from a shuffled deck of these, no repeats until it is used up, then it reshuffles.",
+      ),
+  ])
+  .describe("One strength, the same every round, or a pool of strengths to draw from.");
+
 export const bossShieldSchema = z
   .object({
     fromRound: positive.describe("First round with a Shield phase."),
     values: z
-      .object({ melee: nonNegative, ranged: nonNegative, magic: nonNegative })
+      .object({ melee: shieldValueSchema, ranged: shieldValueSchema, magic: shieldValueSchema })
       .strict()
       .describe("Shield strength per damage type, renewed every round."),
     perExtraHero: nonNegative

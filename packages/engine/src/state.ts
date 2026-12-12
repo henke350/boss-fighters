@@ -167,6 +167,8 @@ export interface BossState {
   /** Indices into the boss definition's expanded attack list. */
   readonly attackDeck: readonly number[];
   readonly attackDiscard: readonly number[];
+  /** Values still to draw for each damage type whose shield is a pool. Empty: reshuffle it. */
+  readonly shieldDecks: Readonly<Record<DamageType, readonly number[]>>;
 }
 
 export interface HeroStats {

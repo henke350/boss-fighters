@@ -84,7 +84,9 @@ describe("scripted fight: Ash Wyvern", () => {
     ).state;
     expect(state.round).toBe(2);
     expect(state.boss.position).toBe("ground");
-    expect(run(state, play(CARD.ironClub)).state.boss.shields?.melee).toBe(2);
+    // The melee shield is drawn from its pool; the Iron Club takes 3 off it.
+    const melee = state.boss.shields?.melee ?? 0;
+    expect(run(state, play(CARD.ironClub)).state.boss.shields?.melee).toBe(melee - 3);
 
     // Round 3: flying again, until a Long Bow breaks the ranged shield (3) and tears its wing.
     state = run(state, ...restOfRound, start).state;
