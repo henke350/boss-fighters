@@ -141,6 +141,8 @@ export interface BossState {
   readonly poison: number;
   /** Enraged bosses hit harder (p. 10, 13). */
   readonly enraged: boolean;
+  /** The round the boss enraged, for the growing enrage bonus; null before. */
+  readonly enragedRound: number | null;
   /** Ground, air or water: which damage types reach it (our rule, not in the original game). */
   readonly position: BossPosition;
   /** Down for good: it can't take off or dive again this fight. */

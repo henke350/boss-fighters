@@ -28,6 +28,19 @@ export const CHALLENGE_ATTACK_BONUS: Readonly<Record<Challenge, number>> = {
   shortFuse: 0,
 };
 
+/**
+ * The enrage bonus for an attack planned in `round`: attackBonus, plus growth for each round the
+ * boss has already been enraged. 0 when it is not enraged. Added before difficulty scaling.
+ */
+export function enrageBonus(
+  boss: BossDefinition,
+  enragedRound: number | null,
+  round: number,
+): number {
+  if (enragedRound === null || !boss.enrage) return 0;
+  return boss.enrage.attackBonus + (boss.enrage.growth ?? 0) * Math.max(0, round - enragedRound);
+}
+
 /** The round the boss enrages: its own enrage round, or round 3 with Short Fuse. */
 export function enrageRound(boss: BossDefinition, rules: FightRules): number | undefined {
   const own = boss.enrage?.round;
@@ -181,10 +194,10 @@ function planAttacks(ctx: Ctx): void {
     }
     drawn.push(index);
     const effects = attack.effects ?? [];
-    const bonus =
-      (boss.enraged ? (ctx.boss.enrage?.attackBonus ?? 0) : 0) +
+    const enraged = enrageBonus(ctx.boss, boss.enraged ? boss.enragedRound : null, ctx.s.round);
+    const value =
+      scaleByDifficulty(ctx, attack.value + enraged) +
       CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
-    const value = scaleByDifficulty(ctx, attack.value) + bonus;
     const heal = attack.heal === undefined ? {} : { heal: attack.heal };
     ctx.s.plannedAttacks[hero.id] = {
       name: attack.name,

@@ -55,6 +55,11 @@ place.
   step apart, and Insane is only 0.6 of a step above Professionals, in the proportions of the
   original app's difficulty values 0.2, 0.7, 1.2 and 1.5 (2026-12-12). Every boss's `perLevel`
   (for attacks, shields and life) counts per step: 0, 1, 2 and 2.6 steps.
+- **Enrage builds up.** From the enrage round on, every attack gets the boss's `attackBonus`,
+  plus `growth` for each round it has already been enraged, and the bonus is added before the
+  difficulty multiplier, as in the original app (2026-12-12). A long fight gets more dangerous
+  every round. The first value for every boss is growth 0.5 (+2, +2.5, +3, ...); the Training
+  Golem has no growth, so new players see a plain enrage first.
 - **Shields are drawn from a pool.** Each damage type the boss guards has a pool of shield
   values, and each round draws one, like the original app (2026-12-12). No value repeats until
   the pool is used up, so the group has to look at the shields every round before choosing where
