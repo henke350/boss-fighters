@@ -269,19 +269,18 @@ Type GUIDs first identified by content. All are now **confirmed** from the nativ
 
 Byte offsets refer to `GameData.decompressed.bin`. Displayed texts come from `MainLoca` (English).
 
-| Item            | Value                                                                                                                                                                                                                                                                                                                                                                                                       | Confidence                                          |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| Record          | `BossVariant` v25 at 106811, campaign `CampaignName_BaseGame`                                                                                                                                                                                                                                                                                                                                               | confirmed                                           |
-| Name            | `BossName_MrPuppet` → "Mr. Puppet"                                                                                                                                                                                                                                                                                                                                                                          | confirmed                                           |
-| Base life       | **24** (decimal at 106880)                                                                                                                                                                                                                                                                                                                                                                                  | confirmed value, inferred field (`_baseLifePoints`) |
-| Next number     | 1.0 (106912), probably `_lifePointsPerPlayer` or a difficulty multiplier                                                                                                                                                                                                                                                                                                                                    | unknown                                             |
-| Attacks (8)     | **Sweeping Attack** ×4 with values **4, 5, 5, 6**, no effect                                                                                                                                                                                                                                                                                                                                                | confirmed                                           |
-|                 | **Toxic Spin** ×4 with values **4, 5, 5, 6**, each with effect **+2 Poison**                                                                                                                                                                                                                                                                                                                                | confirmed; matches manual p. 8                      |
-|                 | Every attack has its own GUID and `_scaleBase` = 1.0                                                                                                                                                                                                                                                                                                                                                        | confirmed                                           |
-| Shields (6)     | 3 with values **3, 5, 7** and scale 1.0; 3 more whose value is computed (not a constant) with scale 0.8 / 0.225 per difficulty step                                                                                                                                                                                                                                                                         | values confirmed, meaning inferred                  |
-| Attack schedule | A list of 14 entries, each pointing to one attack GUID plus a flag. Probably the **scripted attack order** for this tutorial boss (Sweeping first, Toxic Spin from round 2, matching manual p. 8)                                                                                                                                                                                                           | inferred                                            |
-| Triggers        | `Init` (sets `Flag_Internal_SkipPoisonPhase`, since the manual skips phase 5 in round 1), `SwapAttacksandShields`, `Erschöpft` ("Exhausted": _"Mr. Puppet is exhausted from these efforts. Defeat him now!"_), `Weiterlesen` (_"Now continue reading the rulebook."_), `Wütend` (enraged: two messages explaining enrage). Each is a round-phase trigger with a round-number condition (constants 1–4 seen) | names/messages confirmed, conditions inferred       |
-| Win text        | `Ingame_WinScreen_Text_First_Puppet`                                                                                                                                                                                                                                                                                                                                                                        | confirmed                                           |
+| Item            | Value                                                                                                                                                                                                                                                                                                                                                                                                       | Confidence                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Record          | `BossVariant` v25 at 106811, campaign `CampaignName_BaseGame`                                                                                                                                                                                                                                                                                                                                               | confirmed                                     |
+| Name            | `BossName_MrPuppet` → "Mr. Puppet"                                                                                                                                                                                                                                                                                                                                                                          | confirmed                                     |
+| Life            | `_baseLifePoints` **0** (int32 at 106876), `_lifePointsPerPlayer` **24** (decimal at 106880), `_difficultyMultiplier` 0 (106896), `_difficultyMultiplierOffset` 1.0 (106912): 24 life per player at every difficulty. An earlier version of this table read the 24 as base life; the field order in §5.7 corrects that                                                                                      | confirmed (§5.7)                              |
+| Attacks (8)     | **Sweeping Attack** ×4 with values **4, 5, 5, 6**, no effect                                                                                                                                                                                                                                                                                                                                                | confirmed                                     |
+|                 | **Toxic Spin** ×4 with values **4, 5, 5, 6**, each with effect **+2 Poison**                                                                                                                                                                                                                                                                                                                                | confirmed; matches manual p. 8                |
+|                 | Every attack has its own GUID and `_scaleBase` = 1.0                                                                                                                                                                                                                                                                                                                                                        | confirmed                                     |
+| Shields (6)     | 3 with values **3, 5, 7** and scale 1.0, disabled at the start; 3 enabled ones with the constant value **0** and scale 0.8 + 0.225 × difficulty (§5.7)                                                                                                                                                                                                                                                      | values confirmed, meaning inferred            |
+| Attack schedule | A list of 14 entries, each pointing to one attack GUID plus a flag. Probably the **scripted attack order** for this tutorial boss (Sweeping first, Toxic Spin from round 2, matching manual p. 8)                                                                                                                                                                                                           | inferred                                      |
+| Triggers        | `Init` (sets `Flag_Internal_SkipPoisonPhase`, since the manual skips phase 5 in round 1), `SwapAttacksandShields`, `Erschöpft` ("Exhausted": _"Mr. Puppet is exhausted from these efforts. Defeat him now!"_), `Weiterlesen` (_"Now continue reading the rulebook."_), `Wütend` (enraged: two messages explaining enrage). Each is a round-phase trigger with a round-number condition (constants 1–4 seen) | names/messages confirmed, conditions inferred |
+| Win text        | `Ingame_WinScreen_Text_First_Puppet`                                                                                                                                                                                                                                                                                                                                                                        | confirmed                                     |
 
 The same information, written in the proposed JSON boss format (see PLAN.md):
 
@@ -289,7 +288,7 @@ The same information, written in the proposed JSON boss format (see PLAN.md):
 {
   "id": "mr-puppet",
   "name": "Mr. Puppet",
-  "life": { "base": 24 },
+  "life": { "perPlayer": 24 },
   "attackDeck": [
     { "name": "Sweeping Attack", "values": [4, 5, 5, 6] },
     { "name": "Toxic Spin", "values": [4, 5, 5, 6], "effects": [{ "type": "poison", "amount": 2 }] }
@@ -344,6 +343,133 @@ The type table, from `TypeSerializerRepository.GetTypeSerializer` (`0x1749510`):
 reads anything else. `*` is followed by a uint16 table index. With this rule all 23,163 type
 references in `GameData` point inside the 107-entry table; with the earlier `BB`-only rule, 479 point
 past its end.
+
+### 5.7 Boss settings across the original's bosses: confirmed
+
+The numeric settings of all **23 boss records** (`BossVariant`) in `GameData.decompressed.bin` of
+app version 2.0.1213: 11 base-game bosses, 5 Elite variants, 5 expansion bosses and 2 event bosses.
+Lava Phoenix is one record; its phases come from triggers. This is documentation of the original's
+rules and ranges, not content for our app.
+
+**Method.** A scratch parser (kept outside the repo) finds every `BossVariant` by its type
+reference (table index 70, see [GAMEDATA-TYPES.md](GAMEDATA-TYPES.md)) followed by the header
+`"` 25 25, and reads the fields in the order the native writer writes them. The order comes from
+each class's `Serializer.WriteInitializationDataTypedWithoutVersion` in `libil2cpp.so` 2.0.1216
+(zword decompile; the object field offsets it reads are matched to the field names from Cpp2IL):
+
+| Class             | Writer (address) | Field order as written                                                                                                                                                                                                                                          |
+| ----------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BossVariant` v25 | `0x1689494`      | `_id` (GUID), `_nameLocaKey`, `_baseLifePoints` (int32), `_lifePointsPerPlayer`, `_difficultyMultiplier`, `_difficultyMultiplierOffset` (decimals), `_minStars` (byte), `_attacks`, `_shields`, `_enrageGain` (float32), `_enrageRound` (int32), `_triggers`, … |
+| `BossAttack` v9   | `0x168056c`      | `_nameLocaKey`, `_valueSlot`, `_kind` (int32), `_enabled`, `_secret`, `_effects`, `_id`, `_scaleBase`, `_scaleDifficultyFactor`, `_nullAttack`                                                                                                                  |
+| `BossShield` v11  | `0x1684e54`      | `_valueSlot`, `_hidden`, `_enabled`, `_visualKey` (int32), `_id`, `_persistent`, `_validAttackKinds`, `_discardOverkill`, `_scaleBase`, `_scaleDifficultyFactor`                                                                                                |
+
+Encoding details learned on the way: an object list is `"` + int32 count; an enum list
+(`_validAttackKinds`) is `"` + int32 3 + int32 count, each item a type reference plus an int32. A
+value slot is `"` + int32 2 + two bytes (always `00 00` here) + the typed value. Booleans are one
+byte. `_enrageGain` is not visible in the decompiled writer (it is passed in a float register),
+but the bytes confirm it: 4 bytes of float32 and an int32 sit between the shield list and the
+trigger list (`"` + count) in all 23 records.
+
+**Validation.** Mr. Puppet (record at 106811) gives `_baseLifePoints` 0 at 106876,
+`_lifePointsPerPlayer` 24 at 106880 (the "24" of §5.5), multiplier 0 and offset 1.0 at 106912,
+attack values 4, 5, 5, 6, 4, 5, 5, 6 and shield values 3, 5, 7, matching §5.5. For every attack and
+shield the parser ends exactly where the next record starts, and every shield value expression ends
+exactly where the shield's fixed fields begin (153 of 153).
+
+**Ranges** (23 bosses, 204 attacks, 153 shields; "life at 0.7" uses the §5.6 formula at the second
+difficulty level):
+
+| Setting                         | Min  | Typical                       | Max  | Notes                                                                                 |
+| ------------------------------- | ---- | ----------------------------- | ---- | ------------------------------------------------------------------------------------- |
+| `_baseLifePoints`               | −15  | −5 (median); 0 in 6 bosses    | 5    | Mostly zero or negative: a correction to players × per player                         |
+| `_lifePointsPerPlayer`          | 12   | 29 (median)                   | 105  | 105 is Jelly; next highest 75                                                         |
+| `_difficultyMultiplier`         | 0    | 0.25 (median), 0.3 most often | 1    | 0 only for Mr. Puppet (life ignores difficulty); 1 only for Madame Voodoo             |
+| `_difficultyMultiplierOffset`   | 0.9  | 0.9 (21 bosses)               | 1.0  | 1.0 for Mr. Puppet and Magosaurus Hex                                                 |
+| Life, 1 player, difficulty 0.7  | 1    | 33 (median)                   | 100  |                                                                                       |
+| Life, 4 players, difficulty 0.7 | 38   | 142 (median)                  | 450  |                                                                                       |
+| `_enrageRound`                  | 2    | 5 (13 bosses)                 | 8    |                                                                                       |
+| `_enrageGain`                   | 0    | 0.4 (18 bosses)               | 0.4  | 0.3 twice, 0.35 and 0.2 once, 0 once (Bombossa)                                       |
+| Attacks per boss                | 4    | 8                             | 24   | Usually 4 start enabled (20 bosses); the rest are switched on by triggers             |
+| Attack value (constant)         | 1    | 6 (median)                    | 12   | All 204 attack values are constants                                                   |
+| Attack `_scaleBase`             | 0.65 | 0.8 (186 of 204)              | 1.0  | Also 0.65, 0.7, 0.725; 1.0 only for Mr. Puppet's 8 attacks                            |
+| Attack `_scaleDifficultyFactor` | 0    | 0.225 (170 of 204)            | 0.35 | Other values: 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.33                                   |
+| Shields per boss                | 3    | 6                             | 12   |                                                                                       |
+| Shield `_scaleBase`             | 0.8  | 0.8 (148 of 153)              | 1.0  | 0.83 twice; 1.0 for Mr. Puppet's three constant shields                               |
+| Shield `_scaleDifficultyFactor` | 0    | 0.225 (147 of 153)            | 0.6  | 0.6 for three Elite Aether Dragon shields                                             |
+| Shield value                    | —    | players × 1–2 (see below)     | —    | 135 of 153 depend on the player count, 17 are constants (0–12), 1 uses context key 11 |
+
+Attack kinds (`AttackKinds`: Melee 0, Range 1, Magic 2): 123 melee, 37 ranged, 44 magic. 161 of 204
+attacks carry one effect, 43 none. 9 attacks are `_secret`, 4 are `_nullAttack` (all in The
+Eggsecutor).
+
+**Shield values are formulas.** Most shield value slots hold an expression tree rather than a
+constant: `DecimalBinaryOperator` (operators Add 1, Substract 2, Multiply 3, Divide 4, Modulus 5,
+Min 6, Max 7) over `ConstDecimalValue` and `ContextValue` with key 21 (`DataKeys.NumberOfPlayers`),
+often wrapped in `TruncateDecimalPrecision` with precision 0. Read per shield, the factor per player
+is 0 to 5.5, median 1.67; the most common factors are 1, 1.5 and 2 (21 shields each), then 3 (12)
+and 0.5 (10). Six shields add a constant (Crabantula players + 2 to + 4; Jelly ±1–2). The Prince
+and Soul Huntress write it as value × (players × 0.25). The difficulty scale (above) then multiplies
+the result.
+
+**`_persistent` and `_discardOverkill`.** The default of both is **false**: the `BossShield`
+constructor (`0x1683bb0`) stores 0 in `_persistent` (`strb wzr, [x19, #0x38]`) and writes the
+halfword 1 at offset 0x19, which sets `_enabled` = true and `_discardOverkill` = false. The same
+constructor sets the shield scale to 0.8 and 0.225 (`new decimal(8, …, scale 1)`,
+`new decimal(225, …, scale 3)`); the `BossAttack` constructor (`0x167ee84`) sets the same two
+values. In the data:
+
+| Flag               | Set on            | Bosses                                                                                                   |
+| ------------------ | ----------------- | -------------------------------------------------------------------------------------------------------- |
+| `_persistent`      | 27 of 153 shields | Stone Golem 4/4, Elite Stone Golem 4/4, Magmaros 6/9, Magosaurus Hex 6/6, The Eggsecutor 4/12, Jelly 3/5 |
+| `_discardOverkill` | 20 of 153 shields | Madame Voodoo 8/12, Magmaros 6/9, Jelly 3/5, Magosaurus Hex 3/6                                          |
+| both               | 12 shields        | Magmaros 6, Jelly 3, Magosaurus Hex 3                                                                    |
+
+So 17 of 23 bosses use neither flag. `get_Persistent` (`0x1683f14`) returns `_overridePersistent`
+when that nullable is set (by `SetOverridePersistent`, e.g. from a trigger), otherwise
+`_persistent`.
+
+**Per boss** (record offset = position of the `B` before the type reference; life columns use the
+§5.6 formula):
+
+| Boss                    | Record | Base | Per player | Mult  | Offset | Life 1p / 4p at 0.7 | Enrage round | Enrage gain | Attacks (enabled) | Attack values | Shields (enabled) | Persistent | Discard overkill |
+| ----------------------- | ------ | ---- | ---------- | ----- | ------ | ------------------- | ------------ | ----------- | ----------------- | ------------- | ----------------- | ---------- | ---------------- |
+| Mr. Puppet              | 106811 | 0    | 24         | 0     | 1      | 24 / 96             | 3            | 0.4         | 8 (4)             | 4–6           | 6 (3)             | 0          | 0                |
+| The Prince              | 111572 | −5   | 29         | 0.1   | 0.9    | 23 / 108            | 5            | 0.4         | 12 (4)            | 3–7           | 8 (4)             | 0          | 0                |
+| Soul Huntress           | 125952 | −5   | 14         | 0.1   | 0.9    | 9 / 49              | 5            | 0.3         | 6 (4)             | 3–7           | 6 (4)             | 0          | 0                |
+| Aether Dragon           | 135397 | −5   | 38         | 0.15  | 0.9    | 33 / 148            | 5            | 0.4         | 8 (4)             | 4–8           | 6 (3)             | 0          | 0                |
+| Stone Golem             | 153633 | −7   | 28         | 0.2   | 0.9    | 22 / 109            | 5            | 0.4         | 5 (5)             | 3–6           | 4 (4)             | 4          | 0                |
+| Three-Headed Ogre       | 165051 | 5    | 48         | 0.2   | 0.9    | 55 / 205            | 6            | 0.4         | 24 (4)            | 2–9           | 9 (3)             | 0          | 0                |
+| Tentacolossus           | 198309 | −7   | 20         | 0.25  | 0.9    | 14 / 78             | 3            | 0.35        | 6 (0)             | 9–10          | 6 (3)             | 0          | 0                |
+| Magmaros                | 373696 | −5   | 28         | 0.35  | 0.9    | 26 / 123            | 5            | 0.4         | 10 (4)            | 4–8           | 9 (6)             | 6          | 6                |
+| Bombossa                | 408092 | 0    | 22         | 0.25  | 0.9    | 24 / 95             | 7            | 0           | 16 (4)            | 1–8           | 7 (3)             | 0          | 0                |
+| Jelly                   | 485773 | −15  | 105        | 0.3   | 0.9    | 100 / 450           | 6            | 0.4         | 4 (4)             | 7–8           | 5 (3)             | 3          | 3                |
+| Madame Voodoo           | 504947 | −8   | 15         | 1     | 0.9    | 11 / 83             | 6            | 0.4         | 8 (4)             | 6–11          | 12 (8)            | 0          | 8                |
+| The Elite Prince        | 542866 | 0    | 55         | 0.3   | 0.9    | 61 / 244            | 5            | 0.4         | 10 (4)            | 7–10          | 8 (4)             | 0          | 0                |
+| Elite Soul Huntress     | 554811 | 0    | 31         | 0.35  | 0.9    | 35 / 142            | 5            | 0.3         | 6 (4)             | 6–10          | 6 (4)             | 0          | 0                |
+| Elite Aether Dragon     | 565368 | −10  | 55         | 0.3   | 0.9    | 50 / 233            | 5            | 0.4         | 8 (4)             | 7–11          | 6 (3)             | 0          | 0                |
+| Elite Stone Golem       | 582562 | −10  | 41         | 0.3   | 0.9    | 34 / 171            | 5            | 0.4         | 5 (5)             | 5–8           | 4 (4)             | 4          | 0                |
+| Three-Headed Elite Ogre | 597040 | −10  | 68         | 0.3   | 0.9    | 64 / 291            | 6            | 0.4         | 24 (4)            | 4–10          | 9 (3)             | 0          | 0                |
+| Monstrosia              | 630528 | −3   | 28         | 0.175 | 0.9    | 26 / 111            | 5            | 0.4         | 4 (4)             | 2–5           | 3 (3)             | 0          | 0                |
+| Crabantula              | 651757 | −5   | 41         | 0.15  | 0.9    | 36 / 160            | 4            | 0.4         | 4 (4)             | 3–7           | 4 (4)             | 0          | 0                |
+| Magosaurus Hex          | 674152 | 0    | 29         | 0.4   | 1      | 37 / 148            | 5            | 0.4         | 4 (4)             | 5–11          | 6 (3)             | 6          | 3                |
+| Wood Muncher            | 698594 | −10  | 75         | 0.25  | 0.9    | 70 / 312            | 8            | 0.2         | 8 (4)             | 4–9           | 4 (3)             | 0          | 0                |
+| Lava Phoenix            | 731946 | −8   | 17         | 0.35  | 0.9    | 10 / 69             | 2            | 0.4         | 12 (4)            | 3–9           | 9 (3)             | 0          | 0                |
+| Grumpybeard             | 770622 | 0    | 53         | 0.15  | 0.9    | 53 / 213            | 5            | 0.4         | 4 (4)             | 8–12          | 4 (3)             | 0          | 0                |
+| The Eggsecutor          | 781608 | −11  | 12         | 0.2   | 0.9    | 1 / 38              | 5            | 0.4         | 8 (4)             | 5–12          | 12 (4)            | 4          | 0                |
+
+**Not decoded:**
+
+- The rounding mode of `TruncateDecimalPrecision` (`Round`, `Truncate`, `Floor` or `Ceiling`).
+  After the int32 precision come 5 bytes that do not follow the type-reference rule of §5.2: in 70
+  shields `42 86 12 00 00`, in 2 `42 b4 16 00 00`, once `22 00 00 00 00` and once
+  `22 02 00 00 00`. Their length is certain (the parse lands on the next field every time), their
+  meaning is not.
+- The two bytes after a value slot's `"` + int32 2 (always `00 00` here).
+- Attack effects (`BossAttackEffectGeneral`, `BossAttackEffectExplosion`) were counted but not read
+  field by field, and nothing after `_enrageRound` (triggers, stars, texts, event dates) was parsed.
+- Three Mr. Puppet shields hold the constant 0; whether a trigger sets them later was not checked.
+- Why The Eggsecutor has 1 life point for one player at difficulty 0.7 (−11 + 12 = 1): the data
+  says so; whether the app allows one player for this event boss was not checked.
 
 ---
 
@@ -402,3 +528,9 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
 3. ~~**Difficulty formula**~~ Answered: boss life scales with player count and difficulty (§5.6).
 4. ~~**How attacks are assigned to heroes**~~ Answered: a shuffled deck without repeats (§5.6).
 5. Healing Potion id and the 4 cards with no id (§3.3).
+6. ~~**Shield overkill and persistence defaults**~~ Answered: `_discardOverkill` and `_persistent`
+   default to false (`BossShield` constructor). In the data 20 of 153 shields discard overkill (4
+   bosses) and 27 are persistent (6 bosses); 17 of 23 bosses use neither (§5.7). What the app does
+   with overkill at run time was not read.
+7. `TruncateDecimalPrecision` rounding mode: 5 bytes per value whose encoding is not understood
+   (§5.7).
