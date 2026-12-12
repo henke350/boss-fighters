@@ -155,7 +155,7 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
       ctx.emit({ type: "attackReduced", heroId: targetId, by, remaining: planned.value });
     }
   } else if (effect?.kind === "heal") {
-    const amount = cardAmount(ctx, effect.amount, heroId);
+    const amount = healAmount(ctx, effect, heroId);
     ctx.emit({ type: "instruction", heroId, kind: "heal", amount, target: "chosen" });
     changeHealth(ctx, targetId, amount);
   } else if (effect?.kind === "cureStatus") {
@@ -236,6 +236,15 @@ function cardAmount(ctx: Ctx, value: ValueDef, heroId: string): number {
   return Math.max(0, resolveValue(ctx, value, heroId) - weakenedBy);
 }
 
+/** A heal's amount. Phoenix Owl's heal is the Attack's strength, which is already weakened. */
+function healAmount(
+  ctx: Ctx,
+  effect: Extract<CardEffect, { kind: "heal" }>,
+  heroId: string,
+): number {
+  return effect.fromAttack ? effect.amount : cardAmount(ctx, effect.amount, heroId);
+}
+
 /** Resolve card effects in order (p. 6). Pauses at an effect that needs the players to choose. */
 function resolveEffects(
   ctx: Ctx,
@@ -290,7 +299,9 @@ function applyEffect(ctx: Ctx, heroId: string, effect: CardEffect): readonly Car
       if (!current?.heals || current.heroId !== heroId) return [];
       current.heals = false;
       const strength = current.lastAttack ?? 0;
-      return strength > 0 ? [{ kind: "heal", amount: strength, target: "chosen" }] : [];
+      return strength > 0
+        ? [{ kind: "heal", amount: strength, target: "chosen", fromAttack: true }]
+        : [];
     }
     case "ifHealth": {
       if (!ctx.s.rules.trackHealth) {
@@ -364,8 +375,7 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
     }
     case "heal":
     case "draw": {
-      const amount =
-        effect.kind === "heal" ? cardAmount(ctx, effect.amount, heroId) : effect.amount;
+      const amount = effect.kind === "heal" ? healAmount(ctx, effect, heroId) : effect.amount;
       ctx.emit({ type: "instruction", heroId, kind: effect.kind, amount, target: effect.target });
       if (effect.kind === "heal") {
         // A heal for a hero of choice is handled in chooseHero when health is in the app.

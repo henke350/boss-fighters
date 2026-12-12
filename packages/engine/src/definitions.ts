@@ -83,7 +83,13 @@ export type SimpleCardEffect =
   /** Lightning: take extra Actions immediately after the current one (p. 7). */
   | { readonly kind: "haste"; readonly actions: number }
   /** Heal / draw / lose health happen on the table; the app only tells the players (p. 7, 10). */
-  | { readonly kind: "heal"; readonly amount: number; readonly target: HeroTarget }
+  | {
+      readonly kind: "heal";
+      readonly amount: number;
+      readonly target: HeroTarget;
+      /** Set by the engine for Phoenix Owl's heal: the Attack's strength, already weakened. */
+      readonly fromAttack?: true;
+    }
   | { readonly kind: "draw"; readonly amount: number; readonly target: HeroTarget }
   | { readonly kind: "loseHealth"; readonly amount: number }
   /** Puts Poison on the boss: 1 damage per token in each Status phase (p. 11). */

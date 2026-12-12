@@ -245,6 +245,34 @@ describe("a heal by the strength of the next Attack", () => {
     });
   });
 
+  it("heals by the weakened Attack's strength, without weakening the heal again", () => {
+    const boss = bossWith({
+      abilities: [
+        {
+          name: "Spoilsport",
+          when: { on: "cardPlayed", effect: "attack" },
+          then: [{ do: "weakenCard", amount: 1 }],
+        },
+      ],
+    });
+    // Melee Attack 3, weakened by 1: the Attack and the heal are both 2.
+    const table = run(fight({ boss }), play(OWL), play(CARD.meleeAttack3));
+    expect(eventsOfType(table.events, "instruction")).toContainEqual({
+      type: "instruction",
+      heroId: "hero-1",
+      kind: "heal",
+      amount: 2,
+      target: "chosen",
+    });
+    const hurt = run(fight({ boss, trackHealth: true }), {
+      type: "adjustHealth",
+      heroId: "hero-2",
+      change: -10,
+    });
+    const healed = run(hurt.state, play(OWL), play(CARD.meleeAttack3), choose("hero-2"));
+    expect(hero(healed.state, "hero-2").health).toBe(10);
+  });
+
   it("is lost on a hand card without an Attack", () => {
     const { state, events } = run(fight(), play(OWL), play(CARD.healSelf2));
     expect(events).toContainEqual({ type: "attackHealLost", heroId: "hero-1" });
