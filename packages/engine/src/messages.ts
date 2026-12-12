@@ -132,6 +132,15 @@ export type GameEvent =
       readonly heal?: number;
     }
   | { readonly type: "shieldsRaised"; readonly shields: Readonly<Record<DamageType, number>> }
+  /** A boss ability swapped a hero's planned attack for a new one from the attack deck. */
+  | {
+      readonly type: "attackRedrawn";
+      readonly heroId: string;
+      readonly name: string;
+      readonly value: number;
+      readonly effects: readonly BossAttackEffect[];
+      readonly heal?: number;
+    }
   | { readonly type: "turnStarted"; readonly heroId: string; readonly actionsLeft: number }
   | { readonly type: "cardPlayed"; readonly heroId: string; readonly cardId: number }
   | { readonly type: "passed"; readonly heroId: string }

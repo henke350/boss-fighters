@@ -83,24 +83,7 @@ export function beginRound(ctx: Ctx, round: number): void {
   // The halves of a split boss have no shields either.
   if (shields && round >= shields.fromRound && !countdown && !splitInTwo(ctx.s.boss)) {
     enterPhase(ctx, "shield");
-    // Iron Shields (our challenge): every shield 2 higher.
-    const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
-    // Shields grow with the group (our rule): perExtraHero for each hero above two.
-    const grown = (shields.perExtraHero ?? 0) * Math.max(0, ctx.s.heroes.length - 2);
-    // A shield written as 0 is a type the boss doesn't guard: it stays 0 in a bigger group.
-    const shield = (value: number) =>
-      scaleByDifficulty(ctx, value === 0 ? 0 : value + grown) + extra;
-    // Persistent shields (the original app's `BossShield._persistent`): a shield still standing
-    // from last round carries over as it is, already grown and scaled, so it draws nothing from
-    // its pool and gets no second growth or Iron Shields bonus. Only a broken one (0) is raised.
-    const standing = shields.persistent ? ctx.s.boss.shields : null;
-    const raise = (type: DamageType) => {
-      const left = standing?.[type] ?? 0;
-      return left > 0 ? left : shield(drawShield(ctx, type, shields.values[type]));
-    };
-    const values = { melee: raise("melee"), ranged: raise("ranged"), magic: raise("magic") };
-    ctx.s.boss.shields = values;
-    ctx.emit({ type: "shieldsRaised", shields: { ...values } });
+    raiseShields(ctx, { keepStanding: true });
   } else {
     ctx.s.boss.shields = null;
   }
@@ -176,52 +159,114 @@ function drawShield(ctx: Ctx, type: DamageType, value: ShieldValue): number {
   return drawn;
 }
 
+/**
+ * Phase 2: raise this round's shields from the boss's written values. `keepStanding` (the Shield
+ * phase only) lets persistent shields carry over. The `redrawShields` ability uses it too, so a
+ * redraw follows the same rules but raises every shield from scratch.
+ */
+export function raiseShields(ctx: Ctx, options: { keepStanding?: boolean } = {}): void {
+  const shields = ctx.boss.shields;
+  if (!shields) return;
+  // Iron Shields (our challenge): every shield 2 higher.
+  const extra = ctx.s.rules.challenge === "ironShields" ? 2 : 0;
+  // Shields grow with the group (our rule): perExtraHero for each hero above two.
+  const grown = (shields.perExtraHero ?? 0) * Math.max(0, ctx.s.heroes.length - 2);
+  // A shield written as 0 is a type the boss doesn't guard: it stays 0 in a bigger group.
+  const shield = (value: number) => scaleByDifficulty(ctx, value === 0 ? 0 : value + grown) + extra;
+  // Persistent shields (the original app's `BossShield._persistent`): at the start of a round, a
+  // shield still standing from last round carries over as it is, already grown and scaled, so it
+  // draws nothing from its pool and gets no second growth or Iron Shields bonus. Only a broken
+  // one (0) is raised. A redraw (redrawShields) raises every shield from scratch.
+  const standing = options.keepStanding && shields.persistent ? ctx.s.boss.shields : null;
+  const raise = (type: DamageType) => {
+    const left = standing?.[type] ?? 0;
+    return left > 0 ? left : shield(drawShield(ctx, type, shields.values[type]));
+  };
+  const values = { melee: raise("melee"), ranged: raise("ranged"), magic: raise("magic") };
+  ctx.s.boss.shields = values;
+  ctx.emit({ type: "shieldsRaised", shields: { ...values } });
+}
+
 /** Phase 1: each hero gets one attack from the boss's shuffled attack deck (p. 6). */
 function planAttacks(ctx: Ctx): void {
-  const boss = ctx.s.boss;
   const drawn: number[] = [];
   ctx.s.plannedAttacks = {};
-
   for (const hero of ctx.s.heroes) {
-    if (boss.attackDeck.length === 0) {
-      // Reshuffle the discard. A deck smaller than the group also reuses this round's attacks.
-      const pool = boss.attackDiscard.length > 0 ? [...boss.attackDiscard] : [...drawn];
-      const [reshuffled, rng] = shuffle(ctx.s.rng, pool);
-      ctx.s.rng = rng;
-      boss.attackDeck = reshuffled;
-      boss.attackDiscard = [];
-    }
-    const index = boss.attackDeck.pop();
-    const attack = index === undefined ? undefined : attacksOf(ctx.boss, boss.unmasked)[index];
-    if (index === undefined || !attack) {
-      throw new Error(`Boss "${ctx.boss.id}" has no attacks to draw`);
-    }
+    const index = drawAttack(ctx, drawn);
     drawn.push(index);
-    const effects = attack.effects ?? [];
-    const enraged = enrageBonus(ctx.boss, boss.enraged ? boss.enragedRound : null, ctx.s.round);
-    const value =
-      scaleByDifficulty(ctx, attack.value + enraged) +
-      CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
-    const heal = attack.heal === undefined ? {} : { heal: attack.heal };
-    ctx.s.plannedAttacks[hero.id] = {
-      name: attack.name,
-      value,
-      effects: castDraft(effects),
-      ...heal,
-    };
-    ctx.emit({
-      type: "attackPlanned",
-      heroId: hero.id,
-      name: attack.name,
-      value,
-      effects,
-      ...heal,
-    });
+    ctx.emit({ type: "attackPlanned", heroId: hero.id, ...planAttack(ctx, hero.id, index) });
   }
-  // Attacks drawn this round go to the discard only now, so they can't be redrawn this round
-  // (unless the deck is smaller than the group). Invariant: deck + discard = full attack deck.
-  const left = [...boss.attackDeck];
-  boss.attackDiscard = fullAttackDeck(ctx.boss, boss.unmasked).filter((index) => {
+  settleDiscard(ctx);
+}
+
+/**
+ * A boss ability changed its mind: the hero's planned attack goes back and a new one is drawn
+ * the same way as in the Planning phase. Attacks the other heroes still face this round stay
+ * out of a reshuffle, as in planning.
+ */
+export function redrawAttack(ctx: Ctx, heroId: string): void {
+  if (ctx.s.plannedAttacks[heroId] === undefined) return;
+  const attacks = attacksOf(ctx.boss, ctx.s.boss.unmasked);
+  const held = Object.entries(ctx.s.plannedAttacks)
+    .filter(([id]) => id !== heroId)
+    .map(([, planned]) => attacks.findIndex((attack) => attack.name === planned.name))
+    .filter((index) => index !== -1);
+  const index = drawAttack(ctx, held);
+  ctx.emit({ type: "attackRedrawn", heroId, ...planAttack(ctx, heroId, index) });
+  settleDiscard(ctx);
+}
+
+/**
+ * Take the top card of the attack deck. An empty deck is first refilled from the discard,
+ * leaving out the attacks in `held` (drawn this round and still planned). If that leaves
+ * nothing, as with a deck smaller than the group, the held attacks are reused.
+ */
+function drawAttack(ctx: Ctx, held: readonly number[]): number {
+  const boss = ctx.s.boss;
+  if (boss.attackDeck.length === 0) {
+    const pool = withoutCards(boss.attackDiscard, held);
+    const [reshuffled, rng] = shuffle(ctx.s.rng, pool.length > 0 ? pool : [...held]);
+    ctx.s.rng = rng;
+    boss.attackDeck = reshuffled;
+    boss.attackDiscard = [];
+  }
+  const index = boss.attackDeck.pop();
+  if (index === undefined || !attacksOf(ctx.boss, boss.unmasked)[index]) {
+    throw new Error(`Boss "${ctx.boss.id}" has no attacks to draw`);
+  }
+  return index;
+}
+
+/**
+ * Plan attack `index` against a hero: its written value plus the enrage bonus, scaled by
+ * difficulty, plus the challenge bonus. Returns what was planned, for the event.
+ */
+function planAttack(ctx: Ctx, heroId: string, index: number) {
+  const boss = ctx.s.boss;
+  const attack = attacksOf(ctx.boss, boss.unmasked)[index];
+  if (!attack) throw new Error(`Boss "${ctx.boss.id}" has no attack ${index}`);
+  const effects = attack.effects ?? [];
+  const enraged = enrageBonus(ctx.boss, boss.enraged ? boss.enragedRound : null, ctx.s.round);
+  const value =
+    scaleByDifficulty(ctx, attack.value + enraged) + CHALLENGE_ATTACK_BONUS[ctx.s.rules.challenge];
+  const heal = attack.heal === undefined ? {} : { heal: attack.heal };
+  ctx.s.plannedAttacks[heroId] = { name: attack.name, value, effects: castDraft(effects), ...heal };
+  return { name: attack.name, value, effects, ...heal };
+}
+
+/**
+ * Attacks drawn this round count as discarded only once drawing is done, so a reshuffle in the
+ * middle of drawing can't hand them out again. Invariant: deck + discard = full attack deck.
+ */
+function settleDiscard(ctx: Ctx): void {
+  const boss = ctx.s.boss;
+  boss.attackDiscard = withoutCards(fullAttackDeck(ctx.boss, boss.unmasked), boss.attackDeck);
+}
+
+/** The cards of `cards` without one copy of each card in `taken`. */
+function withoutCards(cards: readonly number[], taken: readonly number[]): number[] {
+  const left = [...taken];
+  return cards.filter((index) => {
     const at = left.indexOf(index);
     if (at === -1) return true;
     left.splice(at, 1);
