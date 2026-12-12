@@ -45,6 +45,11 @@ place.
   as well as its attacks and shields, as in the original app (2026-12-12). The boss file says how
   with `life.difficulty`; the first guess for every boss is 90%, 100%, 110% and 120% of the
   written life from Beginners to Insane, so Advanced keeps the written life.
+- **Shields are drawn from a pool.** Each damage type the boss guards has a pool of shield
+  values, and each round draws one, like the original app (2026-12-12). No value repeats until
+  the pool is used up, so the group has to look at the shields every round before choosing where
+  to hit. The first pools are the old value ± 1, for example `[4, 5, 6]`. A type the boss doesn't
+  guard stays `0`, and the Training Golem keeps fixed shields so new players learn the rule first.
 
 ## What every boss ships with
 

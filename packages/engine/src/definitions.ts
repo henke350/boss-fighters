@@ -172,10 +172,19 @@ export interface BossAttackDefinition {
   readonly copies?: number;
 }
 
+/** A shield's strength: one number, or a pool of values to draw from (at least one). */
+export type ShieldValue = number | readonly number[];
+
 export interface BossShieldDefinition {
   /** First round with a Shield phase. The training fight starts shields in round 2 (p. 6, 8). */
   readonly fromRound: number;
-  readonly values: Readonly<Record<DamageType, number>>;
+  /**
+   * Shield strength per damage type: one number, the same every round, or a pool of values.
+   * A pool is drawn like the attack deck: each round takes one value from a shuffled deck of the
+   * pool, no value repeats until the deck is used up, then it reshuffles. Mirrors the original
+   * app's `DrawNextShield` (docs/ANALYSIS.md §5.6).
+   */
+  readonly values: Readonly<Record<DamageType, ShieldValue>>;
   /**
    * Added to every shield for each hero above two, before difficulty scaling (our rule): a bigger
    * group deals more damage per round, so the shields grow with it. Default 0.

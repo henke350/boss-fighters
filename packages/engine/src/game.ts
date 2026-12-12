@@ -76,6 +76,7 @@ export function createGame(options: NewGameOptions): GameState {
       unmasked: false,
       attackDeck: [],
       attackDiscard: [],
+      shieldDecks: { melee: [], ranged: [], magic: [] },
     },
     plannedAttacks: {},
     rules: DEFAULT_RULES,

@@ -76,10 +76,11 @@ describe("scripted fight: Cthulhu dives", () => {
 
     // Melee and ranged hit the tentacles, not Cthulhu or his shields.
     const life = state.boss.life;
+    const shields = state.boss.shields;
     state = run(state, play(CARD.ironClub), play(CARD.longBow)).state;
     expect(state.boss.guards.map((g) => g.life)).toEqual([0, 2]);
     expect(state.boss.life).toBe(life);
-    expect(state.boss.shields?.melee).toBe(6);
+    expect(state.boss.shields).toEqual(shields);
 
     // The one tentacle left grabs a hero at the Attack phase.
     const round3 = nextRound(state);
