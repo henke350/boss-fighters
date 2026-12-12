@@ -465,11 +465,223 @@ when that nullable is set (by `SetOverridePersistent`, e.g. from a trigger), oth
   `22 02 00 00 00`. Their length is certain (the parse lands on the next field every time), their
   meaning is not.
 - The two bytes after a value slot's `"` + int32 2 (always `00 00` here).
-- Attack effects (`BossAttackEffectGeneral`, `BossAttackEffectExplosion`) were counted but not read
-  field by field, and nothing after `_enrageRound` (triggers, stars, texts, event dates) was parsed.
+- Nothing after `_enrageRound` (triggers, stars, texts, event dates) was parsed. Attack effects are
+  now read field by field in §5.8.
 - Three Mr. Puppet shields hold the constant 0; whether a trigger sets them later was not checked.
 - Why The Eggsecutor has 1 life point for one player at difficulty 0.7 (−11 + 12 = 1): the data
   says so; whether the app allows one player for this event boss was not checked.
+
+### 5.8 Boss attack effects: confirmed
+
+What the original's boss attack effects are and what the app does with them at run time. Data:
+the same 204 attacks of `GameData.decompressed.bin` (app 2.0.1213) as in §5.7. Code: `libil2cpp.so`
+2.0.1216, read with zword (addresses as in §5.6). Texts the players see: English `MainLoca`. This is
+documentation of the original's rules, not content for our app. Each statement is marked
+**confirmed** (read from code or bytes) or **inferred** (from names or texts only).
+
+**Method.** A scratch parser (outside the repo) finds every `BossAttack` by its type reference
+(index 71) plus the header `"` 9 9 and reads the §5.7 field order. It finds exactly 204 attacks;
+each one ends where the next begins, except at the 22 boss boundaries. Effects are read in the
+order their native writers write them:
+
+| Class                       | Version         | Writer (address)           | Fields as written                                                                               |
+| --------------------------- | --------------- | -------------------------- | ----------------------------------------------------------------------------------------------- |
+| `BossAttackEffectGeneral`   | 3 (`0x1682cd4`) | `0x1682cdc`                | `_valueSlot` (IValue, object offset 0x18), `_hidden` (byte, 0x20), `_effect` (int32 enum, 0x24) |
+| `BossAttackEffectExplosion` | 1 (`0x1682140`) | `0x1682148` (a bare `ret`) | none                                                                                            |
+
+So the write order is not the declaration order listed in §5.3. Example: Mr. Puppet's first Toxic
+Spin effect starts at 107611 (type GUID `D891AA02`), its value is the constant 2 (decimal at
+107658), `_hidden` is 0 at 107674 and `_effect` is 0 (Poison) at 107675; the attack's `_id` follows
+at 107679.
+
+`BossAttackEffectExplosion` has **no fields**: its `Key` returns 5 (`mov w0, #5` at `0x1681fcc`),
+`Hidden` returns false (`0x1681fd4`), `GetAmount` returns 1 (`0x1681fe0`) and `GetIngameLocaKey`
+returns null (`0x1681fe8`). Confirmed.
+
+Two expression encodings needed for effect values (they refine §5.7): `DecimalBinaryOperator` is
+`"` 1 1, then the 8 bytes `02 00 00 00 02 00 00 00` (in all 1,536 instances in the file), two value
+slots, then the int32 operator. `TruncateDecimalPrecision` is `"` 2 2, an int32 2, one value slot,
+the int32 precision and the 5 unexplained bytes of §5.7.
+
+**Effects in the data** (161 of 204 attacks carry exactly one effect: 149 `General`, 12
+`Explosion`; 43 carry none; no attack carries two):
+
+| Key (value)           | Attacks | Values                         | Bosses                                                                                                                                                                                                                                                 | `_hidden` |
+| --------------------- | ------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| Poison (0)            | 47      | 1 ×21, 2 ×20, 3 ×5, formula ×1 | 14: Mr. Puppet 4, The Prince 8, The Elite Prince 8, Three-Headed Ogre 6, Three-Headed Elite Ogre 6, Soul Huntress 2, Elite Soul Huntress 2, Elite Aether Dragon 2, Tentacolossus 2, Jelly 2, Crabantula 2, Monstrosia 1, Lava Phoenix 1, Grumpybeard 1 | 2         |
+| Fear = Panic (1)      | 20      | 1 ×17, 2 ×3                    | 8: Aether Dragon 4, Elite Aether Dragon 4, Three-Headed Ogre 4, Three-Headed Elite Ogre 4, Monstrosia 1, Magosaurus Hex 1, Lava Phoenix 1, Grumpybeard 1                                                                                               | 0         |
+| Paralysis (2)         | 15      | 1 ×8, 2 ×6, formula ×1         | 6: Stone Golem 5, Elite Stone Golem 5, Elite Aether Dragon 2, Monstrosia 1, Crabantula 1, Magosaurus Hex 1                                                                                                                                             | 1         |
+| Curse (3)             | 28      | 1 ×19, 2 ×8, formula ×1        | 10: Three-Headed Ogre 6, Three-Headed Elite Ogre 6, Soul Huntress 3, Elite Soul Huntress 3, Tentacolossus 2, Madame Voodoo 2, Magosaurus Hex 2, Lava Phoenix 2, Crabantula 1, Grumpybeard 1                                                            | 1         |
+| Fire (4)              | 13      | 1 ×8, 2 ×3, formula ×2         | 2: Magmaros 10, Lava Phoenix 3                                                                                                                                                                                                                         | 0         |
+| Explosion (5)         | 12      | none (fixed text)              | 1: Bombossa 12 (of its 16 attacks)                                                                                                                                                                                                                     | 0         |
+| Slime (6)             | 3       | 1 ×2, 2 ×1                     | 2: Jelly 2, Madame Voodoo 1                                                                                                                                                                                                                            | 0         |
+| ImmediateCurse (7)    | 2       | 1                              | 1: Madame Voodoo                                                                                                                                                                                                                                       | 0         |
+| StealPlayerAction (8) | 2       | 1                              | 1: Madame Voodoo (both attacks are `_secret`)                                                                                                                                                                                                          | 0         |
+| HealBoss (9)          | 2       | 2, 3                           | 1: Tentacolossus                                                                                                                                                                                                                                       | 0         |
+| ColorSplash (10)      | 8       | 2                              | 1: The Eggsecutor (all 8 attacks; 4 are `_nullAttack`)                                                                                                                                                                                                 | 0         |
+| Vines (11)            | 1       | 1                              | 1: Monstrosia                                                                                                                                                                                                                                          | 0         |
+| DrawCards (12)        | 0       | —                              | —                                                                                                                                                                                                                                                      | —         |
+| DropTokens (13)       | 0       | —                              | —                                                                                                                                                                                                                                                      | —         |
+| Heal (14)             | 0       | —                              | —                                                                                                                                                                                                                                                      | —         |
+| ShotgunPellets (15)   | 8       | formulas only                  | 1: Wood Muncher (all 8 attacks)                                                                                                                                                                                                                        | 0         |
+
+First effect offsets per key, for checking: Poison 107611, Fear 135597, Paralysis 153841, Curse
+126160, Fire 373897, Explosion 408433, Slime 485969, ImmediateCurse 505903, StealPlayerAction
+506308, HealBoss 199340, ColorSplash 781814, Vines 631323, ShotgunPellets 698800.
+
+**Formula values.** 13 effect values are expressions over `ContextValue` key 40
+(`DataKeys.Difficulty`), each wrapped in `TruncateDecimalPrecision` with precision 0 (d = 0.2, 0.7,
+1.2 or 1.5, §5.6):
+
+| Boss         | Effect         | Expression (count)                                              | Raw value at d = 0.2 / 0.7 / 1.2 / 1.5          | Effect offsets                            |
+| ------------ | -------------- | --------------------------------------------------------------- | ----------------------------------------------- | ----------------------------------------- |
+| Crabantula   | Paralysis      | d − 0.7 (1)                                                     | −0.5 / 0 / 0.5 / 0.8                            | 651965                                    |
+| Crabantula   | Curse          | d − 0.7 (1)                                                     | −0.5 / 0 / 0.5 / 0.8                            | 652801                                    |
+| Crabantula   | Poison         | 1.2 × d − 0.4 (1)                                               | −0.16 / 0.44 / 1.04 / 1.4                       | 652251                                    |
+| Wood Muncher | ShotgunPellets | 1.5 × d − 0.8 (2), d (2), 0.7 × d − 0.24 (2), 0.6 × d − 0.4 (2) | e.g. 1.5 × d − 0.8: −0.5 / 0.25 / 1.0 / 1.45    | 698800, 699154, 699374, 699729, 700085, … |
+| Lava Phoenix | Fire           | d + 1 (1), d (1)                                                | 1.2 / 1.7 / 2.2 / 2.5 and 0.2 / 0.7 / 1.2 / 1.5 | 732487, 732775                            |
+
+The whole number the app uses depends on the rounding mode of `TruncateDecimalPrecision`, which is
+still not decoded (open question 7). The two plain `d` and `d + 1` forms carry the 5-byte tail
+`42 b4 16 00 00`; all others carry `42 86 12 00 00`. A plain `d` would be 0 at every difficulty
+under truncation or flooring, so those two forms most likely use another mode (inferred). Either
+way these effects are small or absent at low difficulty and grow at high difficulty.
+
+**`_hidden`.** Set on 4 effects, all on Crabantula's 4 attacks, which are also its 4 `_secret`
+attacks (attack offsets 651868, 652157, 652511, 652708): Paralysis (formula), Poison (formula),
+Poison 1 and Curse (formula).
+
+**`_secret`.** 9 attacks: Aether Dragon 1 and Elite Aether Dragon 1 (Fear 1 each), Madame Voodoo 2
+(both StealPlayerAction), Crabantula 4 (all its attacks) and Grumpybeard 1 (value 12, no effect).
+
+**`_nullAttack`.** 4 attacks, all The Eggsecutor's (values 7, 9, 10, 12, each ColorSplash 2,
+enabled at the start). Its other 4 attacks (values 5–7, also ColorSplash 2) start disabled.
+
+#### What the app does when an attack hits: confirmed
+
+The attack is resolved in `RuntimePlayer.<>c__DisplayClass28_1.<ResolveAttack>b__1` (`0x170b608`):
+
+1. Nothing happens for a dead hero (`RuntimePlayer._dead` at +0x50, tested at `0x170b814`).
+2. For each effect of the planned attack whose amount is **not 0** (`0x170b9bc`–`0x170b9c0`), the
+   hero's effect processors (`RuntimePlayer._effectProcessors`, +0x48) are asked in turn
+   `Handles(effect)`. The first that answers yes is asked for `GetAttackTextComponent`. A text
+   component is added to the attack message; if it returns null, its `Handle` runs instead and
+   queues a separate action (`0x170ba80`–`0x170bc4c`).
+3. For a **Curse** (key 3, not ImmediateCurse) the game context flag `Flag_Has_Curse` is set to the
+   current round (`DataKeys.Round`, 18) (`0x170bc5c`–`0x170bcec`). Boss triggers in `GameData`
+   read this flag (the string appears first at offset 130110).
+4. The message is `Ingame_BossAttackFormat` (attack name above a text). The text is
+   `Ingame_PlayerGetsDamage_NULL_Effects_<n>` for a null attack, `…_1_Effects_<n>` when the amount
+   is 1, otherwise `…_Effects_<n>`, where _n_ is the number of text components (`0x170c1c4`–
+   `0x170c394`). English: _"{hero}, lose {amount} health points and take {A}, {B} and {C}."_
+   `MainLoca` has these for n = 0–4; since no attack has two effects, n is 0 or 1 in practice.
+5. If the attack amount is at least 1, a further action carries the attack's id, amount, name key,
+   the hero's class and race keys, and the first effect's type and amount (`DataKeys` 65, 7, 68,
+   82, 83, 94, 95; `0x170c540`–`0x170c874`). That this feeds `BossAttackResolved` triggers is
+   inferred.
+
+The four processors:
+
+| Processor (`Handles` address)                           | Handles keys       | Text component                                                                                                                        | `Handle` (separate action)                                                                                                                                                                                                                                                                                         |
+| ------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `BossAttackGeneralProcessor` (`0x1734898`)              | all except 5, 8, 9 | `0x1734c1c`: `Ingame_PlayerGetsDamage_Effects_Component_<Key>_1` or `_n` with the amount; **null for DrawCards, DropTokens and Heal** | `0x173490c`: nothing if the amount is ≤ 0; otherwise an OK message `Ingame_PlayerTake<Key>_1/_n` (prefix built by `BossAttackEffectGeneral.GetIngameLocaKey`, `0x1682950`) with hero name and amount; for Curse sets `Flag_Has_Curse`; adds the amount to the game context counter `Internal_Counter_Effect_<Key>` |
+| `BossAttackExplosionProcessor` (`0x173479c`)            | 5                  | none (`0x1734888` returns null)                                                                                                       | `0x17347cc`: OK message `Ingame_Explosion`                                                                                                                                                                                                                                                                         |
+| `BossAttackEffectStealActionProcessor` (`0x17344e8`)    | 8                  | none (`0x17345e4` returns null)                                                                                                       | `0x1734518`: `RuntimeGame.ChangePlayerActionsNextRound(hero, −1)`, then message `Ingame_BossAttackEffect_StealAction`                                                                                                                                                                                              |
+| `BossAttackEffectHealBossActionProcessor` (`0x17345f4`) | 9                  | none (`0x173478c` returns null)                                                                                                       | `0x1734624`: message `Ingame_BossAttackEffect_HealBoss` with the amount, then `RuntimeBoss.ImmediateDamage(−amount)`                                                                                                                                                                                               |
+
+(String literals were resolved from the GOT slots the code loads, the same way as in §5.6.)
+
+**Effect amount.** `RuntimeBossAttackEffect.Reset` (`0x1730ff0`) stores `(byte)GetAmount(context)`,
+so a formula is evaluated with the current context each time the attack is reset, which happens
+when it is drawn (§5.6). `get_Amount` (`0x1732c04`) is
+`round((value + _dynamicAdd + _staticAdd) × _dynamicMul × _staticMul)` with half to even, like the
+attack. The constructor (`0x1732b1c`) sets the multipliers to 1.0, and nothing in difficulty or
+enrage touches them: `RuntimeBossAttack.ScaleDifficulty` (`0x1727b34`) writes only the attack's own
+`_staticMul` (+0x34), and enrage only adds to the attack's `_dynamicAdd` (§5.6). So **effect
+amounts do not scale with difficulty or enrage**; only the 13 formula values above depend on
+difficulty. Triggers can still change effects through the `ModifyPlayersBossAttackValue` action
+(fields `_modifyEffectValues`, `_changeEffect` + `_newEffect`, `_makeEffectsHidden`,
+`_makeEffectsObvious`; how often the data uses them was not counted).
+
+**Each effect at run time.** "App" is confirmed from the code above; "Player" quotes the texts the
+app shows (English `MainLoca`); the physical rules behind them are in the rulebook.
+
+| Effect            | App                                                                                              | Player (text shown)                                                                                                                                        |
+| ----------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Poison            | part of the attack sentence                                                                      | "1 Poison token" / "{n} Poison tokens"                                                                                                                     |
+| Fear              | part of the attack sentence                                                                      | "Panic token(s)"                                                                                                                                           |
+| Paralysis         | part of the attack sentence                                                                      | "Paralysis token(s)"                                                                                                                                       |
+| Curse             | part of the attack sentence; sets `Flag_Has_Curse` to the round                                  | "1 Curse" / "{n} Curses"; the separate text (not used on attacks) says to place it face-down next to the Hero card                                         |
+| Fire              | part of the attack sentence                                                                      | "Fire token(s)"                                                                                                                                            |
+| Explosion         | a **separate message** after the attack sentence; no value, no fields                            | "Explosion: lose 3 health points and discard 1 random hand card" (fixed text)                                                                              |
+| Slime             | part of the attack sentence                                                                      | "1 Slime card" / "{n} Slime cards". Scanning a Slime card later shows: return it to the Slime pile and move 2 cards from the Lost pile to the discard pile |
+| ImmediateCurse    | part of the attack sentence; does **not** set `Flag_Has_Curse`                                   | "1 Curse that you must resolve immediately"                                                                                                                |
+| StealPlayerAction | a separate message; the hero gets **one fewer action next round**, always −1 whatever the amount | "Exhaustion: {hero}, you have one less Action in the next round."                                                                                          |
+| HealBoss          | a separate message; the boss **gains life** equal to the amount                                  | "Healing: The Boss gains {n} life."                                                                                                                        |
+| ColorSplash       | part of the attack sentence; the app does not pick a token (no random call in the processor)     | "{n} random status tokens" (who picks at random is left to the players: inferred)                                                                          |
+| Vines             | part of the attack sentence                                                                      | "Vine token(s)"; in phase 5: "Each Hero loses {n} health points per Vine token" (`Ingame_PlayersResolveVines`)                                             |
+| DrawCards         | a separate message; adds to `Internal_Counter_Effect_DrawCards`                                  | "{hero}, you may draw {n} Cards." (unused by any attack)                                                                                                   |
+| DropTokens        | a separate message; adds to its counter                                                          | "{hero}, remove {n} of your Status tokens." (unused)                                                                                                       |
+| Heal              | a separate message; adds to its counter                                                          | "{hero}, you gain {n} health points." (unused)                                                                                                             |
+| ShotgunPellets    | part of the attack sentence                                                                      | "{n} Scrap Bullets"; Wood Muncher's special rules set up a common supply of 4 Scrap Bullets per player                                                     |
+
+So Poison, Fear, Paralysis, Curse, Fire, Slime, ImmediateCurse, ColorSplash, Vines and
+ShotgunPellets are only instructions inside the attack sentence: the app does not track hero
+tokens (inferred from the absence of any token state in the processors). Only StealPlayerAction and
+HealBoss change game state, and Explosion is a fixed extra instruction. DrawCards, DropTokens and
+Heal are helpful effects the engine supports but no boss attack uses in 2.0.1213. The counter
+`Internal_Counter_Effect_` does not appear by name in `GameData`.
+
+**`_secret` and `_hidden`: confirmed as "number hidden until it hits".** `BossAttackView`'s
+`<SetText>` (`0x16f0a94`) and `<Count>` (`0x16f0958`) call `RuntimeBossAttack.get_Secret` and show
+`?` instead of the attack value. `BossAttackEffectView`'s `<Count>` and `<CountUp>` (`0x16efd94`,
+`0x16efed8`, `0x16eff3c`) do the same with `RuntimeBossAttackEffect.get_Hidden` for the effect's
+number. A scan of every `BL`/`B` in the code section finds no other caller of either getter, and
+`ResolveAttack` checks neither, so the attack message shows the real numbers when the attack hits.
+Both can be overridden at run time (`_overrideSecret` in `RuntimeBossAttack` +0x58 and
+`RuntimeBossAttackEffect` +0x44) by `ModifyPlayersBossAttackValue` (`_makeAttackHidden`,
+`_makeAttackObvious`, `_makeEffectsHidden`, `_makeEffectsObvious`); `RuntimeBossAttackEffect.Reset`
+clears the effect's override (`strh wzr` at `0x1731060`). That the effect icon itself stays visible
+is inferred (`BossAttackEffectView` holds a sprite config keyed by effect).
+
+**`_nullAttack`: refuted as "does nothing".** A null attack deals **no damage but still gives its
+effects**. `get_NullAttack` is called only from `ResolveAttack` (`0x170c1c4`, by the same `BL`
+scan), where it selects the text `Ingame_PlayerGetsDamage_NULL_Effects_1`: _"{hero}, did you really
+think the egg could hurt you? You don't lose any health points. Regardless, take {effect}."_ The
+effect components are built as for any attack, and the attack amount is still computed and passed
+on in step 5. `ModifyPlayersBossAttackValue` can switch it on or off (`_makeNullAttack`,
+`_makeNotNullAttack`). In the data this is The Eggsecutor's egg phase: 4 attacks that only give 2
+random status tokens.
+
+**Attack kind: no run-time use found.** `RuntimeBossAttack`, the run-time wrapper, has no kind
+member; the `BL`/`B` scan finds no call to `BossAttack.get_Kind` (`0x167f3e8`); `BossAttackView`
+has no kind field; `BossAttackResolvedTrigger` has no kind filter. At run time attack kinds matter
+for player attacks against shields (`BossShield._validAttackKinds`, `IsValid`) and in player-card
+triggers (`CardElementExecutedTrigger._kind`, `EnDisableAttackSlotAction._kind`). A direct read of
+the field at `BossAttack`+0x20 elsewhere cannot be ruled out by a call scan, so for boss attacks
+the kind is most likely an editor label only (inferred).
+
+**How attacks are switched on later.** By the trigger action `EnDisableShieldOrAttack`
+(`TriggerActionTypes` 2, type index 75). As written: `"` 2 2, an int32 (2 in all instances), a
+list of target ids (each a typed GUID) and the `_enable` byte. `GameData` holds 499 of them: 272
+name attacks (133 enable, 139 disable), 225 name only other ids (shields) and 2 name both. Every
+one of the 114 attacks that start disabled is named by at least one enabling action. The first, at
+109816 in Mr. Puppet's triggers, disables his first attack (id `8EA2DBC0-9AD7-4371-85A8-59AB879D02F9`).
+Which trigger conditions fire them was not parsed.
+
+**What this could mean for our app** (ideas only):
+
+- An effect can be a small record: type, amount, hidden. Most types are only an instruction in the
+  attack text ("lose 5 health points and take 2 Poison tokens"); the app need not track tokens.
+- Only a few effects need the app to act: heal the boss, take one action from a hero next round,
+  remember that a curse was handed out. Fixed one-off texts like Explosion fit as an extra message.
+- Keep effect amounts independent of difficulty and enrage, as the original does. If an effect
+  should depend on difficulty, a value per difficulty level is clearer than a formula.
+- Leave out an effect whose amount is 0 instead of showing "take 0 tokens".
+- A secret attack or hidden effect can show "?" while planned and the real number when it hits.
+- A "no damage, effects only" flag is a cheap way to make harmless phases (like an egg or intro).
+- A kind on boss attacks is not needed for play; we can drop it or keep it as a label.
+- Attacks can stay switched off until a trigger enables them by id, which matches phase changes.
 
 ---
 
@@ -533,4 +745,13 @@ From `tools/analysis/list_assets.py` over `assets/bin/Data` (137 MB uncompressed
    bosses) and 27 are persistent (6 bosses); 17 of 23 bosses use neither (§5.7). What the app does
    with overkill at run time was not read.
 7. `TruncateDecimalPrecision` rounding mode: 5 bytes per value whose encoding is not understood
-   (§5.7).
+   (§5.7). It also decides 13 boss attack effect values that depend on difficulty (§5.8).
+8. ~~**What boss attack effects, `_secret` and `_nullAttack` do**~~ Answered (§5.8): most effects
+   are only instructions in the attack text; StealPlayerAction, HealBoss and Explosion are handled
+   separately; secret and hidden show `?` until the attack hits; a null attack deals no damage but
+   still gives its effects.
+9. Run-time use of a boss attack's kind: none found by a call scan (§5.8); a direct field read
+   elsewhere was not ruled out.
+10. Which trigger conditions fire the 499 `EnDisableShieldOrAttack` actions, and how often the data
+    uses `ModifyPlayersBossAttackValue` to change, hide or nullify attacks and effects (§5.8). Needs
+    a trigger parser.
