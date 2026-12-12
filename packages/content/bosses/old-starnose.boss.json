@@ -4,7 +4,8 @@
   "name": "Old Starnose",
   "life": {
     "base": 2,
-    "perHero": 20
+    "perHero": 20,
+    "difficulty": { "base": 0.9, "perLevel": 0.1 }
   },
   "attacks": [
     {

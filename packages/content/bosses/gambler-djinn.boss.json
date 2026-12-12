@@ -4,7 +4,8 @@
   "name": "Gambler Djinn",
   "life": {
     "base": 2,
-    "perHero": 22
+    "perHero": 22,
+    "difficulty": { "base": 0.9, "perLevel": 0.1 }
   },
   "attacks": [
     {

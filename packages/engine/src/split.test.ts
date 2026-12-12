@@ -39,8 +39,8 @@ function rngRolling(face: number): RngState {
 }
 
 /** One hit from 0 life, with three cards and a hero inside. */
-function full(): GameState {
-  const state = fightInActionPhase(cube).state;
+function full(boss: BossDefinition = cube): GameState {
+  const state = fightInActionPhase(boss).state;
   return {
     ...state,
     boss: {
@@ -74,6 +74,13 @@ describe("a boss that splits in two", () => {
     expect(state.boss.cube?.engulfed).toBeNull();
     expect(eventsOfType(events, "bossSplit")).toEqual([{ type: "bossSplit", life: 6 }]);
     expect(eventsOfType(events, "heroFreed")).toEqual([{ type: "heroFreed", heroId: "hero-2" }]);
+  });
+
+  it("gives each half the boss's life scaling for the chosen difficulty", () => {
+    const scaled = { ...cube, life: { ...cube.life, difficulty: { base: 0.5, perLevel: 0.25 } } };
+    const { state } = run(full(scaled), play(CARD.rangedAttack4));
+    // 3 per hero × 2 heroes × 0.5 (level 0) = 3.
+    expect(state.boss.lastStand).toMatchObject({ halves: [{ life: 3 }, { life: 3 }] });
   });
 
   it("is hit where the players aim, and a shaken half gives its cards back", () => {

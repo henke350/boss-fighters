@@ -423,6 +423,16 @@ export function scaleValue(
   return Math.max(1, Math.round(value * factor));
 }
 
+/**
+ * How much the difficulty level multiplies boss life: base + level × perLevel, or 1 when the
+ * boss's life doesn't scale. Rounded to 3 decimals so e.g. 0.8 + 3 × 0.15 is exactly 1.25.
+ */
+export function lifeFactor(boss: BossDefinition, difficulty: DifficultyLevel): number {
+  const scaling = boss.life.difficulty;
+  if (!scaling) return 1;
+  return Math.round((scaling.base + difficulty * scaling.perLevel) * 1000) / 1000;
+}
+
 /** Add (or with a negative change, remove) a hero's status tokens. Never below 0. */
 export function changeStatus(ctx: Ctx, heroId: string, status: StatusKind, change: number): void {
   const hero = ctx.s.heroes.find((h) => h.id === heroId);

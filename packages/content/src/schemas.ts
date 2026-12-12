@@ -498,6 +498,19 @@ export const bossFileSchema = z
       .object({
         base: positive,
         perHero: nonNegative.optional().describe("Extra life per hero in the fight."),
+        difficulty: z
+          .object({
+            base: z.number().positive().describe("Life factor at Beginners (level 0)."),
+            perLevel: z
+              .number()
+              .min(0)
+              .describe("Added to the life factor per level (up to 3, Insane)."),
+          })
+          .strict()
+          .optional()
+          .describe(
+            "How boss life scales with the difficulty level: × (base + level × perLevel), rounded. Leave out for the same life at every level.",
+          ),
       })
       .strict(),
     attacks: z

@@ -1,6 +1,7 @@
 import {
   CHALLENGES,
   DIFFICULTY_LEVELS,
+  lifeFactor,
   MAX_HEROES,
   MIN_HEROES,
   type BossDefinition,
@@ -79,17 +80,24 @@ const CHALLENGE_TEXT: Record<Challenge, { readonly name: string; readonly help: 
   shortFuse: { name: "Short Fuse", help: "The boss is enraged from round 3." },
 };
 
-/** Boss life grows with the group, so show it for the smallest and the largest group. */
-function lifeText(boss: BossDefinition): string {
+/**
+ * Boss life grows with the group (and for some bosses with the level), so show it for the
+ * smallest and the largest group at the chosen level.
+ */
+function lifeText(boss: BossDefinition, difficulty: DifficultyLevel): string {
   const { base, perHero } = boss.life;
+  const factor = lifeFactor(boss, difficulty);
+  const life = (heroes: number) => Math.round((base + heroes * (perHero ?? 0)) * factor);
   return perHero
-    ? `${base + MIN_HEROES * perHero} life with ${MIN_HEROES} heroes, ${base + MAX_HEROES * perHero} with ${MAX_HEROES}`
-    : `${base} life`;
+    ? `${life(MIN_HEROES)} life with ${MIN_HEROES} heroes, ${life(MAX_HEROES)} with ${MAX_HEROES}`
+    : `${life(0)} life`;
 }
 
 function difficultyHint(boss: BossDefinition | undefined): string {
-  if (!boss?.difficulty) return "This boss is the same at every level.";
-  return "Higher levels make the boss's attacks and shields stronger.";
+  if (!boss?.difficulty && !boss?.life.difficulty) return "This boss is the same at every level.";
+  if (!boss.difficulty) return "Higher levels give the boss more life.";
+  if (!boss.life.difficulty) return "Higher levels make the boss's attacks and shields stronger.";
+  return "Higher levels give the boss more life and make its attacks and shields stronger.";
 }
 
 export function SetupScreen(props: Props) {
@@ -170,8 +178,8 @@ export function SetupScreen(props: Props) {
                 />
                 <span class="boss-option-name">{boss.name}</span>
                 <span class="boss-option-detail">
-                  {lifeText(boss)}, {boss.attacks.reduce((n, a) => n + (a.copies ?? 1), 0)} attack
-                  cards
+                  {lifeText(boss, props.difficulty)},{" "}
+                  {boss.attacks.reduce((n, a) => n + (a.copies ?? 1), 0)} attack cards
                   {boss.shields ? `, shields from round ${boss.shields.fromRound}` : ""}
                   {boss.enrage ? `, enraged from round ${boss.enrage.round}` : ""}
                 </span>

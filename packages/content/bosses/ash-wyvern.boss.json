@@ -4,7 +4,8 @@
   "name": "Ash Wyvern",
   "life": {
     "base": 2,
-    "perHero": 21
+    "perHero": 21,
+    "difficulty": { "base": 0.9, "perLevel": 0.1 }
   },
   "attacks": [
     {

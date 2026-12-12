@@ -1,4 +1,5 @@
 /** Setup: forming the hero group and starting the fight (rulebook p. 3–5). */
+import { lifeFactor } from "./abilities";
 import { findHero, reject, type Ctx } from "./context";
 import { beginRound, fullAttackDeck } from "./round";
 import { shuffle } from "./rng";
@@ -86,8 +87,9 @@ export function startFight(
   ctx.s.rules = chosen;
 
   const written = ctx.boss.life.base + (ctx.boss.life.perHero ?? 0) * ctx.s.heroes.length;
-  // Boss strength (our rule) first; then Glass Boss (our challenge): half life, rounded up.
-  const full = Math.round(written * bossStrength);
+  // Difficulty and boss strength (our rule) first; then Glass Boss (our challenge): half life,
+  // rounded up.
+  const full = Math.round(written * lifeFactor(ctx.boss, difficulty) * bossStrength);
   const life = chosen.challenge === "glassBoss" ? Math.ceil(full / 2) : full;
   const [shuffled, rng] = shuffle(ctx.s.rng, fullAttackDeck(ctx.boss));
   ctx.s.rng = rng;

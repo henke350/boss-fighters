@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { DifficultyLevel } from "./definitions";
 import { createGame } from "./game";
 import {
   addDwarfWarrior,
@@ -132,6 +133,47 @@ describe("setup (rulebook p. 3–5)", () => {
     const { state, events } = run(game, addDwarfWarrior, addHalflingMage, { type: "startFight" });
     expect(state.boss.life).toBe(30);
     expect(events).toContainEqual({ type: "fightStarted", bossLife: 30, difficulty: 0 });
+  });
+
+  it("difficulty scales boss life when the boss asks for it (like the original app)", () => {
+    // 30 written life × (0.8 + level × 0.15): 24, 28.5 → 29, 33, 37.5 → 38.
+    const boss = bossWith({
+      life: { base: 20, perHero: 5, difficulty: { base: 0.8, perLevel: 0.15 } },
+    });
+    const lifeAt = (difficulty: DifficultyLevel) =>
+      run(createGame({ boss, cards: CARDS, seed: 1 }), addDwarfWarrior, addHalflingMage, {
+        type: "startFight",
+        difficulty,
+      }).state.boss.startingLife;
+    expect(([0, 1, 2, 3] as const).map(lifeAt)).toEqual([24, 29, 33, 38]);
+  });
+
+  it("boss life is the same at every level when the boss has no life scaling", () => {
+    const boss = bossWith({
+      life: { base: 20, perHero: 5 },
+      difficulty: { base: 0.8, perLevel: 0.2 },
+    });
+    const game = createGame({ boss, cards: CARDS, seed: 1 });
+    const { state } = run(game, addDwarfWarrior, addHalflingMage, {
+      type: "startFight",
+      difficulty: 3,
+    });
+    expect(state.boss.startingLife).toBe(30);
+  });
+
+  it("life scaling comes before boss strength and Glass Boss", () => {
+    // 30 × 1.25 (level 3) × 1.2 strength = 45; Glass Boss halves it: 22.5 → 23.
+    const boss = bossWith({
+      life: { base: 20, perHero: 5, difficulty: { base: 0.8, perLevel: 0.15 } },
+    });
+    const game = createGame({ boss, cards: CARDS, seed: 1 });
+    const { state } = run(game, addDwarfWarrior, addHalflingMage, {
+      type: "startFight",
+      difficulty: 3,
+      bossStrength: 1.2,
+      rules: { challenge: "glassBoss" },
+    });
+    expect(state.boss.startingLife).toBe(23);
   });
 
   it("createGame refuses a boss without attacks", () => {
