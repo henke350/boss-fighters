@@ -3,6 +3,7 @@
  * saved, compared in tests and replayed.
  */
 import type {
+  BoostedElement,
   BossAttackDefinition,
   BossPosition,
   BossDefinition,
@@ -105,8 +106,32 @@ export interface HeroState {
   readonly attackBoost: number;
   /** Phoenix Owl is waiting: this hero's next Attack also heals a hero of choice. */
   readonly attackHeal: boolean;
+  /** Bonuses waiting for this hero's next hand card (boostNext). */
+  readonly nextBoosts: readonly CardBoost[];
+  /** Bonuses on everything of a kind this hero plays until the end of the round (roundBonus). */
+  readonly roundBonuses: readonly RoundBonus[];
+  /** repeatNext: this hero's next hand card resolves twice if it has an Attack of this type. */
+  readonly repeatNext: DamageType | null;
   /** How often this hero used each item this fight, by card id (Healing Potion limit, p. 9). */
   readonly itemsUsed: Readonly<Record<number, number>>;
+}
+
+/** Extra strength for effects of one kind on a card (boostNext). */
+export interface CardBoost {
+  readonly element: BoostedElement;
+  readonly amount: number;
+  /** Only effects of this damage type; left out: any. */
+  readonly damageType?: DamageType;
+  /** Every matching effect on the card; otherwise only the first. */
+  readonly every?: true;
+}
+
+/** Extra strength until the end of the round, from a card (roundBonus). */
+export interface RoundBonus {
+  /** The card that gave it: the same card played again moves the bonus. */
+  readonly cardId: number;
+  readonly element: BoostedElement;
+  readonly amount: number;
 }
 
 /** A hero's hand limit after Paralysis: −1 per token, in the Discard and Draw phases (p. 14). */
@@ -310,7 +335,8 @@ export interface PendingCard {
  * with the `trackHealth` rule), the status cure or the extra action, or whose boss attack the
  * hero takes over.
  */
-export type HeroChoiceReason = "protection" | "heal" | "cure" | "grantAction" | "takeAttack";
+export type HeroChoiceReason =
+  "protection" | "heal" | "cure" | "grantAction" | "takeAttack" | "roundBonus";
 
 /** What the engine is waiting for. The UI shows the matching controls. */
 export type Prompt =
@@ -323,6 +349,8 @@ export type Prompt =
       /** "heal" is only asked with the `trackHealth` rule. */
       readonly reason: HeroChoiceReason;
     }
+  /** Which boss shield a card lowers (lowerShield without a shield). */
+  | { readonly kind: "chooseShield"; readonly heroId: string }
   | { readonly kind: "confirm"; readonly phase: RoundPhase }
   | { readonly kind: "none" };
 
@@ -362,6 +390,10 @@ export interface GameState {
     readonly damage: number;
     /** Extra damage for this card's first Attack, taken from the hero's attackBoost. */
     readonly boost: number;
+    /** Bonuses for this card's effects, taken from the hero's nextBoosts. */
+    readonly boosts?: readonly CardBoost[];
+    /** This card broke a boss shield (for ifShieldBroken). */
+    readonly brokeShield?: boolean;
     /** Strength of this card's latest Attack, before shields. */
     readonly lastAttack?: number;
     /** Phoenix Owl: this card's first Attack also heals a hero of choice by its strength. */
@@ -377,6 +409,8 @@ export interface GameState {
   readonly grantedTurn: string | null;
   /** Heroes whose turn was interrupted by a given action, to go back to (last one first). */
   readonly actionReturn: readonly string[];
+  /** The last card with an Attack played this fight, for repeatCard. */
+  readonly lastAttackCardId: number | null;
   /** Boss reaction abilities still to be cancelled by Anti-Boss-3000 (p. 11). */
   readonly reactionBlocks: number;
   /** Indices of boss abilities that may not fire again (once-only abilities that fired). */

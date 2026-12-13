@@ -2,6 +2,11 @@
 import type { CardEffect, ValueDef } from "@bfc/engine";
 
 const TYPE: Record<string, string> = { melee: "Melee", ranged: "Ranged", magic: "Magic" };
+const ELEMENT: Record<string, string> = {
+  attack: "Attack",
+  support: "Support",
+  protection: "Protection",
+};
 const WHO: Record<string, string> = {
   self: "",
   chosen: " (a hero of choice)",
@@ -59,6 +64,22 @@ export function effectSummary(effect: CardEffect): string {
       return `Your next Attack +${effect.amount}`;
     case "bossLosesLife":
       return `The boss loses ${effect.amount} life`;
+    case "ifShieldBroken":
+      return `If it breaks a shield: ${effect.then.map(effectSummary).join(", ")}`;
+    case "lowerShield":
+      return effect.shield
+        ? `Lower the ${effect.shield} shield by ${effect.amount}`
+        : `Lower a boss shield of choice by ${effect.amount}`;
+    case "boostNext": {
+      const kind = `${effect.damageType ? `${TYPE[effect.damageType]} ` : ""}${ELEMENT[effect.element]}`;
+      return `${effect.every ? "Every" : "First"} ${kind} of your next card +${effect.amount}`;
+    }
+    case "roundBonus":
+      return `This round, ${effect.target === "chosen" ? "a hero of choice's" : "your"} ${effect.element === "protection" ? "Protection" : `${ELEMENT[effect.element]}s`} +${effect.amount}`;
+    case "repeatCard":
+      return "Repeat the last card with an Attack";
+    case "repeatNext":
+      return `If your next card has a ${TYPE[effect.damageType]} Attack, it happens twice`;
     case "note":
       return "Rule text";
   }

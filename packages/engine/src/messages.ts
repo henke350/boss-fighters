@@ -3,6 +3,7 @@
  * animate. They carry data, not display text, so the UI can translate and style them.
  */
 import type {
+  BoostedElement,
   BossAttackEffect,
   CardDefinition,
   DamageType,
@@ -55,6 +56,8 @@ export type Command =
   | { readonly type: "aimAt"; readonly half: number }
   /** Answer to a `chooseHero` prompt (e.g. the target of a Protection). */
   | { readonly type: "chooseHero"; readonly heroId: string }
+  /** Answer to a `chooseShield` prompt: the boss shield a card lowers. */
+  | { readonly type: "chooseShield"; readonly damageType: DamageType }
   /** The check mark: players are done with the current phase (p. 6). */
   | { readonly type: "confirm" }
   /**
@@ -101,6 +104,8 @@ export type RejectReason =
   | "outOfReach"
   /** Chivalrous Assistance: you can't take over your own boss attack. */
   | "notYourself"
+  /** chooseShield with a shield that is already down. */
+  | "noShield"
   /** rollDice or cashInDice when the dice are not on offer (any more), or the pot is empty. */
   | "noDice"
   /** Anything but rollLastDie or giveUp while the boss's last die waits to be rolled. */
@@ -223,6 +228,41 @@ export type GameEvent =
   | { readonly type: "attackBoosted"; readonly heroId: string; readonly amount: number }
   /** The hero played a hand card without an Attack: the waiting extra damage is gone. */
   | { readonly type: "attackBoostLost"; readonly heroId: string }
+  /** A card waits for the players to pick the boss shield it lowers. */
+  | { readonly type: "awaitingShieldChoice"; readonly heroId: string }
+  /** lowerShield found no boss shield standing: nothing happens. */
+  | { readonly type: "noShieldToLower"; readonly heroId: string }
+  /** A bonus waits for the hero's next hand card (boostNext). */
+  | ({ readonly type: "nextBoostAdded"; readonly heroId: string } & BoostDetails)
+  /** A waiting bonus made an effect of this card stronger. */
+  | ({ readonly type: "nextBoostUsed"; readonly heroId: string } & BoostDetails)
+  /** The hero's next hand card had nothing the bonus works on: it is gone. */
+  | ({ readonly type: "nextBoostLost"; readonly heroId: string } & BoostDetails)
+  /** Until the end of the round, everything of a kind `heroId` plays is stronger (roundBonus). */
+  | {
+      readonly type: "roundBonusAdded";
+      readonly heroId: string;
+      readonly by: string;
+      readonly cardId: number;
+      readonly element: BoostedElement;
+      readonly amount: number;
+    }
+  /** A round bonus made an effect stronger. */
+  | {
+      readonly type: "roundBonusUsed";
+      readonly heroId: string;
+      readonly cardId: number;
+      readonly element: BoostedElement;
+      readonly amount: number;
+    }
+  /** A card resolves once more (repeatCard); its Lightning is ignored. */
+  | { readonly type: "cardRepeated"; readonly heroId: string; readonly cardId: number }
+  /** repeatCard with no card with an Attack played yet this fight. */
+  | { readonly type: "nothingToRepeat"; readonly heroId: string }
+  /** repeatNext: the hero's next hand card resolves twice if it has an Attack of this type. */
+  | { readonly type: "repeatNextAdded"; readonly heroId: string; readonly damageType: DamageType }
+  /** The hero's next hand card had no such Attack: the repeat is gone. */
+  | { readonly type: "repeatNextLost"; readonly heroId: string; readonly damageType: DamageType }
   /** Phoenix Owl: the hero's next Attack will also heal a hero of choice. */
   | { readonly type: "attackHealAdded"; readonly heroId: string }
   /** The hero played a hand card without an Attack: the waiting heal is gone. */
@@ -252,6 +292,13 @@ export type GameEvent =
       readonly heroId: string;
       readonly condition: "health" | "damage";
       readonly atLeast: number;
+      readonly met: boolean;
+    }
+  /** ifShieldBroken: did this card break a boss shield? */
+  | {
+      readonly type: "conditionChecked";
+      readonly heroId: string;
+      readonly condition: "shieldBroken";
       readonly met: boolean;
     }
   | { readonly type: "bossEnraged"; readonly round: number }
@@ -477,3 +524,11 @@ export type GameEvent =
   | { readonly type: "heroDown"; readonly heroId: string }
   | { readonly type: "won"; readonly round: number }
   | { readonly type: "lost"; readonly round: number };
+
+/** What a next-card bonus works on and how much it adds (boostNext). */
+export interface BoostDetails {
+  readonly element: BoostedElement;
+  readonly amount: number;
+  readonly damageType?: DamageType;
+  readonly every?: true;
+}

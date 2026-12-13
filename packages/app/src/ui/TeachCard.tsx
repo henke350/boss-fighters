@@ -13,8 +13,14 @@ import {
 import { useState } from "preact/hooks";
 import { Dialog } from "./Dialog";
 
-/** Conditions ("if you have 15 or more health") can't be taught here: use a card file. */
-type EffectKind = Exclude<CardEffect["kind"], "ifHealth" | "ifDamage">;
+/**
+ * Conditions ("if you have 15 or more health") and bonuses with a kind of effect to pick can't be
+ * taught here: use a card file.
+ */
+type EffectKind = Exclude<
+  CardEffect["kind"],
+  "ifHealth" | "ifDamage" | "ifShieldBroken" | "boostNext" | "roundBonus" | "repeatNext"
+>;
 
 const EFFECT_LABEL: Record<EffectKind, string> = {
   attack: "Attack",
@@ -33,6 +39,8 @@ const EFFECT_LABEL: Record<EffectKind, string> = {
   blockReaction: "Block the boss's next reaction",
   boostNextAttack: "Your next Attack is stronger",
   bossLosesLife: "The boss loses life (past its shields)",
+  lowerShield: "Lower a boss shield of choice",
+  repeatCard: "Repeat the last card with an Attack",
   note: "Rule text",
 };
 
@@ -43,6 +51,7 @@ const NO_AMOUNT: readonly EffectKind[] = [
   "blockReaction",
   "healByNextAttack",
   "takeAttack",
+  "repeatCard",
 ];
 
 interface EffectDraft {
@@ -88,11 +97,13 @@ function toEffect(d: EffectDraft): CardEffect {
     case "poisonBoss":
     case "boostNextAttack":
     case "bossLosesLife":
+    case "lowerShield":
       return { kind: d.kind, amount: d.amount };
     case "playTopCard":
     case "blockReaction":
     case "healByNextAttack":
     case "takeAttack":
+    case "repeatCard":
       return { kind: d.kind };
     case "note":
       return { kind: "note", text: d.text.trim() };

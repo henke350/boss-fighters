@@ -359,9 +359,15 @@
                       "blockReaction",
                       "boostNextAttack",
                       "bossLosesLife",
+                      "lowerShield",
+                      "boostNext",
+                      "roundBonus",
+                      "repeatCard",
+                      "repeatNext",
                       "note",
                       "ifHealth",
-                      "ifDamage"
+                      "ifDamage",
+                      "ifShieldBroken"
                     ]
                   },
                   "damageType": {

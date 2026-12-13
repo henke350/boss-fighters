@@ -5,7 +5,7 @@
  * Every field has a description: it shows up as a tooltip in editors that use the generated JSON
  * Schema (packages/content/schema/*.schema.json).
  */
-import { BOSS_POSITIONS, DAMAGE_TYPES, STATUS_KINDS } from "@bfc/engine";
+import { BOOSTED_ELEMENTS, BOSS_POSITIONS, DAMAGE_TYPES, STATUS_KINDS } from "@bfc/engine";
 import { z } from "zod";
 
 const wholeNumber = z.number().int();
@@ -53,6 +53,10 @@ export const valueSchema = z
 const heroTargetSchema = z
   .enum(["self", "chosen", "all"])
   .describe("self: the hero who played the card; chosen: a hero of choice; all: every hero.");
+
+const boostedElementSchema = z
+  .enum(BOOSTED_ELEMENTS)
+  .describe("Which effects get stronger: attack, support or protection.");
 
 const simpleCardEffectSchema = z
   .discriminatedUnion("kind", [
@@ -136,6 +140,58 @@ const simpleCardEffectSchema = z
       .strict()
       .describe("The boss loses this much life at once, whatever its shields."),
     z
+      .object({
+        kind: z.literal("lowerShield"),
+        amount: positive,
+        shield: damageTypeSchema
+          .optional()
+          .describe("Which shield. Left out: the players choose one that is still standing."),
+      })
+      .strict()
+      .describe(
+        "Lower a boss shield by this much. Not damage: what is left over does not reach the boss.",
+      ),
+    z
+      .object({
+        kind: z.literal("boostNext"),
+        element: boostedElementSchema,
+        amount: positive,
+        damageType: damageTypeSchema.optional().describe("Only effects of this damage type."),
+        every: z
+          .literal(true)
+          .optional()
+          .describe("Every matching effect on that card; left out: only the first."),
+      })
+      .strict()
+      .describe(
+        "If the next hand card this hero plays has a matching effect, it is this much stronger. Lost on any other hand card and at the end of the round.",
+      ),
+    z
+      .object({
+        kind: z.literal("roundBonus"),
+        element: boostedElementSchema,
+        amount: positive,
+        target: z
+          .enum(["self", "chosen"])
+          .describe("self: the hero who played the card; chosen: a hero of choice."),
+      })
+      .strict()
+      .describe(
+        "Until the end of the round, every matching effect the hero plays is this much stronger. The same card played again moves the bonus.",
+      ),
+    z
+      .object({ kind: z.literal("repeatCard") })
+      .strict()
+      .describe(
+        "The last card with an Attack played this fight (by anyone) resolves once more, for this hero. Its Lightning is ignored.",
+      ),
+    z
+      .object({ kind: z.literal("repeatNext"), damageType: damageTypeSchema })
+      .strict()
+      .describe(
+        "If the next hand card this hero plays has an Attack of this type, it resolves twice. The second time its Lightning is ignored.",
+      ),
+    z
       .object({ kind: z.literal("note"), text: z.string().min(1) })
       .strict()
       .describe("Special rules text for the players."),
@@ -169,6 +225,13 @@ export const cardEffectSchema = z
       })
       .strict()
       .describe("Effects that only happen if this card has dealt this much damage."),
+    z
+      .object({
+        kind: z.literal("ifShieldBroken"),
+        then: z.array(simpleCardEffectSchema).min(1).describe("What then happens."),
+      })
+      .strict()
+      .describe("Effects that only happen if this card broke a boss shield."),
   ])
   .describe("One effect of an action card or item. Effects resolve in order.");
 

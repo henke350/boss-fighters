@@ -546,6 +546,7 @@ export function App({ exeCards }: AppProps) {
                 : { type: "chooseStartingHero", heroId },
             )
           }
+          onChooseShield={(damageType) => session.send({ type: "chooseShield", damageType })}
           onPickCard={() =>
             setPicker({ title: "Pick the card or item to use", kinds: ["action", "item"] })
           }

@@ -11,7 +11,7 @@ import {
   meltingDown,
   splitInTwo,
 } from "./laststand";
-import type { BossPosition, DamageType } from "./definitions";
+import { DAMAGE_TYPES, type BossPosition, type DamageType } from "./definitions";
 import type { BossState } from "./state";
 
 /** Damage types that can't reach the boss in each position (our rule). */
@@ -95,6 +95,34 @@ export function damageBoss(ctx: Ctx, damageType: DamageType, amount: number): Hi
   // Abilities run after the damage is fully dealt, so they never see a half-resolved hit.
   if (broken) checkAbilities(ctx, { on: "shieldBroken", damageType });
   return { dealt, broken };
+}
+
+/** Boss shields still standing (above 0), in the order of DAMAGE_TYPES. */
+export function standingShields(boss: Pick<BossState, "shields">): DamageType[] {
+  const shields = boss.shields;
+  if (!shields) return [];
+  return DAMAGE_TYPES.filter((type) => shields[type] > 0);
+}
+
+/**
+ * Lower one boss shield (lowerShield; the original app's `DestroyOneKindOfShield` element).
+ * Not damage to the boss: what is left over is lost, whatever the boss's position.
+ */
+export function lowerShield(ctx: Ctx, damageType: DamageType, amount: number): HitResult {
+  const shields = ctx.s.boss.shields;
+  const shield = shields?.[damageType] ?? 0;
+  if (!shields || shield <= 0 || amount <= 0 || ctx.s.status !== "fighting") {
+    return { dealt: 0, broken: false };
+  }
+  const lowered = Math.min(shield, amount);
+  shields[damageType] = shield - lowered;
+  ctx.emit({ type: "shieldDamaged", damageType, amount: lowered, remaining: shields[damageType] });
+  const broken = shields[damageType] === 0;
+  if (broken) {
+    ctx.emit({ type: "shieldBroken", damageType });
+    checkAbilities(ctx, { on: "shieldBroken", damageType });
+  }
+  return { dealt: lowered, broken };
 }
 
 /** Are the boss's young standing in front of it? */
