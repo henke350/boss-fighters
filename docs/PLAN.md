@@ -562,3 +562,35 @@ Our calls, where the card does not say:
   the round.
 - `takeAttack` moves the attack with what is left of it after Protection, and with its extra
   effect. A hero can't choose themselves.
+
+## 23. Card effects from the original app's cards
+
+Asked for on 2026-12-13, after converting the original app's cards (docs/ANALYSIS.md §5.10) left
+shield destruction, bonuses for later cards and repeated cards as notes. Card ids are the QR
+numbers in the local `work/cards/original.cards.json`; names and texts stay out of the repository.
+Tests: `packages/engine/src/original-card-effects.test.ts`.
+
+| Cards (ids)        | In the card file                           | What the app does                                                                                                                                                          | Source                                                                                                                                                                                                   |
+| ------------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 276, 314, 359      | `lowerShield` with `amount` (and `shield`) | Lowers one boss shield by the amount. With two or more standing and no `shield` named, it asks which one. Not damage: the rest is lost, whatever the boss's position.      | Original app: `DestroyOneKindOfShield` element (value slot, "any shield" flag) and its `Effect_Description_Destroy_Shield_any` text                                                                      |
+| 359                | `ifShieldBroken` with `then`               | Does the `then` effects if this card broke a boss shield.                                                                                                                  | Original app: `HasFlagCondition` on `Flag_LastDestroyShieldActionDestroyedShield`                                                                                                                        |
+| 293, 294, 423, 460 | `boostNext` with `element` and `amount`    | If the hero's next hand card has a matching effect (of `damageType`, if given), its first one (with `every`: each one) is that much stronger. Otherwise the bonus is lost. | Original app: `AddBuffAction` on `CardPlayedTrigger`, then `ModifyCardElementValueOnCardElementExecutedAction`; a second trigger removes it after one effect (294, 423)                                  |
+| 414, 415, 416      | `roundBonus` with `element` and `"chosen"` | Asks which hero. Until the end of the round, each Attack (Support, Protection) that hero plays is that much stronger. The same card played again moves the bonus.          | Original app: `SaveTappedPlayerData` (which hero), the buff ends on a `RoundPhaseTrigger`, `RemoveBuffAction` first; the Shaman's `Ingame_Shaman_RemoveTotems` message ends the totems played this round |
+| 286                | `repeatCard`                               | The last card with an Attack played this fight, by any hero, resolves once more for this hero. Without one, nothing happens.                                               | Owner, 2026-12-13 (printed card); original app: `RepeatCard` element, `Ingame_NoCardToRepeat` message                                                                                                    |
+| 313, 316           | `repeatNext` with `damageType`             | If the hero's next hand card has an Attack of that type, it resolves twice. Otherwise it is lost.                                                                          | Original app: `RepeatCard` inside an `AddBuffAction` on `CardPlayedTrigger` with a damage-type tag, and its `Effect_Description_*_Ingame` text                                                           |
+
+Our calls, where the data does not say:
+
+- A repeated card ignores its Lightning (owner, 2026-12-13). A replay never starts another replay.
+- The totems were not checked against the printed cards (the owner skipped that question); the
+  amounts are the app's values. Card 423's bonus only counts for a Shaman in the original app; it
+  is a Shaman card, so we leave that out.
+- "Next card" bonuses work like `boostNextAttack` (§21): the hero's own next hand card; an Item
+  leaves them waiting; they end with the round. The original app's buff waits for the next card
+  anyone plays.
+- Lowering a shield counts toward the hero's damage and broken shields in the recap and for
+  hunting, and it triggers the boss's shield-broken abilities. It does not wear down a charge.
+- `boostNext`, `roundBonus`, `repeatNext` and `ifShieldBroken` are not in the teach-a-card form:
+  write them in a card file.
+- Still notes: card 424 (its value can't be read and the owner doesn't know the printed text),
+  the bonuses of 464, 478 and 479 (their duration is not clear from the data), and 417.

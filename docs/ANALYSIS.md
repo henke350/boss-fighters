@@ -839,8 +839,8 @@ fully and 87 keep at least one note: 34 whose effect is only a message text, 30 
 in the app's triggers and buffs (bonuses on later cards, totems, delayed effects), 6 with values the
 app works out during the fight, 7 whose effect is only printed, 3 location cards without an effect,
 4 shield-destroying cards and 3 with other single elements (repeat a card, remove a boss attack
-effect, remove tokens from every hero). Our format has no effect for these; a new one would be
-needed for shield destruction, repeating a card and delayed bonuses.
+effect, remove tokens from every hero). Shield destruction, repeating a card and the clearest
+delayed bonuses have effects of their own since docs/PLAN.md §23.
 
 ---
 

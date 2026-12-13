@@ -60,7 +60,9 @@ function lifeFor(ctx: Ctx, perHero: number): number {
 /** The hero whose turn it is; outside a turn, the first hero. */
 function roller(ctx: Ctx): string {
   const prompt = ctx.s.prompt;
-  if (prompt.kind === "action" || prompt.kind === "chooseHero") return prompt.heroId;
+  if (prompt.kind === "action" || prompt.kind === "chooseHero" || prompt.kind === "chooseShield") {
+    return prompt.heroId;
+  }
   return ctx.s.currentCard?.heroId ?? ctx.s.heroes[0]?.id ?? "";
 }
 

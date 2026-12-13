@@ -111,6 +111,9 @@ export function beginRound(ctx: Ctx, round: number): void {
     hero.freePlays = 0;
     hero.attackBoost = 0;
     hero.attackHeal = false;
+    hero.nextBoosts = [];
+    hero.roundBonuses = [];
+    hero.repeatNext = null;
     // Curses drawn face-down are turned over at the start of the next Action phase (p. 13).
     if (hero.statuses.curse > 0) {
       ctx.emit({ type: "cursesRevealed", heroId: hero.id, amount: hero.statuses.curse });

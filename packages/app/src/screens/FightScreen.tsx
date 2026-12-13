@@ -1,11 +1,13 @@
 import {
   ACTIONS_PER_ROUND,
   awaitingLastRoll,
+  DAMAGE_TYPES,
   meltingDown,
   effectiveHandLimit,
   previewAttacks,
   ROUND_PHASES,
   STATUS_KINDS,
+  type DamageType,
   type GameEvent,
   type GameState,
   type HeroChoiceReason,
@@ -43,6 +45,8 @@ interface Props {
   readonly log: readonly LogLine[];
   readonly events: readonly GameEvent[];
   readonly onChooseHero: (heroId: string) => void;
+  /** The boss shield a card lowers (lowerShield). */
+  readonly onChooseShield: (damageType: DamageType) => void;
   readonly onPickCard: () => void;
   readonly onPass: () => void;
   /** Roll the boss's dice once more, and stop rolling to take the pot. */
@@ -332,12 +336,19 @@ function FallenWarning({ game, onEnd }: { game: GameState; onEnd: () => void }) 
 }
 
 /** The question for each reason the players must choose a hero. */
+const SHIELD_NAME: Record<DamageType, string> = {
+  melee: "Melee",
+  ranged: "Ranged",
+  magic: "Magic",
+};
+
 const CHOICE_TITLE: Record<HeroChoiceReason, string> = {
   protection: "Who gets the Protection?",
   heal: "Who gets the healing?",
   cure: "Whose status tokens are removed?",
   grantAction: "Who takes an action right now?",
   takeAttack: "Whose boss attack do you take?",
+  roundBonus: "Who gets the bonus this round?",
 };
 
 function PromptPanel(props: Props) {
@@ -427,6 +438,27 @@ function PromptPanel(props: Props) {
           </p>
         </>
       );
+    case "chooseShield": {
+      const shields = game.boss.shields;
+      return (
+        <>
+          <h2>Which shield is lowered?</h2>
+          <p>{heroName(prompt.heroId)} lowers a boss shield of choice.</p>
+          <div class="prompt-actions">
+            {DAMAGE_TYPES.filter((type) => (shields?.[type] ?? 0) > 0).map((type) => (
+              <button
+                key={type}
+                type="button"
+                class="primary"
+                onClick={() => props.onChooseShield(type)}
+              >
+                {SHIELD_NAME[type]} shield
+              </button>
+            ))}
+          </div>
+        </>
+      );
+    }
     case "confirm":
       return (
         <>
@@ -470,7 +502,8 @@ function Seat(props: SeatProps) {
   const hidden = planned?.secret === true && game.phase !== "attack";
   const prompt = game.prompt;
   const isTurn =
-    (prompt.kind === "action" || prompt.kind === "chooseHero") && prompt.heroId === hero.id;
+    (prompt.kind === "action" || prompt.kind === "chooseHero" || prompt.kind === "chooseShield") &&
+    prompt.heroId === hero.id;
   const pips = Array.from(
     { length: Math.max(ACTIONS_PER_ROUND, hero.actionsLeft) },
     (_, i) => i < hero.actionsLeft,

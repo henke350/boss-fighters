@@ -12,6 +12,7 @@ import { changeStatus } from "./abilities";
 import {
   cashInBossDice,
   chooseHero,
+  chooseShield,
   chooseStartingHero,
   pass,
   playCard,
@@ -90,6 +91,7 @@ export function createGame(options: NewGameOptions): GameState {
     grantedTurn: null,
     actionReturn: [],
     reactionBlocks: 0,
+    lastAttackCardId: null,
     abilitiesUsed: [],
     reactionsThisRound: [],
   };
@@ -147,6 +149,8 @@ function handle(ctx: Ctx, command: Command): void {
       return cashInBossDice(ctx);
     case "chooseHero":
       return chooseHero(ctx, command.heroId);
+    case "chooseShield":
+      return chooseShield(ctx, command.damageType);
     case "confirm":
       return confirm(ctx);
     case "defineCard":

@@ -71,7 +71,13 @@ export type CardEffect =
       readonly kind: "ifDamage";
       readonly atLeast: number;
       readonly then: readonly SimpleCardEffect[];
-    };
+    }
+  /** Effects that only happen if this card broke a boss shield (docs/PLAN.md §23). */
+  | { readonly kind: "ifShieldBroken"; readonly then: readonly SimpleCardEffect[] };
+
+/** The kinds of card effect a bonus can make stronger (boostNext, roundBonus). */
+export const BOOSTED_ELEMENTS = ["attack", "support", "protection"] as const;
+export type BoostedElement = (typeof BOOSTED_ELEMENTS)[number];
 
 export type SimpleCardEffect =
   /** Damage to the boss, absorbed first by the shield of the same type (p. 6, 8). */
@@ -130,6 +136,43 @@ export type SimpleCardEffect =
   | { readonly kind: "boostNextAttack"; readonly amount: number }
   /** Curse of the Raven: the boss loses life at once, whatever its shields (rulebook p. 11). */
   | { readonly kind: "bossLosesLife"; readonly amount: number }
+  /**
+   * Lower a boss shield by this much (original app's `DestroyOneKindOfShield`, PLAN §23). Not
+   * damage: what is left over does not reach the boss. `shield` left out: the players choose.
+   */
+  | { readonly kind: "lowerShield"; readonly amount: number; readonly shield?: DamageType }
+  /**
+   * If the next hand card this hero plays has an effect of this kind (and damage type), it is
+   * this much stronger: its first one, or with `every` each one. Lost on any other hand card and
+   * at the end of the round (original app's buffs, PLAN §23).
+   */
+  | {
+      readonly kind: "boostNext";
+      readonly element: BoostedElement;
+      readonly amount: number;
+      readonly damageType?: DamageType;
+      readonly every?: true;
+    }
+  /**
+   * Until the end of the round, every effect of this kind the hero (`self`) or a hero of choice
+   * (`chosen`) plays is this much stronger. The same card played again moves it (PLAN §23).
+   */
+  | {
+      readonly kind: "roundBonus";
+      readonly element: BoostedElement;
+      readonly amount: number;
+      readonly target: "self" | "chosen";
+    }
+  /**
+   * The last card with an Attack anyone played this fight resolves once more, for this hero.
+   * Its Lightning is ignored (owner, 2026-12-13; PLAN §23).
+   */
+  | { readonly kind: "repeatCard" }
+  /**
+   * If this hero's next hand card has an Attack of this type, it resolves twice; the second
+   * time its Lightning is ignored (original app's `RepeatCard` buff, PLAN §23).
+   */
+  | { readonly kind: "repeatNext"; readonly damageType: DamageType }
   /** Special rules text for the players to resolve themselves. */
   | { readonly kind: "note"; readonly text: string };
 

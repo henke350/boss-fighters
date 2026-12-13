@@ -404,7 +404,9 @@ function returnToGround(
 /** The hero whose action is being resolved right now, if any. */
 function activeHeroId(ctx: Ctx): string | null {
   const prompt = ctx.s.prompt;
-  if (prompt.kind === "action" || prompt.kind === "chooseHero") return prompt.heroId;
+  if (prompt.kind === "action" || prompt.kind === "chooseHero" || prompt.kind === "chooseShield") {
+    return prompt.heroId;
+  }
   return null;
 }
 

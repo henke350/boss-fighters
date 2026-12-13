@@ -6,6 +6,7 @@ import {
   cardReach,
   DAMAGE_TYPES,
   DIFFICULTY_LEVELS,
+  type BoostedElement,
   type CardDefinition,
   type DamageType,
   type GameEvent,
@@ -24,6 +25,24 @@ export interface Line {
 }
 
 const TYPE_NAME: Record<DamageType, string> = { melee: "Melee", ranged: "Ranged", magic: "Magic" };
+
+const ONE_EFFECT: Record<BoostedElement, string> = {
+  attack: "Attack",
+  support: "Support",
+  protection: "Protection",
+};
+
+/** What a card bonus works on, in the plural: "Attacks", "Magic Attacks", "Protection". */
+function boostedText(element: BoostedElement, damageType?: DamageType): string {
+  const kind = element === "attack" ? "Attacks" : element === "support" ? "Supports" : "Protection";
+  return damageType ? `${TYPE_NAME[damageType]} ${kind}` : kind;
+}
+
+/** The same, for one effect: "first Attack", "every Magic Attack", "first Protection". */
+function boostTarget(element: BoostedElement, damageType?: DamageType, every?: true): string {
+  const kind = ONE_EFFECT[element];
+  return `${every ? "every" : "first"} ${damageType ? `${TYPE_NAME[damageType]} ` : ""}${kind}`;
+}
 
 export const STATUS_NAME: Record<StatusKind, string> = {
   poison: "Poison",
@@ -93,6 +112,7 @@ const REJECTED: Record<RejectReason, string> = {
   badRules: "Those extra rules aren't valid.",
   noDice: "The dice are off the table for this round.",
   lastRollFirst: "Roll the boss's last die first.",
+  noShield: "That shield is already down. Choose one that is still standing.",
 };
 
 /** End a line with a full stop, unless it already ends in one, a "!" or a "?" ("Shiny!"). */
@@ -465,6 +485,49 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "attackBoosted":
       return { text: `The Attack is ${event.amount} stronger.`, tone: "good" };
+    case "nextBoostAdded":
+      return {
+        text: `${hero(event.heroId)}: the ${boostTarget(event.element, event.damageType, event.every)} of the next card is ${event.amount} stronger.`,
+        tone: "good",
+      };
+    case "nextBoostUsed":
+    case "roundBonusUsed":
+      return {
+        text: `The ${ONE_EFFECT[event.element]} is ${event.amount} stronger.`,
+        tone: "good",
+      };
+    case "nextBoostLost":
+      return {
+        text: `${hero(event.heroId)} played no ${boostTarget(event.element, event.damageType).replace(/^first /, "")}, so the bonus is lost.`,
+        tone: "warn",
+      };
+    case "roundBonusAdded":
+      return {
+        text: `Until the end of the round, ${hero(event.heroId)}'s ${boostedText(event.element)} are ${event.amount} stronger (${card(event.cardId)}).`,
+        tone: "good",
+      };
+    case "cardRepeated":
+      return {
+        text: `${card(event.cardId)} happens once more for ${hero(event.heroId)}. Its Lightning is ignored.`,
+        tone: "good",
+      };
+    case "nothingToRepeat":
+      return {
+        text: "No card with an Attack has been played yet: nothing to repeat.",
+        tone: "warn",
+      };
+    case "repeatNextAdded":
+      return {
+        text: `${hero(event.heroId)}: if the next card has a ${TYPE_NAME[event.damageType]} Attack, it happens twice.`,
+        tone: "good",
+      };
+    case "repeatNextLost":
+      return {
+        text: `${hero(event.heroId)} played no ${TYPE_NAME[event.damageType]} Attack, so nothing is repeated.`,
+        tone: "warn",
+      };
+    case "noShieldToLower":
+      return { text: "No boss shield is standing: there is nothing to lower.", tone: "info" };
     case "attackBoostLost":
       return {
         text: `${hero(event.heroId)} played no Attack, so the extra damage is lost.`,
@@ -526,9 +589,11 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
       };
     case "conditionChecked": {
       const what =
-        event.condition === "health"
-          ? `${hero(event.heroId)} has ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} health`
-          : `The card dealt ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} damage`;
+        event.condition === "shieldBroken"
+          ? `The card ${event.met ? "broke a" : "broke no"} shield`
+          : event.condition === "health"
+            ? `${hero(event.heroId)} has ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} health`
+            : `The card dealt ${event.met ? "" : "less than "}${event.atLeast}${event.met ? " or more" : ""} damage`;
       return {
         text: `${what}: the card's extra effect ${event.met ? "happens" : "doesn't happen"}.`,
         tone: "info",
@@ -793,6 +858,7 @@ export function describeEvent(event: GameEvent, game: GameState, before = game):
     case "phaseStarted":
     case "turnStarted":
     case "awaitingHeroChoice":
+    case "awaitingShieldChoice":
       return null;
   }
 }

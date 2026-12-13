@@ -2,9 +2,18 @@
 import { castDraft, type Draft } from "immer";
 import { changeStatus, checkAbilities } from "./abilities";
 import { changeHealth, findHero, reject, resolveValue, type Ctx } from "./context";
-import { broodStanding, damageBoss, OUT_OF_REACH, reduceBossLife, type HitResult } from "./damage";
+import {
+  broodStanding,
+  damageBoss,
+  lowerShield,
+  OUT_OF_REACH,
+  reduceBossLife,
+  standingShields,
+  type HitResult,
+} from "./damage";
 import {
   STATUS_KINDS,
+  type BoostedElement,
   type CardDefinition,
   type CardEffect,
   type DamageType,
@@ -14,7 +23,7 @@ import { afterCardOnCube } from "./cube";
 import { canCashIn, canRollDice, cashInDice, rollDice } from "./dice";
 import { awaitingLastRoll, meltingDown, splitInTwo, unsealLastStand } from "./laststand";
 import { startAttackPhase } from "./round";
-import type { GameState, HeroChoiceReason, HeroState } from "./state";
+import type { CardBoost, GameState, HeroChoiceReason, HeroState } from "./state";
 
 export function chooseStartingHero(ctx: Ctx, heroId: string): void {
   if (ctx.s.status !== "fighting" || ctx.s.prompt.kind !== "chooseStartingHero") {
@@ -57,14 +66,18 @@ export function playCard(ctx: Ctx, cardId: number): void {
 
   ctx.emit({ type: "cardPlayed", heroId: hero.id, cardId });
   hero.stats.cards += 1;
+  const repeats = takeRepeatNext(ctx, hero, card);
   ctx.s.currentCard = {
     heroId: hero.id,
     cardId,
     damage: 0,
     boost: takeBoost(ctx, hero, card),
+    boosts: castDraft(takeNextBoosts(ctx, hero, card)),
     heals: takeAttackHeal(ctx, hero, card),
     chosenHeroId: null,
   };
+  // repeatCard replays the last card with an Attack.
+  if (card.effects.some((effect) => effect.kind === "attack")) ctx.s.lastAttackCardId = cardId;
   // Panic: discard 1 Panic token after playing a hand card; items don't count (p. 13).
   if (card.kind === "action" && hero.statuses.panic > 0) {
     changeStatus(ctx, hero.id, "panic", -1);
@@ -73,10 +86,23 @@ export function playCard(ctx: Ctx, cardId: number): void {
   // A reaction may have denied the card before it does anything.
   // (A weakened card loses the amount as each effect resolves, see cardAmount.)
   if (ctx.s.currentCard?.denied) effects = [];
-  resolveEffects(ctx, hero.id, cardId, effects);
+  // repeatNext: the card resolves twice. It is the last card with an Attack, so replaying
+  // that one is replaying this card.
+  if (repeats && effects.length > 0) effects = [...effects, { kind: "repeatCard" }];
+  continueCard(ctx, hero.id, cardId, effects);
+}
+
+/** Resolve a card's (remaining) effects; once nothing waits for a choice, the action is done. */
+function continueCard(
+  ctx: Ctx,
+  heroId: string,
+  cardId: number,
+  effects: readonly CardEffect[],
+): void {
+  resolveEffects(ctx, heroId, cardId, effects);
   if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
-    afterCardOnCube(ctx, hero.id, cardId);
-    finishAction(ctx, hero.id);
+    afterCardOnCube(ctx, heroId, cardId);
+    finishAction(ctx, heroId);
   }
 }
 
@@ -148,9 +174,10 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
 
   if (effect?.kind === "protection") {
     // Protection reduces the boss attack against the chosen hero, never below 0 (p. 7).
+    const strength = cardAmount(ctx, effect.amount, heroId) + extraFor(ctx, heroId, "protection");
     const planned = ctx.s.plannedAttacks[targetId];
     if (planned) {
-      const by = Math.min(cardAmount(ctx, effect.amount, heroId), planned.value);
+      const by = Math.min(strength, planned.value);
       planned.value -= by;
       const secret = planned.secret ? { secret: true as const } : {};
       ctx.emit({
@@ -171,13 +198,26 @@ export function chooseHero(ctx: Ctx, targetId: string): void {
     grantAction(ctx, heroId, targetId, effect.actions);
   } else if (effect?.kind === "takeAttack") {
     takeAttack(ctx, heroId, targetId);
+  } else if (effect?.kind === "roundBonus") {
+    addRoundBonus(ctx, heroId, targetId, cardId, effect.element, effect.amount);
   }
 
-  resolveEffects(ctx, heroId, cardId, rest);
-  if (ctx.s.status === "fighting" && !ctx.s.pendingCard) {
-    afterCardOnCube(ctx, heroId, cardId);
-    finishAction(ctx, heroId);
+  continueCard(ctx, heroId, cardId, rest);
+}
+
+/** Answer to a chooseShield prompt: lower that shield, then continue the card. */
+export function chooseShield(ctx: Ctx, damageType: DamageType): void {
+  const pending = ctx.s.pendingCard;
+  if (ctx.s.prompt.kind !== "chooseShield" || !pending) reject("wrongTime");
+  if (!standingShields(ctx.s.boss).includes(damageType)) reject("noShield");
+
+  const [effect, ...rest] = pending.remaining.map((e) => ({ ...e }));
+  const { heroId, cardId } = pending;
+  ctx.s.pendingCard = null;
+  if (effect?.kind === "lowerShield") {
+    record(ctx, heroId, lowerShield(ctx, damageType, effect.amount));
   }
+  continueCard(ctx, heroId, cardId, rest);
 }
 
 function currentHero(ctx: Ctx): Draft<HeroState> {
@@ -264,6 +304,12 @@ function resolveEffects(
   while (queue.length > 0) {
     if (ctx.s.status !== "fighting") return;
     const effect = queue[0] as CardEffect;
+    if (needsShieldChoice(ctx, effect)) {
+      ctx.s.pendingCard = { heroId, cardId, remaining: castDraft(queue) };
+      ctx.s.prompt = { kind: "chooseShield", heroId };
+      ctx.emit({ type: "awaitingShieldChoice", heroId });
+      return;
+    }
     const reason = choiceFor(ctx, effect);
     if (reason) {
       ctx.s.pendingCard = { heroId, cardId, remaining: castDraft(queue) };
@@ -291,9 +337,20 @@ function choiceFor(ctx: Ctx, effect: CardEffect): HeroChoiceReason | null {
       return ctx.s.currentCard?.chosenHeroId ? null : "grantAction";
     case "takeAttack":
       return "takeAttack";
+    case "roundBonus":
+      return effect.target === "chosen" ? "roundBonus" : null;
     default:
       return null;
   }
+}
+
+/** A shield of the players' choice, when more than one is standing (lowerShield). */
+function needsShieldChoice(ctx: Ctx, effect: CardEffect): boolean {
+  return (
+    effect.kind === "lowerShield" &&
+    effect.shield === undefined &&
+    standingShields(ctx.s.boss).length > 1
+  );
 }
 
 /** Apply one effect that needs no choice. Returns effects to resolve right after it. */
@@ -326,6 +383,22 @@ function applyEffect(ctx: Ctx, heroId: string, effect: CardEffect): readonly Car
       });
       return met ? effect.then : [];
     }
+    case "ifShieldBroken": {
+      const met = ctx.s.currentCard?.brokeShield === true;
+      ctx.emit({ type: "conditionChecked", heroId, condition: "shieldBroken", met });
+      return met ? effect.then : [];
+    }
+    case "repeatCard": {
+      const last = ctx.s.lastAttackCardId;
+      const card = last === null ? undefined : ctx.cards[last];
+      if (!card || (card.kind !== "action" && card.kind !== "item")) {
+        ctx.emit({ type: "nothingToRepeat", heroId });
+        return [];
+      }
+      ctx.emit({ type: "cardRepeated", heroId, cardId: card.id });
+      // Lightning is ignored (owner, 2026-12-13); a replay never starts another replay.
+      return card.effects.filter((e) => e.kind !== "haste" && e.kind !== "repeatCard");
+    }
     case "ifDamage": {
       const met = (ctx.s.currentCard?.damage ?? 0) >= effect.atLeast;
       ctx.emit({
@@ -350,7 +423,8 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
         cardAmount(ctx, effect.amount, heroId) +
           bonusFor(ctx, effect.damageType) +
           combo(ctx, heroId, effect.damageType) +
-          boost(ctx, heroId),
+          boost(ctx, heroId) +
+          extraFor(ctx, heroId, "attack", effect.damageType),
       );
       if (!ctx.s.attackTypesPlayed.includes(effect.damageType)) {
         ctx.s.attackTypesPlayed.push(effect.damageType);
@@ -368,7 +442,9 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
       }
       const amount = Math.max(
         0,
-        cardAmount(ctx, effect.amount, heroId) + bonusFor(ctx, effect.damageType),
+        cardAmount(ctx, effect.amount, heroId) +
+          bonusFor(ctx, effect.damageType) +
+          extraFor(ctx, heroId, "support", effect.damageType),
       );
       hitBoss(ctx, heroId, effect.damageType, amount);
       return;
@@ -429,6 +505,14 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
       throw new Error(`Card effect "${effect.kind}" needs a chosen hero`);
     case "ifHealth":
     case "ifDamage":
+    case "ifShieldBroken":
+      return;
+    case "repeatCard":
+      // The replay is queued in applyEffect.
+      return;
+    case "repeatNext":
+      findHero(ctx, heroId).repeatNext = effect.damageType;
+      ctx.emit({ type: "repeatNextAdded", heroId, damageType: effect.damageType });
       return;
     case "playTopCard": {
       findHero(ctx, heroId).freePlays += 1;
@@ -450,6 +534,39 @@ function applySimpleEffect(ctx: Ctx, heroId: string, effect: CardEffect): void {
       record(ctx, heroId, { dealt, broken: false });
       return;
     }
+    case "lowerShield": {
+      // A shield of choice is asked for when two or more stand (needsShieldChoice).
+      const type = effect.shield ?? standingShields(ctx.s.boss)[0];
+      if (!type || !standingShields(ctx.s.boss).includes(type)) {
+        ctx.emit({ type: "noShieldToLower", heroId });
+        return;
+      }
+      record(ctx, heroId, lowerShield(ctx, type, effect.amount));
+      return;
+    }
+    case "boostNext": {
+      const { element, amount, damageType, every } = effect;
+      const boost: CardBoost = {
+        element,
+        amount,
+        ...(damageType ? { damageType } : {}),
+        ...(every ? { every } : {}),
+      };
+      findHero(ctx, heroId).nextBoosts.push(boost);
+      ctx.emit({ type: "nextBoostAdded", heroId, ...boost });
+      return;
+    }
+    case "roundBonus":
+      // A hero of choice is asked for (choiceFor) and handled in chooseHero.
+      addRoundBonus(
+        ctx,
+        heroId,
+        heroId,
+        ctx.s.currentCard?.cardId ?? 0,
+        effect.element,
+        effect.amount,
+      );
+      return;
     case "note":
       ctx.emit({ type: "note", heroId, text: effect.text });
       return;
@@ -522,6 +639,96 @@ function takeAttackHeal(ctx: Ctx, hero: Draft<HeroState>, card: CardDefinition):
   if (card.effects.some((effect) => effect.kind === "attack")) return true;
   ctx.emit({ type: "attackHealLost", heroId: hero.id });
   return false;
+}
+
+/**
+ * The bonuses waiting for this hero's next hand card (boostNext) move onto the card they play
+ * now. A bonus with nothing to work on on that card is lost. Items leave them waiting.
+ */
+function takeNextBoosts(
+  ctx: Ctx,
+  hero: Draft<HeroState>,
+  card: CardDefinition,
+): readonly CardBoost[] {
+  if (card.kind !== "action" || hero.nextBoosts.length === 0) return [];
+  const waiting: readonly CardBoost[] = hero.nextBoosts.map((boost) => ({ ...boost }));
+  hero.nextBoosts = [];
+  const kept: CardBoost[] = [];
+  for (const boost of waiting) {
+    const works = card.effects.some((effect) =>
+      boostWorksOn(boost, effect.kind, "damageType" in effect ? effect.damageType : undefined),
+    );
+    if (works) kept.push(boost);
+    else ctx.emit({ type: "nextBoostLost", heroId: hero.id, ...boost });
+  }
+  return kept;
+}
+
+/** Does a boost work on an effect of this kind and damage type? */
+function boostWorksOn(boost: CardBoost, kind: string, damageType?: DamageType): boolean {
+  return kind === boost.element && (!boost.damageType || damageType === boost.damageType);
+}
+
+/**
+ * repeatNext is waiting: the hand card the hero plays now resolves twice if it has an Attack of
+ * that type. Otherwise it is lost. Items leave it waiting.
+ */
+function takeRepeatNext(ctx: Ctx, hero: Draft<HeroState>, card: CardDefinition): boolean {
+  const type = hero.repeatNext;
+  if (card.kind !== "action" || type === null) return false;
+  hero.repeatNext = null;
+  if (card.effects.some((e) => e.kind === "attack" && e.damageType === type)) return true;
+  ctx.emit({ type: "repeatNextLost", heroId: hero.id, damageType: type });
+  return false;
+}
+
+/** roundBonus: the same card played again moves its bonus to the new hero. */
+function addRoundBonus(
+  ctx: Ctx,
+  heroId: string,
+  targetId: string,
+  cardId: number,
+  element: BoostedElement,
+  amount: number,
+): void {
+  for (const hero of ctx.s.heroes) {
+    hero.roundBonuses = hero.roundBonuses.filter((bonus) => bonus.cardId !== cardId);
+  }
+  findHero(ctx, targetId).roundBonuses.push({ cardId, element, amount });
+  ctx.emit({ type: "roundBonusAdded", heroId: targetId, by: heroId, cardId, element, amount });
+}
+
+/**
+ * Extra strength from cards for one Attack, Support or Protection of this hero: the bonuses
+ * their current card took from boostNext, and their round bonuses.
+ */
+function extraFor(
+  ctx: Ctx,
+  heroId: string,
+  element: BoostedElement,
+  damageType?: DamageType,
+): number {
+  let extra = 0;
+  const current = ctx.s.currentCard;
+  if (current?.heroId === heroId && current.boosts && current.boosts.length > 0) {
+    const kept: CardBoost[] = [];
+    for (const boost of current.boosts) {
+      if (!boostWorksOn(boost, element, damageType)) {
+        kept.push(boost);
+        continue;
+      }
+      extra += boost.amount;
+      ctx.emit({ type: "nextBoostUsed", heroId, ...boost });
+      if (boost.every) kept.push(boost);
+    }
+    current.boosts = castDraft(kept);
+  }
+  for (const bonus of findHero(ctx, heroId).roundBonuses) {
+    if (bonus.element !== element) continue;
+    extra += bonus.amount;
+    ctx.emit({ type: "roundBonusUsed", heroId, ...bonus });
+  }
+  return extra;
 }
 
 /**
@@ -600,6 +807,7 @@ function record(ctx: Ctx, heroId: string, hit: HitResult): void {
   if (hit.broken) hero.stats.shieldsBroken += 1;
   const current = ctx.s.currentCard;
   if (!current || current.heroId !== heroId || hit.dealt === 0) return;
+  if (hit.broken) current.brokeShield = true;
   current.damage += hit.dealt;
   const best = hero.stats.bestHit;
   if (!best || current.damage > best.damage) {
